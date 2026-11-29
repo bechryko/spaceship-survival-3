@@ -64,12 +64,3 @@ main.settings {
   min-height: 0;
   padding: 1.75rem 1rem 2rem;
 }
-
-main.settings .settings-back {
-  width: min(16rem, 100%);
-  margin: 1rem 0 0;
-}
-
-.button.settings-back {
-  margin-top: auto;
-}

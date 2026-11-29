@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 1fr 50rem 1fr;
   place-items: center;
-  min-height: 100dvh;
+  height: 100dvh;
 
   main {
     grid-column-start: 2;
@@ -14,7 +14,7 @@
     }
   }
 
-  section {
+  .button-group {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -85,4 +85,10 @@ aside.news-panel {
   p {
     margin: 0;
   }
+}
+
+.back-button {
+  align-self: center;
+  width: min(16rem, 100%);
+  margin-top: auto;
 }

@@ -1,10 +1,11 @@
 import './Menu.css';
 
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
-import { Page, useLastUrlSegment } from 'spaceship-survival-3/hooks';
+import { Page } from 'spaceship-survival-3/hooks';
 import { appVersion } from 'spaceship-survival-3/version';
+import PlaySelect from './PlaySelect/PlaySelect';
 import Settings from './Settings/Settings';
 import StarBackground from './StarBackground';
 
@@ -26,41 +27,88 @@ function NewsPanel() {
   );
 }
 
-const SETTINGS_URL = 'settings';
-
 export default function Menu() {
-  const lastUrlSegment = useLastUrlSegment();
+  const { pathname } = useLocation();
 
   let content;
-  if (lastUrlSegment === SETTINGS_URL) {
-    content = <Settings></Settings>;
-  } else {
-    content = (
-      <>
-        <main className="menu">
-          <hgroup>
-            <h1>Spaceship Survival 3</h1>
-            <span className="version">Version: {appVersion}</span>
-          </hgroup>
-          <section>
-            <NavLink className="button blur-background" to={Page.GAME} state={{ players: 1, quickPlay: true }}>
-              Quick Play
-            </NavLink>
-            <NavLink className="button blur-background highlighted" to={Page.SPACESHIP_SELECTION}>
-              Play
-            </NavLink>
-            <NavLink className="button blur-background" to={Page.HANDBOOK}>
-              Captain's Handbook
-            </NavLink>
-            <NavLink className="button blur-background separator" to={Page.SETTINGS}>
-              Settings
-            </NavLink>
-          </section>
-        </main>
+  switch (pathname) {
+    case Page.SETTINGS:
+      content = <Settings />;
+      break;
+    case Page.QUICK_PLAY_SELECT:
+      content = (
+        <PlaySelect
+          config={{
+            title: 'Quick Play',
+            description: 'Jump into a game with random spaceship and special ability!',
+            entries: [
+              {
+                name: 'Singleplayer',
+                imgSrc: '',
+                imgAlt: 'Singleplayer Quick Play',
+                description: 'Survive alone as long as you can!',
+                navigationTo: Page.GAME,
+                navigationState: { players: 1, quickPlay: true }
+              },
+              {
+                name: 'Multiplayer',
+                imgSrc: '',
+                imgAlt: 'Multiplayer Quick Play',
+                description: 'Team up with a friend to see how much you can get out of your random loadouts.',
+                navigationTo: Page.GAME,
+                navigationState: { players: 2, quickPlay: true }
+              }
+            ]
+          }}
+        />
+      );
+      break;
+    case Page.PLAY_SELECT:
+      content = (
+        <PlaySelect
+          config={{
+            title: 'Select Game Mode!',
+            entries: [
+              {
+                name: 'Normal Game',
+                imgSrc: '',
+                imgAlt: 'Normal Game',
+                description: 'Survive alone or together with your chosen loadout as long as you can!',
+                navigationTo: Page.SPACESHIP_SELECTION
+              }
+            ]
+          }}
+        />
+      );
+      break;
+    default:
+      content = (
+        <>
+          <main className="menu">
+            <hgroup>
+              <h1>Spaceship Survival 3</h1>
+              <span className="version">Version: {appVersion}</span>
+            </hgroup>
+            <section className="button-group">
+              <NavLink className="button blur-background" to={Page.QUICK_PLAY_SELECT}>
+                Quick Play
+              </NavLink>
+              <NavLink className="button blur-background" to={Page.PLAY_SELECT}>
+                Play
+              </NavLink>
+              <NavLink className="button blur-background" to={Page.HANDBOOK}>
+                Captain's Handbook
+              </NavLink>
+              <NavLink className="button blur-background separator" to={Page.SETTINGS}>
+                Settings
+              </NavLink>
+            </section>
+          </main>
 
-        <NewsPanel></NewsPanel>
-      </>
-    );
+          <NewsPanel></NewsPanel>
+        </>
+      );
+      break;
   }
 
   return (

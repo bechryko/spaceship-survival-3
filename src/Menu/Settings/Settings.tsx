@@ -158,7 +158,7 @@ export default function Settings() {
         )}
       </div>
 
-      <NavLink className="button settings-back blur-background" to={Page.MENU}>
+      <NavLink className="button back-button blur-background" to={Page.MENU}>
         Save & Back to Menu
       </NavLink>
     </main>
