@@ -15,7 +15,7 @@ interface EventDescription {
 const events: EventDescription[] = [
   {
     name: SS3Event.CHRISTMAS,
-    menuTitleColor: '#ff2c5d',
+    menuTitleColor: '#ff1f32',
     menuTitleFontFamily: 'LastChristmasRegular',
     startMonth: 11,
     startDay: 29,

@@ -1,6 +1,6 @@
 import { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-survival-3/context';
 import { loadColor } from 'spaceship-survival-3/localstorage';
-import { GAME_HEIGHT, GAME_WIDTH, GameStateConfig } from '../hud';
+import { GAME_HEIGHT, GAME_WIDTH, PlayerLoadoutConfig } from '../hud';
 import { choose } from '../utils';
 import { abilities, specialAbilities } from './abilities';
 import { AbilityAlmanac, SpecialAbilityAlmanac, SpecialAbilityName, SpeedAlmanac } from './ability-almanac';
@@ -16,7 +16,7 @@ const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
   reactivatable: false
 };
 
-export function createSpaceships(config: GameStateConfig, settings: Settings): Spaceship[] {
+export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings): Spaceship[] {
   const spaceships: Spaceship[] = [];
 
   for (let index = 0; index < config.players; index++) {
@@ -73,7 +73,7 @@ export function createSpaceships(config: GameStateConfig, settings: Settings): S
 
 function getLoadout(
   index: number,
-  config: GameStateConfig
+  config: PlayerLoadoutConfig
 ): { abilityClass: AbilityClass; specialAbilityId: SpecialAbilityName } {
   if (config.isQuickPlay) {
     const availableSpecialAbilities = Object.values(SpecialAbilityName).filter(

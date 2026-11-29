@@ -1,3 +1,4 @@
+import { GameBackgroundFeatureConfig } from '../config';
 import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
 import { Point } from '../models';
 import {
@@ -54,44 +55,47 @@ export function drawStars(ctx: CanvasRenderingContext2D, stars: readonly Star[])
 // =====================================================================================
 type BackgroundFeature = 'galaxy' | 'supernova' | 'pulsar' | 'nebula' | 'cosmic-dust';
 
-const NEBULA_CHANCE = 0.35;
-const GALAXY_CHANCE = 0.15;
-const SUPERNOVA_CHANCE = 0.025;
-const PULSAR_CHANCE = 0.01;
-// Default is cosmic dust
-
-function pickFeature(): BackgroundFeature {
+function pickFeature(config?: GameBackgroundFeatureConfig): BackgroundFeature | undefined {
   let chance = Math.random();
 
-  if (chance < NEBULA_CHANCE) return 'nebula';
-  chance -= NEBULA_CHANCE;
+  const nebulaChance = config?.nebulaChance ?? 0;
+  if (chance < nebulaChance) return 'nebula';
+  chance -= nebulaChance;
 
-  if (chance < GALAXY_CHANCE) return 'galaxy';
-  chance -= GALAXY_CHANCE;
+  const galaxyChance = config?.galaxyChance ?? 0;
+  if (chance < galaxyChance) return 'galaxy';
+  chance -= galaxyChance;
 
-  if (chance < SUPERNOVA_CHANCE) return 'supernova';
-  chance -= SUPERNOVA_CHANCE;
+  const supernovaChance = config?.supernovaChance ?? 0;
+  if (chance < supernovaChance) return 'supernova';
+  chance -= supernovaChance;
 
-  if (chance < PULSAR_CHANCE) return 'pulsar';
+  const pulsarChance = config?.pulsarChance ?? 0;
+  if (chance < pulsarChance) return 'pulsar';
+  chance -= pulsarChance;
 
-  return 'cosmic-dust';
+  const cosmicDustChance = config?.cosmicDustChance ?? 0;
+  if (chance < cosmicDustChance) return 'cosmic-dust';
+
+  return;
 }
-
-const TWIN_GALAXIES_CHANCE = 0.05;
-const COSMIC_DUST_MIN_AMOUNT = 2;
-const COSMIC_DUST_MAX_AMOUNT = 4;
 
 export function initBackgroundFeatures(
   canvas: HTMLCanvasElement,
+  config: GameBackgroundFeatureConfig | undefined,
   stars: Star[],
-  feature: BackgroundFeature = pickFeature()
+  feature = pickFeature(config)
 ): void {
+  if (!feature) {
+    return;
+  }
+
   const ctx = canvas.getContext('2d')!;
 
   switch (feature) {
     case 'galaxy': {
       const pos = drawGalaxy(ctx, stars);
-      if (chance(TWIN_GALAXIES_CHANCE)) {
+      if (chance(config?.twinGalaxiesChance ?? 0)) {
         drawGalaxy(ctx, stars, pos);
       }
       break;
@@ -106,7 +110,7 @@ export function initBackgroundFeatures(
       drawNebula(ctx, stars);
       break;
     case 'cosmic-dust':
-      for (let i = 0; i < between(COSMIC_DUST_MIN_AMOUNT, COSMIC_DUST_MAX_AMOUNT); i++) {
+      for (let i = 0; i < between(config?.cosmicDustMinAmount ?? 0, config?.cosmicDustMaxAmount ?? 0); i++) {
         drawCosmicDust(ctx);
       }
       break;

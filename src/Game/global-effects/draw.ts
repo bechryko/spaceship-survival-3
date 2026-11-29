@@ -1,12 +1,12 @@
 import { GAME_WIDTH, GameState, HUD_FONT_FAMILY } from '../hud';
 import { clamp01, easeOutCubic } from '../utils';
-import { DifficultyNoticeState } from './create';
+import { DifficultyMilestoneState } from './create';
 
 export function drawGlobalEffects(ctx: CanvasRenderingContext2D, state: GameState): void {
   const { globalEffects } = state;
 
-  if (globalEffects.difficultyNotice.current) {
-    drawDifficultyNotice(ctx, globalEffects.difficultyNotice);
+  if (globalEffects.difficultyMilestone.current) {
+    drawDifficultyNotice(ctx, globalEffects.difficultyMilestone);
   }
 }
 
@@ -24,7 +24,7 @@ const DIFFICULTY_NOTICE_BORDER_COLOR = 'rgba(255, 209, 102, 0.45)';
 const DIFFICULTY_NOTICE_TEXT_COLOR = '#ffd166';
 const DIFFICULTY_NOTICE_GLOW_COLOR = 'rgba(255, 209, 102, 0.9)';
 
-function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyNoticeState): void {
+function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyMilestoneState): void {
   const notice = state.current!;
 
   const { text, age } = notice;

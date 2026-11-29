@@ -3,6 +3,7 @@ import './Menu.css';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/events';
+import { normalGameConfig } from 'spaceship-survival-3/Game/config';
 import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
 import { appVersion } from 'spaceship-survival-3/version';
@@ -51,7 +52,7 @@ export default function Menu() {
                 imgAlt: 'Singleplayer Quick Play',
                 description: 'Survive alone as long as you can!',
                 navigationTo: Page.GAME,
-                navigationState: { players: 1, quickPlay: true }
+                navigationState: { players: 1, quickPlay: true, gameConfig: normalGameConfig }
               },
               {
                 name: 'Multiplayer',
@@ -59,7 +60,7 @@ export default function Menu() {
                 imgAlt: 'Multiplayer Quick Play',
                 description: 'Team up with a friend to see how much you can get out of your random loadouts.',
                 navigationTo: Page.GAME,
-                navigationState: { players: 2, quickPlay: true }
+                navigationState: { players: 2, quickPlay: true, gameConfig: normalGameConfig }
               }
             ]
           }}
@@ -77,7 +78,8 @@ export default function Menu() {
                 imgSrc: '',
                 imgAlt: 'Normal Game',
                 description: 'Survive alone or together with your chosen loadout as long as you can!',
-                navigationTo: Page.SPACESHIP_SELECTION
+                navigationTo: Page.SPACESHIP_SELECTION,
+                navigationState: { gameConfig: normalGameConfig }
               },
               {
                 name: "Santa's Cosmic Gifts",

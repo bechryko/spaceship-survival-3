@@ -1,0 +1,77 @@
+import { AsteroidBlueprint, iceAsteroidBlueprint, ironAsteroidBlueprint, regularAsteroidBlueprint } from './asteroids';
+import { AsteroidSpawnChance } from './hud';
+
+export interface GameConfig {
+  background: GameBackgroundConfig;
+  level1AsteroidBlueprints: AsteroidBlueprint[];
+  level2AsteroidBlueprints: AsteroidBlueprint[];
+  asteroidSpawnChances: AsteroidSpawnChance[];
+  difficultyMilestoneMessages: Record<number, string>;
+}
+
+export interface GameBackgroundConfig {
+  baseColors: string[];
+  maxBaseColorDarkenRate?: number;
+  stars: GameBackgroundStarsConfig;
+  feature?: GameBackgroundFeatureConfig;
+}
+
+export interface GameBackgroundStarsConfig {
+  count: number;
+  tints: string[];
+}
+
+export interface GameBackgroundFeatureConfig {
+  nebulaChance?: number;
+  galaxyChance?: number;
+  twinGalaxiesChance?: number;
+  supernovaChance?: number;
+  pulsarChance?: number;
+  cosmicDustChance?: number;
+  cosmicDustMinAmount?: number;
+  cosmicDustMaxAmount?: number;
+}
+
+export const normalGameConfig: GameConfig = {
+  background: {
+    baseColors: ['#0C1230', '#1d1a37', '#1B2042', '#131934', '#171038', '#071a2a', '#19152B'],
+    maxBaseColorDarkenRate: 0.5,
+    stars: {
+      count: 180,
+      tints: ['#ffffff', '#cfe3ff', '#fff1c9', '#ffecf6']
+    },
+    feature: {
+      nebulaChance: 0.35,
+      galaxyChance: 0.15,
+      twinGalaxiesChance: 0.075,
+      supernovaChance: 0.025,
+      pulsarChance: 0.01,
+      cosmicDustChance: 1,
+      cosmicDustMinAmount: 2,
+      cosmicDustMaxAmount: 4
+    }
+  },
+  level1AsteroidBlueprints: [regularAsteroidBlueprint],
+  level2AsteroidBlueprints: [iceAsteroidBlueprint, ironAsteroidBlueprint],
+  asteroidSpawnChances: [
+    {
+      threshold: 25,
+      level2Chance: 0.15,
+      level3Chance: 0
+    },
+    {
+      threshold: 75,
+      level2Chance: 0.25,
+      level3Chance: 0
+    }
+  ],
+  difficultyMilestoneMessages: {
+    25: 'Level 2 asteroids incoming!',
+    50: 'Asteroid activity is increasing!',
+    75: 'More Level 2 asteroids approaching!',
+    100: 'Space is quiet... for now.',
+    125: 'Larger asteroid waves incoming!',
+    175: 'Bigger rocks detected!',
+    200: 'Even larger waves approaching!'
+  }
+};

@@ -38,6 +38,10 @@ export function between(min: number, max: number, config: Partial<BetweenConfig>
 }
 
 export function choose<T>(array: T[], seed?: number): T {
+  if (array.length === 1) {
+    return array[0];
+  }
+
   return array[between(0, array.length, { includeMax: false, seed })];
 }
 

@@ -9,25 +9,9 @@ import {
 import { GAME_WIDTH, GameState } from '../hud';
 import { between, chance, getNumberOrRangeValue, randomAngle } from '../utils';
 import { Asteroid } from './asteroid';
-import { AsteroidBlueprint, regularAsteroidBlueprint, startingAsteroidDataProvider } from './blueprints';
+import { AsteroidBlueprint, startingAsteroidDataProvider } from './blueprints';
 import { createCraters } from './craters';
 import { createAsteroidShape } from './hitbox';
-
-interface SpawnChance {
-  threshold: number;
-  level2Chance: number;
-}
-
-export const ASTEROID_SPAWN_CHANCES: SpawnChance[] = [
-  {
-    threshold: 25,
-    level2Chance: 0.15
-  },
-  {
-    threshold: 75,
-    level2Chance: 0.25
-  }
-];
 
 const MIN_X_DISTANCE_FROM_LAST = GAME_WIDTH / 4;
 const MIN_X_DISTANCE_FROM_SECOND_TO_LAST = GAME_WIDTH / 6;
@@ -109,10 +93,10 @@ export function createAsteroid(
 }
 
 function getBlueprint(state: GameState, asteroidsSpawned: number): AsteroidBlueprint {
-  const spawnChanceObject = ASTEROID_SPAWN_CHANCES.findLast(sco => sco.threshold <= asteroidsSpawned);
+  const spawnChanceObject = state.asteroidSpawnChances.findLast(sco => sco.threshold <= asteroidsSpawned);
 
   if (!spawnChanceObject) {
-    return regularAsteroidBlueprint;
+    return state.asteroidBlueprints.level1;
   }
 
   const spawnNumber = Math.random();
@@ -120,7 +104,7 @@ function getBlueprint(state: GameState, asteroidsSpawned: number): AsteroidBluep
     return state.asteroidBlueprints.level2;
   }
 
-  return regularAsteroidBlueprint;
+  return state.asteroidBlueprints.level1;
 }
 
 export function calculateSizeIncrease(

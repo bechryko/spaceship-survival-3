@@ -1,10 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Star, createStars, drawStars } from 'spaceship-survival-3/Game/background';
+import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
+import { createStars, drawStars, Star } from 'spaceship-survival-3/Game/background';
+import { GameBackgroundStarsConfig } from 'spaceship-survival-3/Game/config';
 
 const STAR_DENSITY = 1 / 3000;
 
 const BACKGROUND_COLOR = '#0b103c';
+
+function getStarTints(): string[] {
+  if (isEventActive(SS3Event.CHRISTMAS)) {
+    return ['#ffffff', '#ffaaaa', '#ff5555', '#ff0000'];
+  }
+
+  return ['#ffffff', '#fffadf'];
+}
 
 export default function StarBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -32,7 +42,11 @@ export default function StarBackground() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const day = Math.floor(Date.now() / 1000 / 60 / 60 / 24);
-      stars = createStars(width, height, Math.round(width * height * STAR_DENSITY), day);
+      const config: GameBackgroundStarsConfig = {
+        count: Math.round(width * height * STAR_DENSITY),
+        tints: getStarTints()
+      };
+      stars = createStars(config, width, height, day);
 
       if (reducedMotion.matches) {
         drawBackground(width, height);

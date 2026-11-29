@@ -1,5 +1,4 @@
 import {
-  ASTEROID_SPAWN_CHANCES,
   ASTEROID_SPAWN_FAST_INTERVAL,
   ASTEROID_SPAWN_SLOW_INTERVAL,
   ASTEROID_WAVE_MAX_SPAWN_TIMER,
@@ -9,6 +8,7 @@ import {
   ICE_ASTEROID_MIN_SHARD_RELEASE,
   TRIPLE_ASTEROID_CHANCE
 } from 'spaceship-survival-3/Game/asteroids';
+import { normalGameConfig } from 'spaceship-survival-3/Game/config';
 import {
   AbilityAlmanac,
   AbilityClass,
@@ -86,7 +86,7 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'Level 2 asteroids',
           paragraphs: [
-            `Level 2 asteroids shape the way you have to play the game. These asteroids have special properties and behavior you have to play around. There are more Level 2 asteroids in the game, but you will encounter only one of them each game. They will spawn with a ${ASTEROID_SPAWN_CHANCES[0].level2Chance * 100}% chance.`,
+            `Level 2 asteroids shape the way you have to play the game. These asteroids have special properties and behavior you have to play around. There are more Level 2 asteroids in the game, but you will encounter only one of them each game. They will spawn with a ${normalGameConfig.asteroidSpawnChances[0].level2Chance * 100}% chance.`,
             'Similar to Level 1 asteroids, Level 2 asteroids will grow in size as time goes on, but will eventually stop growing.'
           ]
         },
@@ -98,7 +98,9 @@ function getGeneralEntries(): HandbookEntry[] {
         },
         {
           heading: 'More Level 2 asteroids',
-          paragraphs: [`Level 2 asteroids will spawn with a ${ASTEROID_SPAWN_CHANCES[1].level2Chance * 100}% chance.`]
+          paragraphs: [
+            `Level 2 asteroids will spawn with a ${normalGameConfig.asteroidSpawnChances[1].level2Chance * 100}% chance.`
+          ]
         },
         {
           heading: 'Double asteroid waves',

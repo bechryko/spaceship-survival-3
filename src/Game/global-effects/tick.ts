@@ -1,52 +1,37 @@
 import { GameState } from '../hud';
-import { DifficultyNoticeState } from './create';
+import { DifficultyMilestoneState } from './create';
 
 export function tickGlobalEffects(state: GameState, deltaTime: number): void {
   const { globalEffects } = state;
 
-  tickDifficultyNotices(globalEffects.difficultyNotice, state.statistics.asteroidsSpawned, deltaTime);
+  tickDifficultyMilestones(globalEffects.difficultyMilestone, state.statistics.asteroidsSpawned, deltaTime);
 }
 
-const DIFFICULTY_INTERVAL = 25;
-const DIFFICULTY_MESSAGES = [
-  // 25
-  'Level 2 asteroids incoming!',
-  // 50
-  'Asteroid activity is increasing!',
-  // 75
-  'More Level 2 asteroids approaching!',
-  // 100
-  'Space is quiet... for now.',
-  // 125
-  'Larger asteroid waves incoming!',
-  // 150
-  'Space is quiet... for now.',
-  // 175
-  'Bigger rocks detected!',
-  // 200
-  'Even larger waves approaching!'
-];
-
-function tickDifficultyNotices(
-  difficultyNotice: DifficultyNoticeState,
-  asteroidsSpawned: number,
-  deltaTime: number
-): void {
-  const reached = Math.floor(asteroidsSpawned / DIFFICULTY_INTERVAL);
-
-  while (difficultyNotice.milestone < reached && difficultyNotice.milestone < DIFFICULTY_MESSAGES.length) {
-    difficultyNotice.milestone++;
-    difficultyNotice.queue.push(DIFFICULTY_MESSAGES[difficultyNotice.milestone - 1]);
+function tickDifficultyMilestones(state: DifficultyMilestoneState, asteroidsSpawned: number, deltaTime: number): void {
+  if (state.next === null) {
+    return;
   }
 
-  if (difficultyNotice.current) {
-    difficultyNotice.current.age += deltaTime;
-    if (difficultyNotice.current.age >= difficultyNotice.duration) {
-      difficultyNotice.current = null;
+  if (isNaN(state.next)) {
+    state.next = Number(Object.keys(state.messages)[0]);
+  }
+
+  if (state.next <= asteroidsSpawned) {
+    state.lastReached = state.next;
+    state.queue.push(state.messages[state.next]);
+
+    const nextMilestoneThreshold = Object.keys(state.messages).find(threshold => Number(threshold) > state.lastReached);
+    state.next = nextMilestoneThreshold !== undefined ? Number(nextMilestoneThreshold) : null;
+  }
+
+  if (state.current) {
+    state.current.age += deltaTime;
+    if (state.current.age >= state.duration) {
+      state.current = null;
     }
   }
 
-  if (!difficultyNotice.current && difficultyNotice.queue.length > 0) {
-    difficultyNotice.current = { text: difficultyNotice.queue.shift()!, age: 0 };
+  if (!state.current && state.queue.length > 0) {
+    state.current = { text: state.queue.shift()!, age: 0 };
   }
 }

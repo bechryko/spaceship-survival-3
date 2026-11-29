@@ -4,6 +4,7 @@ import { CSSProperties, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { useSettings } from 'spaceship-survival-3/context';
+import { GameConfig } from 'spaceship-survival-3/Game/config';
 import { Page, forceRedirect, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { loadColor } from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
@@ -18,6 +19,7 @@ import {
 } from './special-abilities';
 
 interface SelectionState {
+  gameConfig: GameConfig;
   spaceshipIds?: Array<string | null>;
   specialAbilityNames?: Array<string | null>;
 }
@@ -44,12 +46,17 @@ export default function SpecialAbilitySelect() {
   useEventListener('keydown', event => {
     if (event.code === settings.controls.menuBack) {
       navigate(Page.SPACESHIP_SELECTION, {
+        gameConfig: returned?.gameConfig,
         spaceshipIds: returned?.spaceshipIds,
         specialAbilityNames: [selectedId1, selectedId2]
       });
     }
   });
 
+  if (!returned?.gameConfig) {
+    forceRedirect(Page.MENU);
+    return;
+  }
   if (!returned?.spaceshipIds) {
     forceRedirect(Page.SPACESHIP_SELECTION);
     return;
@@ -83,6 +90,7 @@ export default function SpecialAbilitySelect() {
   const start = () => {
     if (selectedId1) {
       navigate(Page.GAME, {
+        gameConfig: returned.gameConfig,
         players: !isMultiplayer ? 1 : 2,
         spaceshipIds: returned.spaceshipIds,
         specialAbilityIds: [selectedId1, selectedId2]
@@ -110,7 +118,11 @@ export default function SpecialAbilitySelect() {
         <NavLink
           className="button back-button blur-background"
           to={Page.SPACESHIP_SELECTION}
-          state={{ spaceshipIds: returned.spaceshipIds, specialAbilityNames: [selectedId1, selectedId2] }}
+          state={{
+            gameConfig: returned.gameConfig,
+            spaceshipIds: returned.spaceshipIds,
+            specialAbilityNames: [selectedId1, selectedId2]
+          }}
         >
           Back to Spaceship selection
         </NavLink>

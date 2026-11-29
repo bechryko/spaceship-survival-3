@@ -10,6 +10,7 @@ import {
 import { AsteroidCreationModifiers, createAsteroid } from './create';
 import { destroyAsteroid } from './destroy';
 
+// Difficulty milestone constants
 const DOUBLE_ASTEROIDS_THRESHOLD = 125;
 export const ASTEROID_WAVE_MIN_SPAWN_TIMER = 3;
 export const ASTEROID_WAVE_MAX_SPAWN_TIMER = 7;
@@ -149,6 +150,7 @@ export function pushAsteroid(asteroid: Asteroid, force: number, angle: number): 
   asteroid.velocityHorizontal += Math.cos(angle) * force;
 }
 
+// Difficulty milestone constants
 const ASTEROID_SPAWN_SLOW_THRESHOLD = 50;
 const ASTEROID_SPAWN_FAST_THRESHOLD = 75;
 export const ASTEROID_SPAWN_SLOW_INTERVAL = 1;

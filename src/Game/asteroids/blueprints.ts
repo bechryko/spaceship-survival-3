@@ -203,5 +203,3 @@ export const startingAsteroidDataProvider: Partial<Record<AsteroidType, () => As
     iceShardBreakOffTimer: between(ICE_ASTEROID_MIN_BREAK_OFF_TIME, ICE_ASTEROID_MAX_BREAK_OFF_TIME, { floor: false })
   })
 };
-
-export const level2AsteroidBlueprints = [iceAsteroidBlueprint, ironAsteroidBlueprint];

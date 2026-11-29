@@ -10,8 +10,10 @@ export interface GameState {
   speed: number;
   statistics: GameStatistics;
   asteroidBlueprints: {
+    level1: AsteroidBlueprint;
     level2: AsteroidBlueprint;
   };
+  asteroidSpawnChances: AsteroidSpawnChance[];
   asteroids: Asteroid[];
   spawnTimer: AsteroidSpawnTimer;
   players: Spaceship[];
@@ -35,6 +37,12 @@ export interface GameStatistics {
   asteroidsSpawned: number;
   asteroidsDestroyed: number;
   abilitiesUsed: number;
+}
+
+export interface AsteroidSpawnChance {
+  threshold: number;
+  level2Chance: number;
+  level3Chance: number;
 }
 
 export interface AsteroidSpawnTimer {

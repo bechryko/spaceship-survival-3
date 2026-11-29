@@ -4,7 +4,8 @@ import { CSSProperties, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpaceshipIcon } from 'spaceship-survival-3/components';
 import { useSettings } from 'spaceship-survival-3/context';
-import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
+import { GameConfig } from 'spaceship-survival-3/Game/config';
+import { forceRedirect, Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { loadColor, saveColor } from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
 import { menuKeybinds } from '../menu-keybinds';
@@ -20,6 +21,7 @@ const SLOTS = Array.from(
 );
 
 interface ReturnState {
+  gameConfig: GameConfig;
   spaceshipIds?: Array<string | null>;
   specialAbilityNames?: Array<string | null>;
 }
@@ -42,6 +44,17 @@ export default function SpaceshipSelect() {
 
   const [readyState, setReadyState] = useState<[boolean, boolean]>([false, false]);
   const activeSelection = readyState[0] && isMultiplayer ? 2 : 1;
+
+  useEventListener('keydown', event => {
+    if (event.code === settings.controls.menuBack || event.code === menuKeybinds.backToMainMenu) {
+      navigate(Page.MENU);
+    }
+  });
+
+  if (!returned?.gameConfig) {
+    forceRedirect(Page.MENU);
+    return;
+  }
 
   const previewId = hoveredId ?? (!readyState[0] ? selectedId1 : selectedId2);
   const preview = previewId ? getSpaceshipDefinition(previewId) : null;
@@ -74,6 +87,7 @@ export default function SpaceshipSelect() {
   const next = () => {
     if (selectedId1) {
       navigate(Page.SPECIAL_ABILITY_SELECTION, {
+        gameConfig: returned.gameConfig,
         spaceshipIds: [selectedId1, null],
         specialAbilityNames: [specialAbilityName1, null]
       });
@@ -87,6 +101,7 @@ export default function SpaceshipSelect() {
 
     if (newReadyState[0] && newReadyState[1]) {
       navigate(Page.SPECIAL_ABILITY_SELECTION, {
+        gameConfig: returned.gameConfig,
         spaceshipIds: [selectedId1, selectedId2],
         specialAbilityNames: [specialAbilityName1, specialAbilityName2]
       });
@@ -94,12 +109,6 @@ export default function SpaceshipSelect() {
       setReadyState(newReadyState);
     }
   };
-
-  useEventListener('keydown', event => {
-    if (event.code === settings.controls.menuBack || event.code === menuKeybinds.backToMainMenu) {
-      navigate(Page.MENU);
-    }
-  });
 
   return (
     <div className="select-screen spaceship-screen">

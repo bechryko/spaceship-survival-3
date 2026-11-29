@@ -1,6 +1,6 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
-import { ASTEROID_SPAWN_CHANCES, calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
+import { calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
 import { SMALL_STAR_MAX_SIZE } from '../background';
 import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac } from '../spaceships';
 import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities } from '../utils';
@@ -271,19 +271,29 @@ const DEBUG_STATISTICS_GAP = 5;
 const DEBUG_STATISTICS_FONT_SIZE = 12;
 
 function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const spawnChanceObject = ASTEROID_SPAWN_CHANCES.findLast(sco => sco.threshold <= state.statistics.asteroidsSpawned);
+  const spawnChanceObject = state.asteroidSpawnChances.findLast(
+    spawnChance => spawnChance.threshold <= state.statistics.asteroidsSpawned
+  );
   const level2AsteroidChance = spawnChanceObject?.level2Chance ?? 0;
+  const level3AsteroidChance = spawnChanceObject?.level3Chance ?? 0;
+  const level1AsteroidChance = 1 - level2AsteroidChance - level3AsteroidChance;
+
   const { asteroidWaveSpawn } = state.spawnTimer;
-  const level1AsteroidSizeIncrease = calculateSizeIncrease(regularAsteroidBlueprint, state.statistics.asteroidsSpawned);
+  const level1AsteroidSizeIncrease = calculateSizeIncrease(
+    state.asteroidBlueprints.level1,
+    state.statistics.asteroidsSpawned
+  );
   const level2AsteroidSizeIncrease = calculateSizeIncrease(
     state.asteroidBlueprints.level2,
     state.statistics.asteroidsSpawned
   );
+
   const smallStarCount = countIf(state.visual.stars, s => s.size <= SMALL_STAR_MAX_SIZE);
 
   const debugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
     `Asteroid spawn timer: ${state.spawnTimer.timer.toFixed(1)}s / ${state.spawnTimer.spawnTime.toFixed(3)}s`,
+    `Level 1 asteroid: ${state.asteroidBlueprints.level1.type} (${level1AsteroidChance * 100}% chance)`,
     `Level 1 asteroid size: ${regularAsteroidBlueprint.minSize + level1AsteroidSizeIncrease.minSizeIncrease} - ${regularAsteroidBlueprint.maxSize + level1AsteroidSizeIncrease.maxSizeIncrease}`,
     `Level 2 asteroid: ${state.asteroidBlueprints.level2.type} (${level2AsteroidChance * 100}% chance)`,
     `Level 2 asteroid size: ${state.asteroidBlueprints.level2.minSize + level2AsteroidSizeIncrease.minSizeIncrease} - ${state.asteroidBlueprints.level2.maxSize + level2AsteroidSizeIncrease.maxSizeIncrease}`,

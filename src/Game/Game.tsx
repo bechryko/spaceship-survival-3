@@ -7,9 +7,18 @@ import { forceRedirect, Page, useCustomNavigation } from 'spaceship-survival-3/h
 import { Highscores, loadHighscores, saveHighscores } from 'spaceship-survival-3/localstorage';
 import { drawAsteroid, tickAsteroids } from './asteroids';
 import { drawBackground, tickStars } from './background';
+import { GameConfig } from './config';
 import { drawEntities, tickEntities } from './entities';
 import { drawGlobalEffects, tickGlobalEffects } from './global-effects';
-import { createFpsCounter, createGameState, drawHUD, EXIT_KEY_CODE, GameStateConfig, GameStatus, tickFps } from './hud';
+import {
+  createFpsCounter,
+  createGameState,
+  drawHUD,
+  EXIT_KEY_CODE,
+  GameStatus,
+  PlayerLoadoutConfig,
+  tickFps
+} from './hud';
 import { activateAbility, drawSpaceships, SpecialAbilityAlmanac, tickSpaceships } from './spaceships';
 import {
   calculateScore,
@@ -28,7 +37,7 @@ const DEBUG_EXTRA_SLOW_GAME_SPEED = 0.04;
 export default function Game() {
   const navigationState = useLocation().state;
   const isQuickPlay = Boolean(navigationState?.quickPlay);
-  const gameStateConfig: GameStateConfig = useMemo(
+  const playerLoadoutConfig: PlayerLoadoutConfig = useMemo(
     () =>
       isQuickPlay
         ? {
@@ -43,8 +52,10 @@ export default function Game() {
           },
     [isQuickPlay, navigationState]
   );
+  const gameConfig = navigationState.gameConfig as GameConfig;
 
   if (
+    !gameConfig ||
     !navigationState?.players ||
     (!isQuickPlay && (!navigationState?.spaceshipIds?.[0] || !navigationState?.specialAbilityIds?.[0]))
   ) {
@@ -55,7 +66,7 @@ export default function Game() {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [fpsCounter] = useState(() => createFpsCounter());
-  const [gameState, setGameState] = useState(() => createGameState(gameStateConfig, settings));
+  const [gameState, setGameState] = useState(() => createGameState(gameConfig, playerLoadoutConfig, settings));
   const stateRef = useRef(gameState);
   const navigate = useCustomNavigation();
 
@@ -105,7 +116,7 @@ export default function Game() {
 
       if (event.code === settings.controls.restart) {
         if (state.status === GameStatus.OVER) {
-          setGameState(createGameState(gameStateConfig, settings, GameStatus.PLAYING));
+          setGameState(createGameState(gameConfig, playerLoadoutConfig, settings, GameStatus.PLAYING));
         }
       }
 
@@ -250,7 +261,7 @@ export default function Game() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [fpsCounter, gameState, gameStateConfig, isQuickPlay, navigate, navigationState, settings]);
+  }, [fpsCounter, gameConfig, gameState, playerLoadoutConfig, isQuickPlay, navigate, navigationState, settings]);
 
   return <canvas id="game-canvas" ref={canvasRef} />;
 }

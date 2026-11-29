@@ -1,8 +1,7 @@
+import { GameBackgroundStarsConfig } from '../config';
 import { GAME_HEIGHT, GAME_WIDTH } from '../hud';
 import { between, choose } from '../utils';
 
-const STAR_COUNT = 180;
-const STAR_TINTS = ['#ffffff', '#cfe3ff', '#fff1c9', '#ffecf6'];
 const SMALL_STAR_CHANCE = 0.875;
 const SMALL_STAR_MIN_SIZE = 1;
 export const SMALL_STAR_MAX_SIZE = 1.8;
@@ -25,10 +24,15 @@ export interface Star {
   tint: string;
 }
 
-export function createStars(width = GAME_WIDTH, height = GAME_HEIGHT, starCount = STAR_COUNT, seed?: number): Star[] {
-  return Array.from({ length: starCount }, () => {
+export function createStars(
+  config: GameBackgroundStarsConfig,
+  width = GAME_WIDTH,
+  height = GAME_HEIGHT,
+  seed?: number
+): Star[] {
+  return Array.from({ length: config.count }, () => {
     if (seed) {
-      seed += 5;
+      seed += 6;
     }
 
     return {
@@ -42,7 +46,7 @@ export function createStars(width = GAME_WIDTH, height = GAME_HEIGHT, starCount 
       speed: between(MIN_TWINKLE_SPEED, MAX_TWINKLE_SPEED, { floor: false, seed: seed ? seed + 3 : undefined }),
       phaseChange: 0,
       startingPhase: between(0, Math.PI * 2, { floor: false, seed: seed ? seed + 4 : undefined }),
-      tint: choose(STAR_TINTS, seed)
+      tint: choose(config.tints, seed ? seed + 5 : undefined)
     };
   });
 }

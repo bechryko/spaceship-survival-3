@@ -1,13 +1,13 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { loadHighscores } from 'spaceship-survival-3/localstorage';
-import { level2AsteroidBlueprints } from '../asteroids';
 import { createStars, initBackgroundFeatures, Star } from '../background';
+import { GameBackgroundConfig, GameBackgroundFeatureConfig, GameConfig } from '../config';
 import { createGlobalEffectsState } from '../global-effects';
 import { AbilityClass, createSpaceships, SpecialAbilityName } from '../spaceships';
 import { between, choose, darken, initCanvas } from '../utils';
 import { GameState, GameStatus } from './game-state';
 
-export type GameStateConfig =
+export type PlayerLoadoutConfig =
   | {
       players: number;
       isQuickPlay: true;
@@ -19,8 +19,13 @@ export type GameStateConfig =
       specialAbilityNames: SpecialAbilityName[];
     };
 
-export function createGameState(config: GameStateConfig, settings: Settings, status = GameStatus.PLAYING): GameState {
-  const stars = createStars();
+export function createGameState(
+  gameConfig: GameConfig,
+  playerLoadoutConfig: PlayerLoadoutConfig,
+  settings: Settings,
+  status = GameStatus.PLAYING
+): GameState {
+  const stars = createStars(gameConfig.background.stars);
   const highscores = loadHighscores();
 
   return {
@@ -33,16 +38,18 @@ export function createGameState(config: GameStateConfig, settings: Settings, sta
       abilitiesUsed: 0
     },
     asteroidBlueprints: {
-      level2: choose(level2AsteroidBlueprints)
+      level1: choose(gameConfig.level1AsteroidBlueprints),
+      level2: choose(gameConfig.level2AsteroidBlueprints)
     },
-    highscore: config.players === 1 ? highscores.single : highscores.multi,
-    players: createSpaceships(config, settings),
+    asteroidSpawnChances: gameConfig.asteroidSpawnChances,
+    highscore: playerLoadoutConfig.players === 1 ? highscores.single : highscores.multi,
+    players: createSpaceships(playerLoadoutConfig, settings),
     asteroids: [],
     entities: [],
-    globalEffects: createGlobalEffectsState(settings),
+    globalEffects: createGlobalEffectsState(gameConfig, settings),
     visual: {
-      backgroundColor: getRandomBackgroundColor(),
-      backgroundFeatureImage: createUtilityCanvas(settings, stars),
+      backgroundColor: getRandomBackgroundColor(gameConfig.background),
+      backgroundFeatureImage: createUtilityCanvas(gameConfig.background.feature, settings, stars),
       stars
     },
     spawnTimer: {
@@ -53,21 +60,26 @@ export function createGameState(config: GameStateConfig, settings: Settings, sta
   };
 }
 
-const BACKGROUND_COLORS = ['#0C1230', '#1d1a37', '#1B2042', '#131934', '#171038', '#071a2a', '#19152B'];
-const BACKGROUND_COLOR_MAX_DARKEN_RATE = 0.5;
+function getRandomBackgroundColor(config: GameBackgroundConfig): string {
+  const baseColor = choose(config.baseColors);
+  if (!config.maxBaseColorDarkenRate) {
+    return baseColor;
+  }
 
-function getRandomBackgroundColor(): string {
-  const baseColor = choose(BACKGROUND_COLORS);
-  const darkenRate = between(0, BACKGROUND_COLOR_MAX_DARKEN_RATE, { floor: false });
+  const darkenRate = between(0, config.maxBaseColorDarkenRate, { floor: false });
   const color = darken(baseColor, darkenRate);
   return color;
 }
 
-function createUtilityCanvas(settings: Settings, stars: Star[]): HTMLCanvasElement {
+function createUtilityCanvas(
+  config: GameBackgroundFeatureConfig | undefined,
+  settings: Settings,
+  stars: Star[]
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
 
   initCanvas(canvas, settings);
-  initBackgroundFeatures(canvas, stars);
+  initBackgroundFeatures(canvas, config, stars);
 
   return canvas;
 }
