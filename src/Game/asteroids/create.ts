@@ -32,6 +32,7 @@ let secondToLastX: number | null = null;
 
 export function createAsteroid(
   state: GameState,
+  didSpawnNaturally: boolean,
   creationModifiers: AsteroidCreationModifiers,
   object: Partial<Asteroid> = {}
 ): Asteroid {
@@ -47,7 +48,7 @@ export function createAsteroid(
     x = pickSpawnX(r, lastX, secondToLastX);
   }
 
-  if (!creationModifiers.notPrimaryAsteroid) {
+  if (didSpawnNaturally) {
     [lastX, secondToLastX] = [x, lastX];
   }
 

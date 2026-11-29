@@ -160,15 +160,14 @@ export function onSnowballAsteroidDestroyed(asteroid: Asteroid, state: GameState
     );
     const distance = asteroid.r * distanceMultiplier;
 
-    const iceShard = spawnAsteroid(state, {
+    const iceAsteroid = spawnAsteroid(state, false, {
       blueprint: iceAsteroidBlueprint,
       x: asteroid.x + Math.cos(angle) * distance,
       y: asteroid.y + Math.sin(angle) * distance,
-      velocity: asteroid.velocity,
-      notPrimaryAsteroid: true
+      velocity: asteroid.velocity
     });
     pushAsteroid(
-      iceShard,
+      iceAsteroid,
       between(SNOWBALL_MIN_ICE_ASTEROID_SPEED, SNOWBALL_MAX_ICE_ASTEROID_SPEED) * distanceMultiplier,
       angle
     );

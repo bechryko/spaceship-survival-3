@@ -85,7 +85,7 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
           { floor: false }
         );
 
-        const iceShard = spawnAsteroid(state, {
+        const iceShard = spawnAsteroid(state, false, {
           blueprint: createIceShardBlueprint(asteroid),
           x: asteroid.x,
           y: asteroid.y,
@@ -121,20 +121,26 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
   return hitIndexes.length > 0;
 }
 
-export function spawnAsteroid(state: GameState, creationModifiers: AsteroidCreationModifiers = {}): Asteroid {
+export function spawnAsteroid(
+  state: GameState,
+  didSpawnNaturally = true,
+  creationModifiers: AsteroidCreationModifiers = {}
+): Asteroid {
   const inactiveAsteroid = state.asteroids.find(a => !a.active);
   let asteroid: Asteroid;
 
   if (inactiveAsteroid) {
-    asteroid = createAsteroid(state, creationModifiers, inactiveAsteroid);
+    asteroid = createAsteroid(state, didSpawnNaturally, creationModifiers, inactiveAsteroid);
   } else {
-    asteroid = createAsteroid(state, creationModifiers);
+    asteroid = createAsteroid(state, didSpawnNaturally, creationModifiers);
     state.asteroids.push(asteroid);
   }
 
-  state.statistics.asteroidsSpawned++;
-  state.spawnTimer.spawnTime = getAsteroidSpawnTimer(state.statistics.asteroidsSpawned);
-  state.spawnTimer.timer = 0;
+  if (didSpawnNaturally) {
+    state.statistics.asteroidsSpawned++;
+    state.spawnTimer.spawnTime = getAsteroidSpawnTimer(state.statistics.asteroidsSpawned);
+    state.spawnTimer.timer = 0;
+  }
 
   return asteroid;
 }

@@ -39,7 +39,7 @@ export function destroyAsteroid(
       );
       const distance = asteroid.r * distanceMultiplier;
 
-      const iceShard = spawnAsteroid(state, {
+      const iceShard = spawnAsteroid(state, false, {
         blueprint: createIceShardBlueprint(asteroid),
         x: asteroid.x + Math.cos(angle) * distance,
         y: asteroid.y + Math.sin(angle) * distance,
