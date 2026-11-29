@@ -1,3 +1,11 @@
+import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
+import {
+  ASTEROID_CHRISTMAS_LIGHTS_ADDITIONAL_CHANCE,
+  ASTEROID_CHRISTMAS_LIGHTS_CHANCE,
+  ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT,
+  ChristmasLights,
+  createChristmasLights
+} from '../events/christmas';
 import { GAME_WIDTH, GameState } from '../hud';
 import { between, chance, getNumberOrRangeValue, randomAngle } from '../utils';
 import { Asteroid } from './asteroid';
@@ -81,6 +89,21 @@ export function createAsteroid(
 
   object.shape = createAsteroidShape(blueprint);
   object.craters = createCraters(blueprint, object.shape!);
+
+  if (
+    !creationModifiers.notPrimaryAsteroid &&
+    isEventActive(SS3Event.CHRISTMAS) &&
+    chance(ASTEROID_CHRISTMAS_LIGHTS_CHANCE)
+  ) {
+    const lights: ChristmasLights[] = [createChristmasLights(object.shape)];
+    while (
+      ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT > lights.length &&
+      chance(ASTEROID_CHRISTMAS_LIGHTS_ADDITIONAL_CHANCE)
+    ) {
+      lights.push(createChristmasLights(object.shape));
+    }
+    object.data!.christmasLights = lights;
+  }
 
   return object as Asteroid;
 }

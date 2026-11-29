@@ -1,3 +1,4 @@
+import { ChristmasLights } from '../events/christmas';
 import { Circle, HSLColor } from '../models';
 import { AsteroidShape } from './hitbox';
 
@@ -26,4 +27,5 @@ export interface Asteroid {
 export interface AsteroidData {
   iceShardBreakOffTimer?: number;
   isAnalyzed?: boolean;
+  christmasLights?: ChristmasLights[];
 }

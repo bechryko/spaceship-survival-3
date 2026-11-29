@@ -1,3 +1,4 @@
+import { drawAsteroidChristmasLights } from '../events/christmas';
 import { Asteroid } from './asteroid';
 
 const ASTEROID_OUTLINE_WIDTH = 5;
@@ -43,4 +44,8 @@ export function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid) 
   }
 
   ctx.restore();
+
+  if (asteroid.data.christmasLights) {
+    drawAsteroidChristmasLights(ctx, asteroid);
+  }
 }

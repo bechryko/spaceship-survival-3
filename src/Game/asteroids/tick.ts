@@ -49,6 +49,10 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
     asteroid.y += asteroid.velocity * deltaTime;
     asteroid.x += asteroid.velocityHorizontal * deltaTime;
 
+    if (asteroid.data.christmasLights) {
+      asteroid.data.christmasLights.forEach(lights => (lights.phase += deltaTime));
+    }
+
     state.players.forEach((player, index) => {
       if (!player.alive) {
         return;
