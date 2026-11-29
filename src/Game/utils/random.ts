@@ -1,3 +1,4 @@
+import { Point } from '../models';
 import { hash } from './utility-functions';
 
 export interface BetweenConfig {
@@ -64,6 +65,13 @@ export function chance(chance = 0.5): boolean {
 
 export function randomAngle(): number {
   return between(0, Math.PI * 2, { floor: false });
+}
+
+export function randomPointInCircle(radius: number): Point {
+  const angle = randomAngle();
+  const distance = Math.sqrt(Math.random()) * radius;
+
+  return [Math.cos(angle) * distance, Math.sin(angle) * distance];
 }
 
 /** Normally distributed random number: mostly near 0, rarely far. Makes clusters look natural. */

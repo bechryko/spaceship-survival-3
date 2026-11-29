@@ -25,7 +25,7 @@ export interface AsteroidSizeIncrease {
   type: 'min' | 'max' | 'both';
 }
 
-const DEFAULT_ASTEROID_VELOCITY = 140;
+export const DEFAULT_ASTEROID_VELOCITY = 140;
 const COMMON_SIZE_INCREASE_THRESHOLD = 175;
 
 export const regularAsteroidBlueprint: AsteroidBlueprint = {
@@ -58,11 +58,11 @@ export const regularAsteroidBlueprint: AsteroidBlueprint = {
       min: 15,
       max: 40
     },
+    saturation: 14,
     lightness: {
       min: 34,
       max: 46
-    },
-    saturation: 14
+    }
   },
   craters: {
     count: {
@@ -106,13 +106,13 @@ export const iceAsteroidBlueprint: AsteroidBlueprint = {
       min: 195,
       max: 215
     },
-    lightness: {
-      min: 58,
-      max: 72
-    },
     saturation: {
       min: 45,
       max: 65
+    },
+    lightness: {
+      min: 58,
+      max: 72
     }
   },
   craters: {
@@ -157,11 +157,11 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
   minFullRadiusVertices: 5,
   color: {
     hue: 0,
+    saturation: 0,
     lightness: {
       min: 70,
       max: 90
-    },
-    saturation: 0
+    }
   },
   craters: {
     count: {

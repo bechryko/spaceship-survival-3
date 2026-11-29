@@ -1,4 +1,5 @@
 import { explode } from '../entities';
+import { onSnowballAsteroidDestroyed } from '../events/christmas';
 import { GameState } from '../hud';
 import { between, randomAngle } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
@@ -51,6 +52,8 @@ export function destroyAsteroid(
         angle
       );
     }
+  } else if (asteroid.type === AsteroidType.CHRISTMAS_SNOWBALL) {
+    onSnowballAsteroidDestroyed(asteroid, state);
   }
 
   asteroid.active = false;

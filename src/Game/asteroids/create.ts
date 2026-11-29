@@ -4,11 +4,13 @@ import {
   ASTEROID_CHRISTMAS_LIGHTS_CHANCE,
   ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT,
   ChristmasLights,
-  createChristmasLights
+  createChristmasLights,
+  SNOWBALL_HALO_RADIUS_MULTIPLIER,
+  startingChristmasAsteroidDataProvider
 } from '../events/christmas';
 import { GAME_WIDTH, GameState } from '../hud';
 import { between, chance, getNumberOrRangeValue, randomAngle } from '../utils';
-import { Asteroid } from './asteroid';
+import { Asteroid, AsteroidType } from './asteroid';
 import { AsteroidBlueprint, startingAsteroidDataProvider } from './blueprints';
 import { createCraters } from './craters';
 import { createAsteroidShape } from './hitbox';
@@ -49,10 +51,15 @@ export function createAsteroid(
     [lastX, secondToLastX] = [x, lastX];
   }
 
-  const y = creationModifiers.y ?? -r;
+  const negativeMargin = blueprint.type !== AsteroidType.CHRISTMAS_SNOWBALL ? -r : -r * SNOWBALL_HALO_RADIUS_MULTIPLIER;
+  const y = creationModifiers.y ?? negativeMargin;
   const velocity = creationModifiers.velocity ?? getNumberOrRangeValue(blueprint.velocity);
   const velocityHorizontal = creationModifiers.velocityHorizontal ?? 0;
-  const data = { ...(startingAsteroidDataProvider[blueprint.type]?.() ?? {}) };
+  const startingDataProvider = {
+    ...startingAsteroidDataProvider,
+    ...startingChristmasAsteroidDataProvider
+  };
+  const data = { ...(startingDataProvider[blueprint.type]?.() ?? {}) };
 
   Object.assign(object, <Asteroid>{
     type: blueprint.type,
@@ -99,9 +106,14 @@ function getBlueprint(state: GameState, asteroidsSpawned: number): AsteroidBluep
     return state.asteroidBlueprints.level1;
   }
 
-  const spawnNumber = Math.random();
+  let spawnNumber = Math.random();
   if (spawnNumber < spawnChanceObject.level2Chance) {
     return state.asteroidBlueprints.level2;
+  }
+  spawnNumber -= spawnChanceObject.level2Chance;
+
+  if (state.asteroidBlueprints.level3 && spawnNumber < spawnChanceObject.level3Chance) {
+    return state.asteroidBlueprints.level3;
   }
 
   return state.asteroidBlueprints.level1;

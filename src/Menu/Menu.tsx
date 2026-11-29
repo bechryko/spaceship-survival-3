@@ -3,7 +3,7 @@ import './Menu.css';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/events';
-import { normalGameConfig } from 'spaceship-survival-3/Game/config';
+import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/config';
 import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
 import { appVersion } from 'spaceship-survival-3/version';
@@ -87,7 +87,8 @@ export default function Menu() {
                 imgSrc: '',
                 imgAlt: "Santa's Cosmic Gifts Game",
                 description: 'TODO',
-                navigationTo: Page.SPACESHIP_SELECTION
+                navigationTo: Page.SPACESHIP_SELECTION,
+                navigationState: { gameConfig: cosmicGiftsChristmasGameConfig }
               }
             ]
           }}

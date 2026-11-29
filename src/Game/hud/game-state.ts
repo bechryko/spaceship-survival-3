@@ -12,6 +12,7 @@ export interface GameState {
   asteroidBlueprints: {
     level1: AsteroidBlueprint;
     level2: AsteroidBlueprint;
+    level3?: AsteroidBlueprint;
   };
   asteroidSpawnChances: AsteroidSpawnChance[];
   asteroids: Asteroid[];

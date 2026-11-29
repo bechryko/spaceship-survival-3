@@ -1,11 +1,16 @@
-import { drawAsteroidChristmasLights } from '../events/christmas';
-import { Asteroid } from './asteroid';
+import { drawAsteroidChristmasLights, drawSnowball } from '../events/christmas';
+import { Asteroid, AsteroidType } from './asteroid';
 
-const ASTEROID_OUTLINE_WIDTH = 5;
+export const ASTEROID_OUTLINE_WIDTH = 5;
 
 const CRATER_RIM_WIDTH = 3;
 
 export function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid) {
+  if (asteroid.type === AsteroidType.CHRISTMAS_SNOWBALL) {
+    drawSnowball(ctx, asteroid);
+    return;
+  }
+
   const { x, y, r, angle, color, shape, craters } = asteroid;
   const { hue, saturation, lightness } = color;
 

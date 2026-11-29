@@ -275,7 +275,7 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
     spawnChance => spawnChance.threshold <= state.statistics.asteroidsSpawned
   );
   const level2AsteroidChance = spawnChanceObject?.level2Chance ?? 0;
-  const level3AsteroidChance = spawnChanceObject?.level3Chance ?? 0;
+  const level3AsteroidChance = state.asteroidBlueprints.level3 ? (spawnChanceObject?.level3Chance ?? 0) : 0;
   const level1AsteroidChance = 1 - level2AsteroidChance - level3AsteroidChance;
 
   const { asteroidWaveSpawn } = state.spawnTimer;
@@ -285,6 +285,10 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
   );
   const level2AsteroidSizeIncrease = calculateSizeIncrease(
     state.asteroidBlueprints.level2,
+    state.statistics.asteroidsSpawned
+  );
+  const level3AsteroidSizeIncrease = calculateSizeIncrease(
+    state.asteroidBlueprints.level3 ?? state.asteroidBlueprints.level2,
     state.statistics.asteroidsSpawned
   );
 
@@ -297,6 +301,10 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
     `Level 1 asteroid size: ${regularAsteroidBlueprint.minSize + level1AsteroidSizeIncrease.minSizeIncrease} - ${regularAsteroidBlueprint.maxSize + level1AsteroidSizeIncrease.maxSizeIncrease}`,
     `Level 2 asteroid: ${state.asteroidBlueprints.level2.type} (${level2AsteroidChance * 100}% chance)`,
     `Level 2 asteroid size: ${state.asteroidBlueprints.level2.minSize + level2AsteroidSizeIncrease.minSizeIncrease} - ${state.asteroidBlueprints.level2.maxSize + level2AsteroidSizeIncrease.maxSizeIncrease}`,
+    `Level 3 asteroid: ${state.asteroidBlueprints.level3?.type ?? 'none'} (${level3AsteroidChance * 100}% chance)`,
+    state.asteroidBlueprints.level3
+      ? `Level 3 asteroid size: ${state.asteroidBlueprints.level3.minSize + level3AsteroidSizeIncrease.minSizeIncrease} - ${state.asteroidBlueprints.level3.maxSize + level3AsteroidSizeIncrease.maxSizeIncrease}`
+      : null,
     `Asteroid wave countdown: ${asteroidWaveSpawn < 0 ? 'off' : asteroidWaveSpawn}`,
     `Entities: ${state.entities.length} (${countIf(state.entities, e => e.active)} active)`,
     `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} big)`,
@@ -310,13 +318,15 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
 
-  debugStatisticsLines.forEach((line, idx) =>
-    ctx.fillText(
-      line,
-      DEBUG_HUD_MARGIN,
-      DEBUG_STATISTICS_TOP_MARGIN + (DEBUG_STATISTICS_FONT_SIZE + DEBUG_STATISTICS_GAP) * idx
-    )
-  );
+  debugStatisticsLines
+    .filter(line => line !== null)
+    .forEach((line, idx) =>
+      ctx.fillText(
+        line,
+        DEBUG_HUD_MARGIN,
+        DEBUG_STATISTICS_TOP_MARGIN + (DEBUG_STATISTICS_FONT_SIZE + DEBUG_STATISTICS_GAP) * idx
+      )
+    );
 
   ctx.restore();
 }

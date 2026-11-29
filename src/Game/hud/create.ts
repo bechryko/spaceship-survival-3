@@ -39,7 +39,8 @@ export function createGameState(
     },
     asteroidBlueprints: {
       level1: choose(gameConfig.level1AsteroidBlueprints),
-      level2: choose(gameConfig.level2AsteroidBlueprints)
+      level2: choose(gameConfig.level2AsteroidBlueprints),
+      level3: choose(gameConfig.level3AsteroidBlueprints)
     },
     asteroidSpawnChances: gameConfig.asteroidSpawnChances,
     highscore: playerLoadoutConfig.players === 1 ? highscores.single : highscores.multi,
