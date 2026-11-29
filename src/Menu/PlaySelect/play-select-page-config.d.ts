@@ -1,3 +1,4 @@
+import { SS3Event } from 'spaceship-survival-3/events';
 import { Page } from 'spaceship-survival-3/hooks';
 
 export interface PlaySelectPageConfig {
@@ -8,6 +9,7 @@ export interface PlaySelectPageConfig {
 
 interface PlayModeEntry {
   name: string;
+  event?: SS3Event;
   imgSrc: string;
   imgAlt: string;
   description: string;

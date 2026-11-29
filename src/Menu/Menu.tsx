@@ -2,6 +2,7 @@ import './Menu.css';
 
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
+import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/events';
 import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
 import { appVersion } from 'spaceship-survival-3/version';
@@ -29,6 +30,8 @@ function NewsPanel() {
 
 export default function Menu() {
   const { pathname } = useLocation();
+
+  const activeEvent = getCurrentEvent();
 
   let content;
   switch (pathname) {
@@ -75,6 +78,14 @@ export default function Menu() {
                 imgAlt: 'Normal Game',
                 description: 'Survive alone or together with your chosen loadout as long as you can!',
                 navigationTo: Page.SPACESHIP_SELECTION
+              },
+              {
+                name: "Santa's Cosmic Gifts",
+                event: SS3Event.CHRISTMAS,
+                imgSrc: '',
+                imgAlt: "Santa's Cosmic Gifts Game",
+                description: 'TODO',
+                navigationTo: Page.SPACESHIP_SELECTION
               }
             ]
           }}
@@ -87,6 +98,22 @@ export default function Menu() {
           <main className="menu">
             <hgroup>
               <h1>Spaceship Survival 3</h1>
+              {activeEvent && (
+                <>
+                  <h2
+                    className="active-event-name"
+                    style={{
+                      color: activeEvent.menuTitleColor,
+                      fontFamily: activeEvent.menuTitleFontFamily ?? 'inherit'
+                    }}
+                  >
+                    {activeEvent.name}
+                  </h2>
+                  <span className="active-event-date" style={{ color: activeEvent.menuTitleColor }}>
+                    {printDate(activeEvent)}
+                  </span>
+                </>
+              )}
               <span className="version">Version: {appVersion}</span>
             </hgroup>
             <section className="button-group">

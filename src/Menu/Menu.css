@@ -11,6 +11,23 @@
     &.menu {
       display: grid;
       grid-template-rows: auto 1fr;
+
+      hgroup {
+        position: relative;
+
+        .active-event-name {
+          font-size: 4rem;
+          margin-top: 2.5rem;
+        }
+
+        .active-event-date {
+          position: absolute;
+          right: 5.5rem;
+          bottom: 1.25rem;
+          font-size: 1.25rem;
+          transform: rotate(-20deg);
+        }
+      }
     }
   }
 
