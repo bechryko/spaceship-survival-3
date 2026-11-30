@@ -6,7 +6,7 @@ import {
 } from 'spaceship-survival-3/Game/spaceships';
 
 export interface SpecialAbilityDefinition {
-  id: string;
+  id: SpecialAbilityName;
   type: SpaceshipAbilityType;
   activation: 'passive' | 'active' | 'active-reactivate';
   summary: string;
@@ -25,7 +25,7 @@ export const SPECIAL_ABILITIES: readonly SpecialAbilityDefinition[] = Object.ent
     const profile = specialAbilities[key as SpecialAbilityName];
 
     return {
-      id: key,
+      id: key as SpecialAbilityName,
       type: profile.type,
       activation: entry.cooldown ? (entry.reactivatable ? 'active-reactivate' : 'active') : 'passive',
       summary: entry.summary,

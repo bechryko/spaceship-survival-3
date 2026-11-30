@@ -9,6 +9,7 @@ import {
   SpaceshipIcon,
   SpecialAbilityIcon
 } from 'spaceship-survival-3/components';
+import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { menuKeybinds } from '../menu-keybinds';
 import { getSpaceshipDefinition } from '../SpaceshipSelect/spaceship-catalog';
@@ -23,7 +24,7 @@ function EntryIcon({ entry, color }: { entry: HandbookEntry; color: string }) {
   }
 
   if (entry.group === 'special-abilities' && entry.iconId) {
-    return <SpecialAbilityIcon id={entry.iconId} />;
+    return <SpecialAbilityIcon id={entry.iconId as SpecialAbilityName} />;
   }
 
   if (entry.group === 'asteroids' && entry.iconId) {
