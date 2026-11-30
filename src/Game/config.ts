@@ -3,6 +3,9 @@ import { regularChristmasAsteroidBlueprint, snowballChristmasAsteroidBlueprint }
 import { AsteroidSpawnChance } from './hud';
 
 export interface GameConfig {
+  loadoutSelection?: {
+    skipSpecialAbility?: boolean;
+  };
   background: GameBackgroundConfig;
   level1AsteroidBlueprints: AsteroidBlueprint[];
   level2AsteroidBlueprints: AsteroidBlueprint[];
@@ -83,6 +86,9 @@ export const normalGameConfig: GameConfig = {
 };
 
 export const cosmicGiftsChristmasGameConfig: GameConfig = {
+  loadoutSelection: {
+    skipSpecialAbility: true
+  },
   background: {
     baseColors: ['#112b46', '#4c4497', '#2e334d'],
     maxBaseColorDarkenRate: 0.25,

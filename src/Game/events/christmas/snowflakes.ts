@@ -46,7 +46,6 @@ function random(min: number, max: number): number {
 
 export function createSnowfall(count: number = SNOWFLAKE_COUNT): Snowfall {
   const flakes: Snowflake[] = [];
-  console.log('create');
 
   for (let i = 0; i < count; i++) {
     const flake = {} as Snowflake;

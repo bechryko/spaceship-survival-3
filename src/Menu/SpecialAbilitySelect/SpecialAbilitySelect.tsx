@@ -46,7 +46,7 @@ export default function SpecialAbilitySelect() {
   useEventListener('keydown', event => {
     if (event.code === settings.controls.menuBack) {
       navigate(Page.SPACESHIP_SELECTION, {
-        gameConfig: returned?.gameConfig,
+        gameConfig: returned!.gameConfig,
         spaceshipIds: returned?.spaceshipIds,
         specialAbilityNames: [selectedId1, selectedId2]
       });

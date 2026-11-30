@@ -43,6 +43,15 @@ export function drawHUD(
   }
 }
 
+interface AbilityHudSlot {
+  key: string;
+  label: string;
+  remaining: number;
+  total: number;
+  active: number;
+  disabled?: boolean;
+}
+
 const ABILITY_HUD_TOP_MARGIN = 5;
 const ABILITY_HUD_X_MARGIN = 10;
 const ABILITY_HUD_PLAYER_INDICATOR_OFFSET = 7;
@@ -69,6 +78,9 @@ const ABILITY_HUD_SLOT_DISABLED_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.04)';
 const ABILITY_HUD_SLOT_DISABLED_BORDER_COLOR = 'rgba(255, 255, 255, 0.18)';
 const ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR = 'rgba(232, 241, 242, 0.3)';
 const ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR = 'rgba(232, 241, 242, 0.3)';
+const ABILITY_HUD_MISSING_ICON_MARGIN = 8;
+const ABILITY_HUD_MISSING_ICON_COLOR = '#914848';
+const ABILITY_HUD_MISSING_ICON_WIDTH = 3;
 
 const ABILITY_HUD_KNOWLEDGE_TOP_MARGIN = 8;
 const ABILITY_HUD_KNOWLEDGE_ICON_WIDTH = 24;
@@ -82,8 +94,8 @@ const ABILITY_HUD_KNOWLEDGE_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
 function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: GameState): void {
   const { index, abilities } = player;
   const almanac = getAlmanacForAbilities(player);
-  const specialAlmanac = SpecialAbilityAlmanac[player.abilities.special];
-  const slots = [
+  const specialAlmanac = player.abilities.special ? SpecialAbilityAlmanac[player.abilities.special] : null;
+  const slots: Array<AbilityHudSlot | null> = [
     {
       key: displayKeyCode(abilities.q.key),
       label: almanac.q.name,
@@ -113,18 +125,22 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
       disabled:
         (!player.alive && player.abilities.profile.e.type === SpaceshipAbilityType.EQUIPMENT) ||
         player.abilities.profile.e.isDisabled?.(player, state)
-    },
-    {
-      key: displayKeyCode(abilities.r.key),
-      label: player.abilities.special,
-      remaining: abilities.r.cooldownTimer,
-      total: specialAlmanac.cooldown,
-      active: abilities.r.activeTimer,
-      disabled:
-        (!player.alive && player.abilities.specialProfile.type === SpaceshipAbilityType.EQUIPMENT) ||
-        player.abilities.specialProfile.isDisabled?.(player, state)
     }
   ];
+  if (specialAlmanac) {
+    slots.push({
+      key: displayKeyCode(abilities.r.key),
+      label: player.abilities.special!,
+      remaining: abilities.r.cooldownTimer,
+      total: specialAlmanac.cooldown!,
+      active: abilities.r.activeTimer,
+      disabled:
+        (!player.alive && player.abilities.specialProfile!.type === SpaceshipAbilityType.EQUIPMENT) ||
+        player.abilities.specialProfile!.isDisabled?.(player, state)
+    });
+  } else {
+    slots.push(null);
+  }
 
   const totalWidth = slots.length * ABILITY_HUD_SLOT_SIZE + (slots.length - 1) * ABILITY_HUD_SLOT_GAP;
   const hudX = index === 0 ? ABILITY_HUD_X_MARGIN : GAME_WIDTH - ABILITY_HUD_X_MARGIN - totalWidth;
@@ -146,9 +162,9 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
     const x = hudX + i * (ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_GAP);
     const cx = x + ABILITY_HUD_SLOT_SIZE / 2;
     const cy = totalTopMargin + ABILITY_HUD_SLOT_SIZE / 2;
-    const isActive = slot.active > 0;
-    const isCoolingDown = slot.remaining > 0 && !isActive;
-    const isDisabled = slot.disabled && !isCoolingDown;
+    const isActive = slot ? slot.active > 0 : false;
+    const isCoolingDown = slot ? slot.remaining > 0 && !isActive : false;
+    const isDisabled = slot ? slot.disabled && !isCoolingDown : true;
 
     // Glass background
     ctx.beginPath();
@@ -161,8 +177,9 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
     ctx.fill();
 
     // Cooldown sweep
-    if (isCoolingDown && slot.total) {
+    if (slot && isCoolingDown && slot.total) {
       ctx.save();
+
       ctx.clip();
       const start = -Math.PI / 2;
       ctx.fillStyle = ABILITY_HUD_SLOT_COOLDOWN_OVERLAY_COLOR;
@@ -171,10 +188,11 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
       ctx.arc(cx, cy, ABILITY_HUD_SLOT_SIZE, start, start + Math.PI * 2 * (slot.remaining / slot.total));
       ctx.closePath();
       ctx.fill();
+
       ctx.restore();
     }
 
-    // Border: bright when ready or active, faint while cooling down, dashed and faint when disabled
+    // Border: bright when ready or active, faint while cooling down or when disabled
     ctx.beginPath();
     ctx.roundRect(x, totalTopMargin, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_BORDER_RADIUS);
     ctx.lineWidth = 1.5;
@@ -187,32 +205,59 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
           : ABILITY_HUD_SLOT_READY_BORDER_COLOR;
     ctx.stroke();
 
-    // Centre text: key when ready, seconds left while cooling down or active
-    ctx.fillStyle = isDisabled
-      ? ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR
-      : isActive
-        ? ABILITY_HUD_SLOT_ACTIVE_TEXT_COLOR
-        : isCoolingDown
-          ? ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR
-          : ABILITY_HUD_SLOT_READY_TEXT_COLOR;
-    setFont(ctx, ABILITY_HUD_SLOT_TEXT_WEIGHT, ABILITY_HUD_SLOT_TEXT_SIZE);
-    const timeText = isActive ? slot.active.toFixed(1) : isCoolingDown ? String(Math.ceil(slot.remaining)) : slot.key;
-    ctx.fillText(timeText.replaceAll(String(Infinity), '∞'), cx, cy + 1);
+    if (slot) {
+      // Centre text: key when ready, seconds left while cooling down or active
+      ctx.fillStyle = isDisabled
+        ? ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR
+        : isActive
+          ? ABILITY_HUD_SLOT_ACTIVE_TEXT_COLOR
+          : isCoolingDown
+            ? ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR
+            : ABILITY_HUD_SLOT_READY_TEXT_COLOR;
+      setFont(ctx, ABILITY_HUD_SLOT_TEXT_WEIGHT, ABILITY_HUD_SLOT_TEXT_SIZE);
+      const timeText = isActive ? slot.active.toFixed(1) : isCoolingDown ? String(Math.ceil(slot.remaining)) : slot.key;
+      ctx.fillText(timeText.replaceAll(String(Infinity), '∞'), cx, cy + 1);
 
-    // Small ability name under the slot
-    ctx.fillStyle = isDisabled ? ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR : ABILITY_HUD_SLOT_NAME_TEXT_COLOR;
-    setFont(ctx, ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT, ABILITY_HUD_SLOT_NAME_TEXT_SIZE);
-    fillMultilineText(
-      ctx,
-      slot.label.replaceAll(' ', '\n'),
-      cx,
-      totalTopMargin + ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN,
-      { lineHeight: ABILITY_HUD_SLOT_NAME_LINE_HEIGHT }
-    );
+      // Small ability name under the slot
+      ctx.fillStyle = isDisabled ? ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR : ABILITY_HUD_SLOT_NAME_TEXT_COLOR;
+      setFont(ctx, ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT, ABILITY_HUD_SLOT_NAME_TEXT_SIZE);
+      fillMultilineText(
+        ctx,
+        slot.label.replaceAll(' ', '\n'),
+        cx,
+        totalTopMargin + ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN,
+        { lineHeight: ABILITY_HUD_SLOT_NAME_LINE_HEIGHT }
+      );
+    } else {
+      // X if there is no ability
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.moveTo(x + ABILITY_HUD_MISSING_ICON_MARGIN, totalTopMargin + ABILITY_HUD_MISSING_ICON_MARGIN);
+      ctx.lineTo(
+        x - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE,
+        totalTopMargin - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE
+      );
+      ctx.moveTo(
+        x - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE,
+        totalTopMargin + ABILITY_HUD_MISSING_ICON_MARGIN
+      );
+      ctx.lineTo(
+        x + ABILITY_HUD_MISSING_ICON_MARGIN,
+        totalTopMargin - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE
+      );
+
+      ctx.lineCap = 'round';
+      ctx.lineWidth = ABILITY_HUD_MISSING_ICON_WIDTH;
+      ctx.strokeStyle = ABILITY_HUD_MISSING_ICON_COLOR;
+      ctx.stroke();
+
+      ctx.restore();
+    }
   });
 
   if (player.asteroidKnowledge > 0) {
-    const nameLines = Math.max(...slots.map(slot => slot.label.split(' ').length));
+    const nameLines = Math.max(...slots.map(slot => (slot ? slot.label.split(' ').length : 0)));
     const namesBottom =
       totalTopMargin +
       ABILITY_HUD_SLOT_SIZE +

@@ -16,7 +16,7 @@ export type PlayerLoadoutConfig =
       players: number;
       isQuickPlay: false;
       abilityClasses: AbilityClass[];
-      specialAbilityNames: SpecialAbilityName[];
+      specialAbilityNames: Array<SpecialAbilityName | null>;
     };
 
 export function createGameState(

@@ -37,7 +37,7 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
       abilities: {
         profile: abilities[abilityClass],
         special: specialAbilityId,
-        specialProfile: specialAbilities[specialAbilityId],
+        specialProfile: specialAbilityId ? specialAbilities[specialAbilityId] : null,
         q: {
           ...initialAbilityStats,
           key: controls.ability1
@@ -54,7 +54,7 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
         r: {
           ...initialAbilityStats,
           key: controls.specialAbility,
-          activeTimer: SpecialAbilityAlmanac[specialAbilityId].cooldown ? 0 : Infinity
+          activeTimer: specialAbilityId ? (SpecialAbilityAlmanac[specialAbilityId].cooldown ? 0 : Infinity) : 0
         }
       },
       controls: {
@@ -74,7 +74,7 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
 function getLoadout(
   index: number,
   config: PlayerLoadoutConfig
-): { abilityClass: AbilityClass; specialAbilityId: SpecialAbilityName } {
+): { abilityClass: AbilityClass; specialAbilityId: SpecialAbilityName | null } {
   if (config.isQuickPlay) {
     const availableSpecialAbilities = Object.values(SpecialAbilityName).filter(
       specialAbility => config.players > 1 || !SpecialAbilityAlmanac[specialAbility].isMultiplayerOnly
@@ -92,7 +92,7 @@ function getLoadout(
   };
 }
 
-function getInitialEffects(specialAbility: SpecialAbilityName): SpaceshipEffect[] {
+function getInitialEffects(specialAbility: SpecialAbilityName | null): SpaceshipEffect[] {
   const effects: SpaceshipEffect[] = [];
 
   if (specialAbility === SpecialAbilityName.STRONGER_ENGINES) {

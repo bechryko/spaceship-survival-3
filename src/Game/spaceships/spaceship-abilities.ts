@@ -7,8 +7,8 @@ export type SpaceshipAbilityIndex = 'q' | 'w' | 'e';
 
 export interface SpaceshipAbilities extends Record<SpaceshipAbilityIndex | 'r', SpaceshipAbility> {
   profile: SpaceshipAbilitiesProfile;
-  special: SpecialAbilityName;
-  specialProfile: SpaceshipAbilityProfile;
+  special: SpecialAbilityName | null;
+  specialProfile: SpaceshipAbilityProfile | null;
 }
 
 export interface SpaceshipAbility {

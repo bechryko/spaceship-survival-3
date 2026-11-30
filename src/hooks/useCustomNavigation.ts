@@ -1,5 +1,6 @@
 import { NavigateOptions, useNavigate } from 'react-router';
 import { basename } from 'spaceship-survival-3/basename';
+import { GameConfig } from 'spaceship-survival-3/Game/config';
 
 export enum Page {
   MENU = '/menu',
@@ -12,12 +13,36 @@ export enum Page {
   GAME = '/play'
 }
 
+interface NavigationStateMap {
+  [Page.SPACESHIP_SELECTION]: {
+    gameConfig: GameConfig;
+    spaceshipIds?: Array<string | null>;
+    specialAbilityNames?: Array<string | null>;
+  };
+  [Page.SPECIAL_ABILITY_SELECTION]: {
+    gameConfig: GameConfig;
+    spaceshipIds: Array<string | null>;
+    specialAbilityNames?: Array<string | null>;
+  };
+  [Page.GAME]: {
+    gameConfig: GameConfig;
+    players: number;
+    quickPlay?: boolean;
+    spaceshipIds?: Array<string | null>;
+    specialAbilityIds?: Array<string | null>;
+  };
+}
+
+export type NavigationState<P extends Page> = P extends keyof NavigationStateMap
+  ? NavigationStateMap[P]
+  : Record<string, unknown>;
+
 export function useCustomNavigation() {
   const navigate = useNavigate();
 
-  const customNavigate = (
-    page: Page,
-    navigationState?: Record<string, unknown>,
+  const customNavigate = <P extends Page>(
+    page: P,
+    navigationState?: NavigationState<P>,
     options?: Omit<NavigateOptions, 'state'>
   ) => {
     navigate(page, { ...(options ?? {}), state: navigationState });

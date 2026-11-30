@@ -29,6 +29,39 @@ import {
   initCanvas
 } from './utils';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function checkGameConfigAndLoadout(gameConfig?: GameConfig, navigationState?: any): boolean {
+  if (!gameConfig || !navigationState?.players) {
+    return false;
+  }
+  const players = Number(navigationState.players);
+
+  if (navigationState?.quickPlay) {
+    return true;
+  }
+
+  const doPlayersHaveSpaceship =
+    players === 1
+      ? Boolean(navigationState?.spaceshipIds?.[0])
+      : Boolean(navigationState?.spaceshipIds?.[0] && navigationState?.spaceshipIds?.[1]);
+  const doPlayersHaveSpecialAbility =
+    players === 1
+      ? Boolean(navigationState?.specialAbilityIds?.[0])
+      : Boolean(navigationState?.specialAbilityIds?.[0] && navigationState?.specialAbilityIds?.[1]);
+
+  if (!gameConfig.loadoutSelection?.skipSpecialAbility) {
+    if (!doPlayersHaveSpaceship || !doPlayersHaveSpecialAbility) {
+      return false;
+    }
+  } else {
+    if (!doPlayersHaveSpaceship) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 const DEBUG_EXTRA_FAST_GAME_SPEED = 5;
 const DEBUG_FAST_GAME_SPEED = 2;
 const DEBUG_SLOW_GAME_SPEED = 0.1;
@@ -52,13 +85,9 @@ export default function Game() {
           },
     [isQuickPlay, navigationState]
   );
-  const gameConfig = navigationState.gameConfig as GameConfig;
+  const gameConfig = navigationState?.gameConfig as GameConfig;
 
-  if (
-    !gameConfig ||
-    !navigationState?.players ||
-    (!isQuickPlay && (!navigationState?.spaceshipIds?.[0] || !navigationState?.specialAbilityIds?.[0]))
-  ) {
+  if (!checkGameConfigAndLoadout(gameConfig, navigationState)) {
     forceRedirect(Page.SPACESHIP_SELECTION);
   }
 
@@ -140,11 +169,20 @@ export default function Game() {
             activateAbility(player, state, event.code, ability, abilityProfile, abilityAlmanacEntry);
           });
 
-          const specialAbility = playerAbilities.r;
-          const specialAbilityProfile = playerAbilities.specialProfile;
-          const specialAbilityAlmanacEntry = SpecialAbilityAlmanac[playerAbilities.special];
+          if (playerAbilities.special) {
+            const specialAbility = playerAbilities.r;
+            const specialAbilityProfile = playerAbilities.specialProfile!;
+            const specialAbilityAlmanacEntry = SpecialAbilityAlmanac[playerAbilities.special];
 
-          activateAbility(player, state, event.code, specialAbility, specialAbilityProfile, specialAbilityAlmanacEntry);
+            activateAbility(
+              player,
+              state,
+              event.code,
+              specialAbility,
+              specialAbilityProfile,
+              specialAbilityAlmanacEntry
+            );
+          }
         });
       }
 

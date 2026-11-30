@@ -32,11 +32,11 @@ export default function SpaceshipSelect() {
 
   const [selectedId1, setSelectedId1] = useState<string | null>(returned?.spaceshipIds?.[0] ?? null);
   const [color1, setColor1] = useState(loadColor());
-  const [specialAbilityName1, setSpecialAbilityName1] = useState(returned?.specialAbilityNames?.[0]);
+  const [specialAbilityName1, setSpecialAbilityName1] = useState(returned?.specialAbilityNames?.[0] ?? null);
 
   const [selectedId2, setSelectedId2] = useState<string | null>(returned?.spaceshipIds?.[1] ?? null);
   const [color2, setColor2] = useState(loadColor(true));
-  const [specialAbilityName2, setSpecialAbilityName2] = useState(returned?.specialAbilityNames?.[1]);
+  const [specialAbilityName2, setSpecialAbilityName2] = useState(returned?.specialAbilityNames?.[1] ?? null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isMultiplayer, setMultiplayer] = useState(selectedId2 !== null);
@@ -77,20 +77,29 @@ export default function SpaceshipSelect() {
   const selectSpaceship = (id: string) => {
     if (!readyState[0]) {
       setSelectedId1(id);
-      setSpecialAbilityName1(undefined);
+      setSpecialAbilityName1(null);
     } else {
       setSelectedId2(id);
-      setSpecialAbilityName2(undefined);
+      setSpecialAbilityName2(null);
     }
   };
 
   const next = () => {
     if (selectedId1) {
-      navigate(Page.SPECIAL_ABILITY_SELECTION, {
-        gameConfig: returned.gameConfig,
-        spaceshipIds: [selectedId1, null],
-        specialAbilityNames: [specialAbilityName1, null]
-      });
+      if (returned.gameConfig.loadoutSelection?.skipSpecialAbility) {
+        navigate(Page.GAME, {
+          gameConfig: returned.gameConfig,
+          players: 1,
+          spaceshipIds: [selectedId1, null],
+          specialAbilityIds: [null, null]
+        });
+      } else {
+        navigate(Page.SPECIAL_ABILITY_SELECTION, {
+          gameConfig: returned.gameConfig,
+          spaceshipIds: [selectedId1, null],
+          specialAbilityNames: [specialAbilityName1 ?? null, null]
+        });
+      }
     }
   };
 
@@ -100,11 +109,20 @@ export default function SpaceshipSelect() {
     newReadyState[player] = !previousReadyState;
 
     if (newReadyState[0] && newReadyState[1]) {
-      navigate(Page.SPECIAL_ABILITY_SELECTION, {
-        gameConfig: returned.gameConfig,
-        spaceshipIds: [selectedId1, selectedId2],
-        specialAbilityNames: [specialAbilityName1, specialAbilityName2]
-      });
+      if (returned.gameConfig.loadoutSelection?.skipSpecialAbility) {
+        navigate(Page.GAME, {
+          gameConfig: returned.gameConfig,
+          players: 2,
+          spaceshipIds: [selectedId1, selectedId2],
+          specialAbilityIds: [null, null]
+        });
+      } else {
+        navigate(Page.SPECIAL_ABILITY_SELECTION, {
+          gameConfig: returned.gameConfig,
+          spaceshipIds: [selectedId1, selectedId2],
+          specialAbilityNames: [specialAbilityName1, specialAbilityName2]
+        });
+      }
     } else {
       setReadyState(newReadyState);
     }
