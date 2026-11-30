@@ -1,6 +1,6 @@
 @font-face {
-  font-family: LastChristmasRegular;
-  src: url('../public/font/LastChristmas-Regular_PERSONAL_USE_ONLY.otf') format('opentype');
+  font-family: ChopinScript;
+  src: url('/font/ChopinScript.ttf') format('truetype');
 }
 
 :root {

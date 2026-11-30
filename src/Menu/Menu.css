@@ -16,16 +16,17 @@
         position: relative;
 
         .active-event-name {
-          font-size: 4rem;
-          margin-top: 2.5rem;
+          font-size: 5.4rem;
+          letter-spacing: -1;
+          margin-block: 3rem 2.5rem;
         }
 
         .active-event-date {
           position: absolute;
-          right: 5.5rem;
-          bottom: 1.25rem;
+          right: 1.5rem;
+          bottom: 1.5rem;
           font-size: 1.25rem;
-          transform: rotate(-20deg);
+          transform: rotate(-15deg);
         }
       }
     }
