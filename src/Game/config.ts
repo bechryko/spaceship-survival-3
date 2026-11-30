@@ -9,6 +9,9 @@ export interface GameConfig {
   level3AsteroidBlueprints: AsteroidBlueprint[];
   asteroidSpawnChances: AsteroidSpawnChance[];
   difficultyMilestoneMessages: Record<number, string>;
+  additionalConfig?: {
+    snowfall?: boolean;
+  };
 }
 
 export interface GameBackgroundConfig {
@@ -119,5 +122,8 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
     125: 'Larger asteroid waves incoming!',
     175: "It's getting colder out here...",
     200: 'Even larger waves approaching!'
+  },
+  additionalConfig: {
+    snowfall: true
   }
 };

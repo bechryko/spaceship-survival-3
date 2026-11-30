@@ -1,12 +1,17 @@
 import { GAME_WIDTH, GameState, HUD_FONT_FAMILY } from '../hud';
 import { clamp01, easeOutCubic } from '../utils';
 import { DifficultyMilestoneState } from './create';
+// full import to prevent ts error
+import { drawSnowfall } from '../events/christmas/snowflakes';
 
 export function drawGlobalEffects(ctx: CanvasRenderingContext2D, state: GameState): void {
   const { globalEffects } = state;
 
   if (globalEffects.difficultyMilestone.current) {
     drawDifficultyNotice(ctx, globalEffects.difficultyMilestone);
+  }
+  if (globalEffects.snowfall) {
+    drawSnowfall(ctx, globalEffects.snowfall, 'front');
   }
 }
 

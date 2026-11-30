@@ -14,6 +14,8 @@ import {
   withAlpha
 } from '../utils';
 import { SMALL_STAR_MAX_SIZE, Star } from './stars';
+// full import to prevent ts error
+import { drawSnowfall } from '../events/christmas/snowflakes';
 
 const BACKGROUND_FEATURE_OPACITY = 0.9;
 
@@ -28,6 +30,10 @@ export function drawBackground(ctx: CanvasRenderingContext2D, state: GameState):
   ctx.restore();
 
   drawStars(ctx, state.visual.stars);
+
+  if (state.globalEffects.snowfall) {
+    drawSnowfall(ctx, state.globalEffects.snowfall, 'back');
+  }
 }
 
 export function drawStars(ctx: CanvasRenderingContext2D, stars: readonly Star[]): void {

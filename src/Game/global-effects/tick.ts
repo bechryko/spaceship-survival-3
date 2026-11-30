@@ -1,10 +1,15 @@
 import { GameState } from '../hud';
 import { DifficultyMilestoneState } from './create';
+// full import to prevent ts error
+import { tickSnowfall } from '../events/christmas/snowflakes';
 
 export function tickGlobalEffects(state: GameState, deltaTime: number): void {
   const { globalEffects } = state;
 
   tickDifficultyMilestones(globalEffects.difficultyMilestone, state.statistics.asteroidsSpawned, deltaTime);
+  if (globalEffects.snowfall) {
+    tickSnowfall(globalEffects.snowfall, deltaTime);
+  }
 }
 
 function tickDifficultyMilestones(state: DifficultyMilestoneState, asteroidsSpawned: number, deltaTime: number): void {
