@@ -1,7 +1,7 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
-import { SMALL_STAR_MAX_SIZE } from '../background';
+import { backgroundGlobalConstants } from '../background';
 import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac } from '../spaceships';
 import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities } from '../utils';
 import { EXIT_KEY_CODE, GAME_HEIGHT, GAME_WIDTH } from './constants';
@@ -337,7 +337,7 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
     state.statistics.asteroidsSpawned
   );
 
-  const smallStarCount = countIf(state.visual.stars, s => s.size <= SMALL_STAR_MAX_SIZE);
+  const smallStarCount = countIf(state.visual.stars, s => s.size <= backgroundGlobalConstants.stars.smallStarMaxSize);
 
   const debugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
