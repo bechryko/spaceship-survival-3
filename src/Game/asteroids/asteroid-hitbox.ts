@@ -1,6 +1,6 @@
 import { Point } from '../models';
 import { between, chooseMultiple, getNumberOrRangeValue } from '../utils';
-import { AsteroidBlueprint } from './blueprints';
+import { AsteroidBlueprint } from './asteroid-blueprints';
 
 const VERTEX_ROTATION_JITTER = 0.3;
 

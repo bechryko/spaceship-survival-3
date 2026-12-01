@@ -1,0 +1,11 @@
+export const asteroidGlobalConstants = {
+  iceAsteroid: {
+    minBreakOffTime: 1,
+    maxBreakOffTime: 4,
+    minDestructionShardRelease: 4,
+    maxDestructionShardRelease: 6
+  },
+  christmasSnowball: {
+    haloRadiusMultiplier: 1.35
+  }
+} as const;

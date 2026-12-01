@@ -1,22 +1,20 @@
 import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
-import {
-  ASTEROID_CHRISTMAS_LIGHTS_ADDITIONAL_CHANCE,
-  ASTEROID_CHRISTMAS_LIGHTS_CHANCE,
-  ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT,
-  ChristmasLights,
-  createChristmasLights,
-  SNOWBALL_HALO_RADIUS_MULTIPLIER,
-  startingChristmasAsteroidDataProvider
-} from '../events/christmas';
 import { GAME_WIDTH, GameState } from '../hud';
-import { between, chance, getNumberOrRangeValue, randomAngle } from '../utils';
-import { Asteroid, AsteroidType } from './asteroid';
-import { AsteroidBlueprint, startingAsteroidDataProvider } from './blueprints';
-import { createCraters } from './craters';
-import { createAsteroidShape } from './hitbox';
+import { Point } from '../models';
+import { between, chance, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
+import { Asteroid, AsteroidType, ChristmasBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
+import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
+import { createCraters } from './asteroid-craters';
+import { asteroidGlobalConstants } from './asteroid-global-constants';
+import { createAsteroidShape } from './asteroid-hitbox';
+import { getOutlinePoint } from './asteroid-utils';
 
 const MIN_X_DISTANCE_FROM_LAST = GAME_WIDTH / 4;
 const MIN_X_DISTANCE_FROM_SECOND_TO_LAST = GAME_WIDTH / 6;
+
+const ASTEROID_CHRISTMAS_LIGHTS_CHANCE = 0.6;
+const ASTEROID_CHRISTMAS_LIGHTS_ADDITIONAL_CHANCE = 0.2;
+const ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT = 4;
 
 export interface AsteroidCreationModifiers {
   blueprint?: AsteroidBlueprint;
@@ -52,15 +50,14 @@ export function createAsteroid(
     [lastX, secondToLastX] = [x, lastX];
   }
 
-  const negativeMargin = blueprint.type !== AsteroidType.CHRISTMAS_SNOWBALL ? -r : -r * SNOWBALL_HALO_RADIUS_MULTIPLIER;
+  const negativeMargin =
+    blueprint.type !== AsteroidType.CHRISTMAS_SNOWBALL
+      ? -r
+      : -r * asteroidGlobalConstants.christmasSnowball.haloRadiusMultiplier;
   const y = creationModifiers.y ?? negativeMargin;
   const velocity = creationModifiers.velocity ?? getNumberOrRangeValue(blueprint.velocity);
   const velocityHorizontal = creationModifiers.velocityHorizontal ?? 0;
-  const startingDataProvider = {
-    ...startingAsteroidDataProvider,
-    ...startingChristmasAsteroidDataProvider
-  };
-  const data = { ...(startingDataProvider[blueprint.type]?.() ?? {}) };
+  const data = { ...(startingAsteroidDataProvider[blueprint.type]?.() ?? {}) };
 
   Object.assign(object, <Asteroid>{
     type: blueprint.type,
@@ -196,4 +193,69 @@ function pickSpawnX(r: number, previousX: number | null, beforePreviousX: number
 
   console.warn('Using random asteroid position as all valid positions are excluded due to previous spawn positions.');
   return between(lowerBound, upperBound);
+}
+
+const SNOWBALL_SURFACE_RADIUS = 0.84; // grains and sparkles stay inside this, away from the outline
+const SNOWBALL_SPARKLE_COUNT = 5;
+const SNOWBALL_GRAIN_COUNT = 40;
+
+export function createSnowballLook(): SnowballLook {
+  const sparkles: SnowballSparkle[] = [];
+  for (let i = 0; i < SNOWBALL_SPARKLE_COUNT; i++) {
+    const [x, y] = randomPointInCircle(SNOWBALL_SURFACE_RADIUS);
+    sparkles.push({ x, y, size: between(0.06, 0.13, { floor: false }), offset: randomAngle() });
+  }
+
+  const grains: Point[] = [];
+  for (let i = 0; i < SNOWBALL_GRAIN_COUNT; i++) {
+    grains.push(randomPointInCircle(SNOWBALL_SURFACE_RADIUS));
+  }
+
+  return { sparkles, grains, phase: between(0, 100, { floor: false }) };
+}
+
+const CHRISTMAS_LIGHT_COLORS = ['#ff4d4d', '#ffd166', '#5ee27a', '#5aa9ff', '#ff8ad8'];
+
+const LIGHTS_END_INSET = 1; // the wire ends just inside the outline, so its pins sit on the asteroid
+const LIGHTS_MIN_SAG = 0;
+const LIGHTS_MAX_SAG = 0.3;
+const LIGHTS_BULBS_PER_UNIT_LENGTH = 4.2;
+const LIGHTS_MIN_BULBS = 5;
+const LIGHTS_FIRST_BULB_T = 0.1; // keeps the bulbs off the very ends of the wire
+const LIGHTS_LAST_BULB_T = 0.9;
+
+const BULB_BLINK_OFFSET_STEP = 0.9;
+
+function createChristmasLights(shape: readonly Point[]): ChristmasLights {
+  const startAngle = randomAngle();
+  const endAngle = startAngle + Math.PI + between(-0.7, 0.7, { floor: false });
+  const outerStart = getOutlinePoint(shape, startAngle);
+  const outerEnd = getOutlinePoint(shape, endAngle);
+  const start: Point = [outerStart[0] * LIGHTS_END_INSET, outerStart[1] * LIGHTS_END_INSET];
+  const end: Point = [outerEnd[0] * LIGHTS_END_INSET, outerEnd[1] * LIGHTS_END_INSET];
+
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+  const count = Math.max(LIGHTS_MIN_BULBS, Math.round(length * LIGHTS_BULBS_PER_UNIT_LENGTH));
+
+  const bulbs: ChristmasBulb[] = [];
+  let previousColor = '';
+  for (let i = 0; i < count; i++) {
+    const colors = CHRISTMAS_LIGHT_COLORS.filter(color => color !== previousColor);
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    previousColor = color;
+
+    bulbs.push({
+      t: LIGHTS_FIRST_BULB_T + ((LIGHTS_LAST_BULB_T - LIGHTS_FIRST_BULB_T) * i) / (count - 1),
+      color,
+      blinkOffset: i * BULB_BLINK_OFFSET_STEP
+    });
+  }
+
+  return {
+    start,
+    end,
+    sag: between(LIGHTS_MIN_SAG, LIGHTS_MAX_SAG, { floor: false }) * (chance() ? -1 : 1),
+    bulbs,
+    phase: between(0, 100, { floor: false })
+  };
 }

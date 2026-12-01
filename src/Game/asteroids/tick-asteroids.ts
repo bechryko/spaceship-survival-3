@@ -2,13 +2,10 @@ import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
 import { destroySpaceship, isSpaceshipImmune } from '../spaceships';
 import { between, boundingRadius, chance, clamp01, polygonsCollide, randomAngle, transformPolygon } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
-import {
-  createIceShardBlueprint,
-  ICE_ASTEROID_MAX_BREAK_OFF_TIME,
-  ICE_ASTEROID_MIN_BREAK_OFF_TIME
-} from './blueprints';
-import { AsteroidCreationModifiers, createAsteroid } from './create';
-import { destroyAsteroid } from './destroy';
+import { createIceShardBlueprint } from './asteroid-blueprints';
+import { asteroidGlobalConstants } from './asteroid-global-constants';
+import { AsteroidCreationModifiers, createAsteroid } from './create-asteroid';
+import { destroyAsteroid } from './destroy-asteroid';
 
 // Difficulty milestone constants
 const DOUBLE_ASTEROIDS_THRESHOLD = 125;
@@ -80,8 +77,8 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
 
       if (asteroid.data.iceShardBreakOffTimer! === 0) {
         asteroid.data.iceShardBreakOffTimer! = between(
-          ICE_ASTEROID_MIN_BREAK_OFF_TIME,
-          ICE_ASTEROID_MAX_BREAK_OFF_TIME,
+          asteroidGlobalConstants.iceAsteroid.minBreakOffTime,
+          asteroidGlobalConstants.iceAsteroid.maxBreakOffTime,
           { floor: false }
         );
 

@@ -1,5 +1,11 @@
-import { AsteroidBlueprint, iceAsteroidBlueprint, ironAsteroidBlueprint, regularAsteroidBlueprint } from './asteroids';
-import { regularChristmasAsteroidBlueprint, snowballChristmasAsteroidBlueprint } from './events/christmas';
+import {
+  AsteroidBlueprint,
+  iceAsteroidBlueprint,
+  ironAsteroidBlueprint,
+  regularAsteroidBlueprint,
+  regularChristmasAsteroidBlueprint,
+  snowballChristmasAsteroidBlueprint
+} from './asteroids';
 import { AsteroidSpawnChance } from './hud';
 
 export interface GameConfig {

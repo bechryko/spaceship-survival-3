@@ -3,9 +3,8 @@ import {
   ASTEROID_SPAWN_SLOW_INTERVAL,
   ASTEROID_WAVE_MAX_SPAWN_TIMER,
   ASTEROID_WAVE_MIN_SPAWN_TIMER,
+  asteroidGlobalConstants,
   AsteroidType,
-  ICE_ASTEROID_MAX_SHARD_RELEASE,
-  ICE_ASTEROID_MIN_SHARD_RELEASE,
   TRIPLE_ASTEROID_CHANCE
 } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/config';
@@ -282,7 +281,7 @@ function getAsteroidEntries(): HandbookEntry[] {
         {
           heading: 'When destroyed',
           paragraphs: [
-            `Destroying an Ice asteroid releases between ${ICE_ASTEROID_MIN_SHARD_RELEASE} and ${ICE_ASTEROID_MAX_SHARD_RELEASE} small ice shards that fly out sideways in different directions, so the screen can be busier after you destroy one than before. The small pieces do not shed or split any further.`
+            `Destroying an Ice asteroid releases between ${asteroidGlobalConstants.iceAsteroid.minDestructionShardRelease} and ${asteroidGlobalConstants.iceAsteroid.maxDestructionShardRelease} small ice shards that fly out sideways in different directions, so the screen can be busier after you destroy one than before. The small pieces do not shed or split any further.`
           ]
         }
       ]

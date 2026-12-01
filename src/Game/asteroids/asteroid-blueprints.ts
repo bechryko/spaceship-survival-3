@@ -1,6 +1,8 @@
 import { HSLColor, Range } from '../models';
 import { between } from '../utils';
 import { Asteroid, AsteroidData, AsteroidType } from './asteroid';
+import { asteroidGlobalConstants } from './asteroid-global-constants';
+import { createSnowballLook } from './create-asteroid';
 
 export interface AsteroidBlueprint {
   type: AsteroidType;
@@ -175,6 +177,10 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
   }
 };
 
+// =====================================================================================
+// Non-primary
+// =====================================================================================
+
 export function createIceShardBlueprint(parent: Asteroid): AsteroidBlueprint {
   return {
     ...iceAsteroidBlueprint,
@@ -195,11 +201,83 @@ export function createIceShardBlueprint(parent: Asteroid): AsteroidBlueprint {
   };
 }
 
-export const ICE_ASTEROID_MIN_BREAK_OFF_TIME = 1;
-export const ICE_ASTEROID_MAX_BREAK_OFF_TIME = 4;
+// =====================================================================================
+// Christmas event
+// =====================================================================================
+
+export const regularChristmasAsteroidBlueprint: AsteroidBlueprint = {
+  ...regularAsteroidBlueprint,
+  type: AsteroidType.REGULAR,
+  sizeIncreases: [
+    {
+      start: 0,
+      increase: 1.5,
+      max: 75,
+      type: 'max'
+    }
+  ],
+  color: {
+    hue: {
+      min: 230,
+      max: 250
+    },
+    saturation: {
+      min: 8,
+      max: 14
+    },
+    lightness: {
+      min: 34,
+      max: 56
+    }
+  }
+};
+
+export const snowballChristmasAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.CHRISTMAS_SNOWBALL,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 175,
+  maxSize: 200,
+  sizeIncreases: [
+    {
+      start: 25,
+      increase: 2,
+      max: 100,
+      type: 'both'
+    },
+    {
+      start: 175,
+      increase: 0.5,
+      max: 100,
+      type: 'both'
+    }
+  ],
+  vertexCount: 72,
+  maxReachIn: 0,
+  minFullRadiusVertices: 72,
+  color: {
+    hue: 0,
+    saturation: 0,
+    lightness: 100
+  },
+  craters: {
+    count: 0,
+    size: 0
+  }
+};
+
+// =====================================================================================
+// Data provider
+// =====================================================================================
 
 export const startingAsteroidDataProvider: Partial<Record<AsteroidType, () => AsteroidData>> = {
   [AsteroidType.ICE]: () => ({
-    iceShardBreakOffTimer: between(ICE_ASTEROID_MIN_BREAK_OFF_TIME, ICE_ASTEROID_MAX_BREAK_OFF_TIME, { floor: false })
+    iceShardBreakOffTimer: between(
+      asteroidGlobalConstants.iceAsteroid.minBreakOffTime,
+      asteroidGlobalConstants.iceAsteroid.maxBreakOffTime,
+      { floor: false }
+    )
+  }),
+  [AsteroidType.CHRISTMAS_SNOWBALL]: () => ({
+    snowballLook: createSnowballLook()
   })
 };

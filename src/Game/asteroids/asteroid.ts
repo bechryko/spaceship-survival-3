@@ -1,6 +1,5 @@
-import { ChristmasLights, SnowballLook } from '../events/christmas';
-import { Circle, HSLColor } from '../models';
-import { AsteroidShape } from './hitbox';
+import { Circle, HSLColor, Point } from '../models';
+import { AsteroidShape } from './asteroid-hitbox';
 
 export enum AsteroidType {
   REGULAR = 'regular',
@@ -9,7 +8,6 @@ export enum AsteroidType {
   IRON = 'iron',
 
   // Christmas event
-  CHRISTMAS_REGULAR = 'christmas:regular',
   CHRISTMAS_SNOWBALL = 'christmas:snowball'
 }
 
@@ -33,4 +31,31 @@ export interface AsteroidData {
   isAnalyzed?: boolean;
   christmasLights?: ChristmasLights[];
   snowballLook?: SnowballLook;
+}
+
+export interface ChristmasLights {
+  start: Point;
+  end: Point;
+  sag: number;
+  bulbs: ChristmasBulb[];
+  phase: number;
+}
+
+export interface ChristmasBulb {
+  t: number;
+  color: string;
+  blinkOffset: number;
+}
+
+export interface SnowballLook {
+  sparkles: SnowballSparkle[];
+  grains: Point[];
+  phase: number;
+}
+
+export interface SnowballSparkle {
+  x: number;
+  y: number;
+  size: number;
+  offset: number;
 }

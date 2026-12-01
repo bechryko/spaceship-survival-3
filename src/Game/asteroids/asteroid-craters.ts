@@ -1,7 +1,7 @@
 import { Circle, Point } from '../models';
 import { between, boundingRadius, getNumberOrRangeValue } from '../utils';
-import { AsteroidBlueprint } from './blueprints';
-import { AsteroidShape } from './hitbox';
+import { AsteroidBlueprint } from './asteroid-blueprints';
+import { AsteroidShape } from './asteroid-hitbox';
 
 const CRATER_EDGE_PADDING = 0.05;
 
