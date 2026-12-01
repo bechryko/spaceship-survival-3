@@ -5,5 +5,10 @@ export enum SpecialAbilityId {
   URGENT_ORDERS = 'urgentOrders',
   ROCKET_SUPPORT = 'rocketSupport',
   REBUILD = 'rebuild',
-  SHIELD_TUNNEL = 'shieldTunnel'
+  SHIELD_TUNNEL = 'shieldTunnel',
+
+  // Christmas gift abilities
+  SNOWSTORM = 'gift:snowstorm',
+  DEFROST_ROCKET = 'gift:defrostRocket',
+  DO_YOU_LIKE_MY_DECORATIONS = 'gift:doYouLikeMyDecorations'
 }

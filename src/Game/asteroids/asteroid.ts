@@ -8,7 +8,8 @@ export enum AsteroidType {
   IRON = 'iron',
 
   // Christmas event
-  CHRISTMAS_SNOWBALL = 'christmas:snowball'
+  CHRISTMAS_SNOWBALL = 'christmas:snowball',
+  CHRISTMAS_BULB = 'christmas:bulb-ornament'
 }
 
 export interface Asteroid {
@@ -33,15 +34,19 @@ export interface AsteroidData {
   snowballLook?: SnowballLook;
 }
 
+// =====================================================================================
+// Christmas event
+// =====================================================================================
+
 export interface ChristmasLights {
   start: Point;
   end: Point;
   sag: number;
-  bulbs: ChristmasBulb[];
+  bulbs: ChristmasLightBulb[];
   phase: number;
 }
 
-export interface ChristmasBulb {
+export interface ChristmasLightBulb {
   t: number;
   color: string;
   blinkOffset: number;

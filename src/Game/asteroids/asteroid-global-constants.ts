@@ -1,4 +1,5 @@
 export const asteroidGlobalConstants = {
+  circleAsteroidVertexCount: 72,
   iceAsteroid: {
     minBreakOffTime: 1,
     maxBreakOffTime: 4,

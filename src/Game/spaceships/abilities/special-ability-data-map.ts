@@ -33,5 +33,19 @@ export const specialAbilityDataMap: Record<SpecialAbilityId, SpecialAbilityData>
   [SpecialAbilityId.SHIELD_TUNNEL]: {
     name: 'Shield Tunnel',
     iconId: 'specialAbilityShieldTunnel'
+  },
+
+  // Christmas gifts
+  [SpecialAbilityId.SNOWSTORM]: {
+    name: 'Snowstorm',
+    iconId: 'christmasGiftSnowstorm'
+  },
+  [SpecialAbilityId.DEFROST_ROCKET]: {
+    name: 'Defrost Rocket',
+    iconId: 'christmasGiftDefrostRocket'
+  },
+  [SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS]: {
+    name: 'Do You Like My Decorations?',
+    iconId: 'christmasGiftDecorations'
   }
 };

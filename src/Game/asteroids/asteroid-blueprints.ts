@@ -254,9 +254,9 @@ export const snowballChristmasAsteroidBlueprint: AsteroidBlueprint = {
       type: 'both'
     }
   ],
-  vertexCount: 72,
+  vertexCount: asteroidGlobalConstants.circleAsteroidVertexCount,
   maxReachIn: 0,
-  minFullRadiusVertices: 72,
+  minFullRadiusVertices: asteroidGlobalConstants.circleAsteroidVertexCount,
   color: {
     hue: 0,
     saturation: 0,

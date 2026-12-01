@@ -5,30 +5,6 @@ export interface MultilineOptions {
   centerVertically?: boolean;
 }
 
-function splitLines(text: string): string[] {
-  return text.split(/\r?\n/);
-}
-
-function naturalLineHeight(ctx: CanvasRenderingContext2D): number {
-  const m = ctx.measureText('Mg');
-  return m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
-}
-
-function drawLines(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  options: MultilineOptions,
-  draw: (line: string, x: number, y: number) => void
-): void {
-  const lines = splitLines(text);
-  const lineHeight = options.lineHeight ?? naturalLineHeight(ctx);
-  const startY = options.centerVertically ? y - ((lines.length - 1) * lineHeight) / 2 : y;
-
-  lines.forEach((line, i) => draw(line, x, startY + i * lineHeight));
-}
-
 export function fillMultilineText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -62,4 +38,51 @@ export function measureMultilineText(
     width: Math.max(...lines.map(line => ctx.measureText(line).width)),
     height: lines.length * lineHeight
   };
+}
+
+export function splitIntoLines(ctx: CanvasRenderingContext2D, text: string, widthThreshold: number): string {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let currentLine = '';
+
+  for (const word of words) {
+    const candidateLine = currentLine ? `${currentLine} ${word}` : word;
+
+    if (currentLine && ctx.measureText(candidateLine).width > widthThreshold) {
+      lines.push(currentLine);
+      currentLine = word;
+    } else {
+      currentLine = candidateLine;
+    }
+  }
+
+  if (currentLine) {
+    lines.push(currentLine);
+  }
+
+  return lines.join('\n');
+}
+
+function drawLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  options: MultilineOptions,
+  draw: (line: string, x: number, y: number) => void
+): void {
+  const lines = splitLines(text);
+  const lineHeight = options.lineHeight ?? naturalLineHeight(ctx);
+  const startY = options.centerVertically ? y - ((lines.length - 1) * lineHeight) / 2 : y;
+
+  lines.forEach((line, i) => draw(line, x, startY + i * lineHeight));
+}
+
+function naturalLineHeight(ctx: CanvasRenderingContext2D): number {
+  const m = ctx.measureText('Mg');
+  return m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+}
+
+function splitLines(text: string): string[] {
+  return text.split(/\r?\n/);
 }

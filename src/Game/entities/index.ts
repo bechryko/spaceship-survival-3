@@ -10,7 +10,7 @@ export * from './christmas-gift/christmas-gift-entity.d';
 export * from './explosion/explosion-entity.d';
 export * from './laser/laser-entity.d';
 export * from './plasma-jet/plasma-jet-entity.d';
-export * from './rocket/rocket-entity.d';
+export * from './rocket/rocket-entity';
 export * from './science-probe/science-probe-entity.d';
 export * from './shield-tunnel/shield-tunnel-entity.d';
 export * from './shockwave/shockwave-entity.d';

@@ -98,19 +98,13 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
             speed: AbilityAlmanac[AbilityClass.SCIENTIST].w.speed,
             radius: 0,
             maxRadius: AbilityAlmanac[AbilityClass.SCIENTIST].w.maxRadius,
-            slowed: new WeakSet(),
-            contactCallback: (wave: Shockwave, asteroid: Asteroid) => {
-              if (wave.slowed.has(asteroid)) {
-                return;
-              }
-
+            affected: new WeakSet(),
+            look: 'normal',
+            contactCallback: (_: Shockwave, asteroid: Asteroid) => {
               const { speedMultiplier } = AbilityAlmanac[AbilityClass.SCIENTIST].w;
 
-              wave.slowed.add(asteroid);
               asteroid.velocity *= speedMultiplier;
-              if (asteroid.velocityHorizontal !== undefined) {
-                asteroid.velocityHorizontal *= speedMultiplier;
-              }
+              asteroid.velocityHorizontal *= speedMultiplier;
             }
           },
           state

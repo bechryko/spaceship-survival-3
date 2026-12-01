@@ -1,7 +1,16 @@
 import { GameState } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { destroySpaceship, isSpaceshipImmune } from '../spaceships';
-import { between, boundingRadius, chance, clamp01, polygonsCollide, randomAngle, transformPolygon } from '../utils';
+import {
+  between,
+  boundingRadius,
+  chance,
+  clamp01,
+  hslToHex,
+  polygonsCollide,
+  randomAngle,
+  transformPolygon
+} from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { createIceShardBlueprint } from './asteroid-blueprints';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
@@ -18,6 +27,8 @@ export const TRIPLE_ASTEROID_CHANCE = 0.5;
 
 const ICE_ASTEROID_ICE_SHARD_MIN_VELOCITY = 45;
 const ICE_ASTEROID_ICE_SHARD_MAX_VELOCITY = 75;
+
+const CHRISTMAS_BULB_ASTEROID_SHATTER_EXPLOSION_RADIUS_MULTIPLIER = 0.85;
 
 export function tickAsteroids(state: GameState, deltaTime: number): boolean {
   state.spawnTimer.timer += deltaTime;
@@ -65,7 +76,14 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
         lx ** 2 + ly ** 2 <= (boundingRadius(hitbox) + asteroid.r) ** 2 &&
         polygonsCollide(hitbox, transformPolygon(asteroid.shape, asteroid.r, asteroid.angle, lx, ly));
       if (hit) {
-        if (isSpaceshipImmune(player, asteroid)) {
+        if (asteroid.type === AsteroidType.CHRISTMAS_BULB) {
+          destroyAsteroid(
+            asteroid,
+            state,
+            CHRISTMAS_BULB_ASTEROID_SHATTER_EXPLOSION_RADIUS_MULTIPLIER,
+            hslToHex(asteroid.color)
+          );
+        } else if (isSpaceshipImmune(player, asteroid)) {
           destroyAsteroid(asteroid, state);
         } else {
           hitIndexes.push(index);
@@ -92,6 +110,7 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
         });
         pushAsteroid(
           iceShard,
+          state,
           between(ICE_ASTEROID_ICE_SHARD_MIN_VELOCITY, ICE_ASTEROID_ICE_SHARD_MAX_VELOCITY),
           randomAngle()
         );
@@ -103,10 +122,10 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
     .filter(asteroid => asteroid.active)
     .filter(
       asteroid =>
-        (asteroid.x < -asteroid.r && asteroid.velocityHorizontal <= 0) ||
-        (asteroid.x > GAME_WIDTH + asteroid.r && asteroid.velocityHorizontal >= 0) ||
-        (asteroid.y < -asteroid.r && asteroid.velocity <= 0) ||
-        asteroid.y > GAME_HEIGHT + asteroid.r
+        (asteroid.x < -asteroid.r * 2 && asteroid.velocityHorizontal <= 0) ||
+        (asteroid.x > GAME_WIDTH + asteroid.r * 2 && asteroid.velocityHorizontal >= 0) ||
+        (asteroid.y < -asteroid.r * 2 && asteroid.velocity <= 0) ||
+        asteroid.y > GAME_HEIGHT + asteroid.r * 2
     )
     .forEach(a => {
       a.active = false;
@@ -145,7 +164,16 @@ export function spawnAsteroid(
 
 const IRON_ASTEROID_PUSH_FORCE_MULTIPLIER = 0.25;
 
-export function pushAsteroid(asteroid: Asteroid, force: number, angle: number): void {
+export function pushAsteroid(asteroid: Asteroid, state: GameState, force: number, angle: number): void {
+  if (asteroid.type === AsteroidType.CHRISTMAS_BULB && force > 0) {
+    destroyAsteroid(
+      asteroid,
+      state,
+      CHRISTMAS_BULB_ASTEROID_SHATTER_EXPLOSION_RADIUS_MULTIPLIER,
+      hslToHex(asteroid.color)
+    );
+    return;
+  }
   if (asteroid.type === AsteroidType.IRON) {
     force *= IRON_ASTEROID_PUSH_FORCE_MULTIPLIER;
   }

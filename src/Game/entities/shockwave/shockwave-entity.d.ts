@@ -9,6 +9,10 @@ export interface Shockwave {
   speed: number;
   radius: number;
   maxRadius: number;
-  slowed: WeakSet<Asteroid>;
+  seed?: number;
+  affected: WeakSet<Asteroid>;
+  look: ShockwaveLook;
   contactCallback: (wave: Shockwave, asteroid: Asteroid) => void;
 }
+
+export type ShockwaveLook = 'normal' | 'snowstorm';

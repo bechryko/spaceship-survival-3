@@ -1,4 +1,5 @@
-import { Point } from '../models';
+import { asteroidGlobalConstants } from '../asteroids';
+import type { Point } from '../models';
 
 /** Ray-cast test: is (px, py) inside the polygon? */
 function pointInPolygon(px: number, py: number, poly: readonly Point[]): boolean {
@@ -78,4 +79,21 @@ export function transformPolygon(
 /** Distance from the origin to the farthest vertex: a bounding-circle radius for quick rejection. */
 export function boundingRadius(points: readonly Point[]): number {
   return Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
+}
+
+/** Creates a regular polygon shape, with default radius of 1 and vertexCount close to a circle. */
+export function getRegularPolygon(
+  vertexCount: number = asteroidGlobalConstants.circleAsteroidVertexCount,
+  radius = 1
+): Point[] {
+  const averageRotation = (Math.PI * 2) / vertexCount;
+
+  const points: Point[] = [];
+
+  for (let i = 0; i < vertexCount; i++) {
+    const angle = averageRotation * i;
+    points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+  }
+
+  return points;
 }

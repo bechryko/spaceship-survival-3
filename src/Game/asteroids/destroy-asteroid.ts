@@ -65,6 +65,7 @@ function onIceAsteroidDestroyed(asteroid: Asteroid, state: GameState): void {
     });
     pushAsteroid(
       iceShard,
+      state,
       between(ICE_ASTEROID_MIN_SHARD_SPEED, ICE_ASTEROID_MAX_SHARD_SPEED) * distanceMultiplier,
       angle
     );
@@ -94,6 +95,7 @@ function onSnowballAsteroidDestroyed(asteroid: Asteroid, state: GameState): void
     });
     pushAsteroid(
       iceAsteroid,
+      state,
       between(SNOWBALL_MIN_ICE_ASTEROID_SPEED, SNOWBALL_MAX_ICE_ASTEROID_SPEED) * distanceMultiplier,
       angle
     );

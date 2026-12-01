@@ -24,6 +24,7 @@ export function tickChristmasGift(gift: ChristmasGift, state: GameState, deltaTi
     ) {
       gift.onCollect(player);
       gift.active = false;
+      state.statistics.giftsCollected++;
       break;
     }
   }

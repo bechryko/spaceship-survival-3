@@ -1,3 +1,5 @@
+import type { HSLColor } from '../models';
+
 /** '#rrggbb' to 'rgba(r, g, b, alpha)' */
 export function withAlpha(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -23,4 +25,28 @@ export function lighten(hex: string, amount = 0.15): string {
 export function hexToRgb(color: string): [number, number, number] {
   const value = parseInt(color.slice(1), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+export function hslToHex({ hue, saturation, lightness }: HSLColor<number>): string {
+  const normalizedHue = (((hue % 360) + 360) % 360) / 360;
+  const normalizedSaturation = Math.max(0, Math.min(100, saturation)) / 100;
+  const normalizedLightness = Math.max(0, Math.min(100, lightness)) / 100;
+
+  const chroma = normalizedSaturation * Math.min(normalizedLightness, 1 - normalizedLightness);
+
+  const getColorComponent = (componentOffset: number): string => {
+    const huePosition = (componentOffset + normalizedHue * 12) % 12;
+
+    const colorValue = normalizedLightness - chroma * Math.max(-1, Math.min(huePosition - 3, 9 - huePosition, 1));
+
+    return Math.round(255 * colorValue)
+      .toString(16)
+      .padStart(2, '0');
+  };
+
+  const red = getColorComponent(0);
+  const green = getColorComponent(8);
+  const blue = getColorComponent(4);
+
+  return `#${red}${green}${blue}`;
 }

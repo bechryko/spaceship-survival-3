@@ -35,7 +35,8 @@ export function createGameState(
       time: 0,
       asteroidsSpawned: 0,
       asteroidsDestroyed: 0,
-      abilitiesUsed: 0
+      abilitiesUsed: 0,
+      giftsCollected: 0
     },
     asteroidBlueprints: {
       level1: choose(gameConfig.level1AsteroidBlueprints),

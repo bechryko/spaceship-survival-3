@@ -22,25 +22,27 @@ interface SpecialAbilityConditions {
   multiplayerOnly?: boolean;
 }
 
-export const SPECIAL_ABILITIES: readonly SpecialAbilityDefinition[] = Object.entries(SpecialAbilityAlmanac).map(
-  ([key, entry]) => {
-    const profile = specialAbilities[key as SpecialAbilityId];
-
-    return {
-      id: key as SpecialAbilityId,
-      name: specialAbilityDataMap[key as SpecialAbilityId].name,
-      type: profile.type,
-      activation: entry.cooldown ? (entry.reactivatable ? 'active-reactivate' : 'active') : 'passive',
-      summary: entry.summary,
-      shortDescription: entry.shortDescription,
-      longDescription: entry.longDescription,
-      cooldown: entry.cooldown,
-      conditions: {
-        multiplayerOnly: entry.isMultiplayerOnly
-      }
-    };
-  }
-);
+export const SPECIAL_ABILITIES: readonly SpecialAbilityDefinition[] = Object.entries(SpecialAbilityAlmanac)
+  .map(([untypedKey, entry]) => {
+    const key = untypedKey as SpecialAbilityId;
+    const profile = specialAbilities[key];
+    const almanacEntry = SpecialAbilityAlmanac[key];
+    return { key, entry, profile, almanacEntry };
+  })
+  .filter(({ almanacEntry }) => !almanacEntry.hidden)
+  .map(({ key, entry, profile }) => ({
+    id: key,
+    name: specialAbilityDataMap[key].name,
+    type: profile.type,
+    activation: entry.cooldown ? (entry.reactivatable ? 'active-reactivate' : 'active') : 'passive',
+    summary: entry.summary,
+    shortDescription: entry.shortDescription,
+    longDescription: entry.longDescription,
+    cooldown: entry.cooldown,
+    conditions: {
+      multiplayerOnly: entry.isMultiplayerOnly
+    }
+  }));
 
 export const SPECIAL_ABILITY_GRID_COLUMNS = 7;
 export const SPECIAL_ABILITY_GRID_ROWS = 2;

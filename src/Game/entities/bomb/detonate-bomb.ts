@@ -28,7 +28,7 @@ export function detonateBomb(state: GameState, bomb: Bomb): void {
 
     const strength = 1 - (edgeDistance / BOMB_BLAST_RADIUS) * (1 - BOMB_BLAST_MIN_SPEED_MULTIPLIER);
     const angle = isBombClose ? randomAngle() : Math.atan2(dy, dx);
-    pushAsteroid(asteroid, BOMB_BLAST_SPEED * strength, angle);
+    pushAsteroid(asteroid, state, BOMB_BLAST_SPEED * strength, angle);
   }
 
   explode(state, x, y, BOMB_BLAST_RADIUS);

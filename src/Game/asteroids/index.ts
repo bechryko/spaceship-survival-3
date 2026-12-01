@@ -7,3 +7,4 @@ export * from './create-asteroid';
 export * from './destroy-asteroid';
 export * from './draw-asteroid';
 export * from './tick-asteroids';
+export * from './transform-asteroid';

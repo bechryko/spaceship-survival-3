@@ -1,15 +1,26 @@
+import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { spaceshipGlobalConstants } from '../spaceship-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
 
-interface SpecialAbilityAlmanacEntry {
+export interface SpecialAbilityAlmanacEntry {
   summary: string;
   shortDescription: string;
   longDescription: string[];
   activeTime: number;
   cooldown?: number;
   isMultiplayerOnly?: boolean;
+  hidden?: boolean;
   [key: string]: string | string[] | number | boolean | undefined;
 }
+
+const emptyAlmanacEntry: SpecialAbilityAlmanacEntry = {
+  summary: '',
+  shortDescription: '',
+  longDescription: [],
+  activeTime: 0,
+  cooldown: Infinity,
+  hidden: true
+};
 
 const STRONGER_ENGINES_SPEED_BONUS_PERCENT =
   (spaceshipGlobalConstants.strongerEngines.movementSpeedMultiplier - 1) * 100;
@@ -100,5 +111,24 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityId, SpecialAbilityAlman
     cooldown: 35,
     duration: SHIELD_TUNNEL_DURATION,
     isMultiplayerOnly: true
+  },
+  [SpecialAbilityId.SNOWSTORM]: {
+    ...emptyAlmanacEntry,
+    speed: 500,
+    maxRadius: Math.max(GAME_WIDTH, GAME_HEIGHT),
+    pushForce: 100,
+    pushFalloff: 0.6,
+    cosmicGiftsMode: true
+  },
+  [SpecialAbilityId.DEFROST_ROCKET]: {
+    ...emptyAlmanacEntry,
+    speed: 600,
+    launchYOffset: -12,
+    cosmicGiftsMode: true
+  },
+  [SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS]: {
+    ...emptyAlmanacEntry,
+    sizeTransform: 0.85,
+    cosmicGiftsMode: true
   }
 } as const;

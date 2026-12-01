@@ -5,7 +5,7 @@ import { calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
 import { backgroundGlobalConstants } from '../background';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
-import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities } from '../utils';
+import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities, splitIntoLines } from '../utils';
 import { coreGlobalConstants } from './core-global-constants';
 import { FpsCounter } from './create-game-state';
 import { GameState, GameStatus } from './game-state';
@@ -22,15 +22,18 @@ export function drawHUD(
   isQuickPlay: boolean,
   fpsCounter: FpsCounter | null
 ): void {
-  ctx.textAlign = 'center';
-  drawText(
-    ctx,
-    `Asteroids: ${state.statistics.asteroidsSpawned}`,
-    GAME_WIDTH / 2,
-    ASTEROID_COUNTER_MARGIN_Y,
-    600,
-    HUD_FONT_SIZE
-  );
+  // Asteroid counter
+  if (state.status === GameStatus.PLAYING) {
+    ctx.textAlign = 'center';
+    drawText(
+      ctx,
+      `Asteroids: ${state.statistics.asteroidsSpawned}`,
+      GAME_WIDTH / 2,
+      ASTEROID_COUNTER_MARGIN_Y,
+      600,
+      HUD_FONT_SIZE
+    );
+  }
 
   state.players.forEach(player => drawPlayerHud(ctx, player, state));
 
@@ -224,7 +227,7 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
       setFont(ctx, ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT, ABILITY_HUD_SLOT_NAME_TEXT_SIZE);
       fillMultilineText(
         ctx,
-        slot.label.replaceAll(' ', '\n'),
+        splitIntoLines(ctx, slot.label, ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_GAP / 2),
         cx,
         totalTopMargin + ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN,
         { lineHeight: ABILITY_HUD_SLOT_NAME_LINE_HEIGHT }
@@ -343,7 +346,7 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
   const debugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
     `Asteroid spawn timer: ${state.spawnTimer.timer.toFixed(1)}s / ${state.spawnTimer.spawnTime.toFixed(3)}s`,
-    `Level 1 asteroid: ${state.asteroidBlueprints.level1.type} (${level1AsteroidChance * 100}% chance)`,
+    `Level 1 asteroid: ${state.asteroidBlueprints.level1.type} (${Math.round(level1AsteroidChance * 100)}% chance)`,
     `Level 1 asteroid size: ${regularAsteroidBlueprint.minSize + level1AsteroidSizeIncrease.minSizeIncrease} - ${regularAsteroidBlueprint.maxSize + level1AsteroidSizeIncrease.maxSizeIncrease}`,
     `Level 2 asteroid: ${state.asteroidBlueprints.level2.type} (${level2AsteroidChance * 100}% chance)`,
     `Level 2 asteroid size: ${state.asteroidBlueprints.level2.minSize + level2AsteroidSizeIncrease.minSizeIncrease} - ${state.asteroidBlueprints.level2.maxSize + level2AsteroidSizeIncrease.maxSizeIncrease}`,
@@ -493,13 +496,18 @@ function buildOverlaySections(
     const seconds = time - minutes * 60;
     const timeText = time >= 120 ? `${minutes}m ${Math.round(seconds)}s` : `${seconds.toFixed(1)}s`;
 
+    const statSections: Array<[string, string]> = [
+      ['Time survived', timeText],
+      ['Total asteroids', `${statistics.asteroidsSpawned}`],
+      ['Asteroids destroyed', `${statistics.asteroidsDestroyed}`]
+    ];
+    if (state.statistics.giftsCollected > 0) {
+      statSections.push(['Gifts collected', `${state.statistics.giftsCollected}`]);
+    }
+
     sections = [
       title,
-      buildStatsSection(ctx, [
-        ['Time survived', timeText],
-        ['Total asteroids', `${statistics.asteroidsSpawned}`],
-        ['Asteroids destroyed', `${statistics.asteroidsDestroyed}`]
-      ]),
+      buildStatsSection(ctx, statSections),
       buildScoreSection(ctx, 'Total score', calculateScore(state), state.highscore),
       controlTextSection
     ];
@@ -554,10 +562,7 @@ function buildTextSection(
   };
 }
 
-function buildStatsSection(
-  ctx: CanvasRenderingContext2D,
-  rows: readonly (readonly [string, string])[]
-): OverlaySection {
+function buildStatsSection(ctx: CanvasRenderingContext2D, rows: Array<[string, string]>): OverlaySection {
   setFont(ctx, 400, HUD_FONT_SIZE);
   const labelWidth = Math.max(...rows.map(([label]) => ctx.measureText(label).width));
   setFont(ctx, 700, HUD_FONT_SIZE);

@@ -3,7 +3,7 @@ import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { Point } from '../models';
 import { between, chance, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
-import { Asteroid, AsteroidType, ChristmasBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
+import { Asteroid, AsteroidType, ChristmasLightBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
 import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
 import { createCraters } from './asteroid-craters';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
@@ -238,7 +238,7 @@ function createChristmasLights(shape: readonly Point[]): ChristmasLights {
   const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
   const count = Math.max(LIGHTS_MIN_BULBS, Math.round(length * LIGHTS_BULBS_PER_UNIT_LENGTH));
 
-  const bulbs: ChristmasBulb[] = [];
+  const bulbs: ChristmasLightBulb[] = [];
   let previousColor = '';
   for (let i = 0; i < count; i++) {
     const colors = CHRISTMAS_LIGHT_COLORS.filter(color => color !== previousColor);

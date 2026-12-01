@@ -10,8 +10,12 @@ export function tickShockwave(wave: Shockwave, state: GameState, deltaTime: numb
       continue;
     }
 
-    if (Math.hypot(asteroid.x - wave.x, asteroid.y - wave.y) - asteroid.r <= wave.radius) {
+    if (
+      !wave.affected.has(asteroid) &&
+      Math.hypot(asteroid.x - wave.x, asteroid.y - wave.y) - asteroid.r <= wave.radius
+    ) {
       wave.contactCallback(wave, asteroid);
+      wave.affected.add(asteroid);
     }
   }
 

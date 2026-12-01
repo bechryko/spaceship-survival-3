@@ -38,6 +38,7 @@ export interface GameStatistics {
   asteroidsSpawned: number;
   asteroidsDestroyed: number;
   abilitiesUsed: number;
+  giftsCollected: number;
 }
 
 export interface AsteroidSpawnChance {

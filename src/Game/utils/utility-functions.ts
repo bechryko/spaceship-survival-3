@@ -1,4 +1,5 @@
-import { HSLColor, Range } from '../models';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
+import type { Circle, HSLColor, Range } from '../models';
 import { AbilityAlmanac, Spaceship, SpaceshipAbilityIndex } from '../spaceships';
 import { between } from './random';
 
@@ -68,8 +69,20 @@ export function isAboveScreen(object: { y: number; r: number }): boolean {
   return object.y + object.r <= 0;
 }
 
-export function hslString(color: HSLColor<number>): string {
-  return `hsl(${color.hue} ${color.saturation}% ${color.lightness}%)`;
+export function isOffScreen(object: Circle): boolean {
+  return (
+    isAboveScreen(object) ||
+    object.y - object.r >= GAME_HEIGHT ||
+    object.x + object.r <= 0 ||
+    object.x - object.r >= GAME_WIDTH
+  );
+}
+
+export function hslString(color: HSLColor<number>, alpha = 1): string {
+  if (alpha >= 1) {
+    return `hsl(${color.hue} ${color.saturation}% ${color.lightness}%)`;
+  }
+  return `hsl(${color.hue} ${color.saturation}% ${color.lightness}% / ${alpha})`;
 }
 
 export function countIf<T>(array: T[], callback: (element: T) => boolean): number {

@@ -1,7 +1,31 @@
+import {
+  Asteroid,
+  asteroidGlobalConstants,
+  AsteroidType,
+  pushAsteroid,
+  transformAsteroid
+} from 'spaceship-survival-3/Game/asteroids';
 import { GameState } from 'spaceship-survival-3/Game/core';
-import { Bomb, detonateBomb, EntityType, Rocket, ShieldTunnel, spawnEntity } from 'spaceship-survival-3/Game/entities';
+import {
+  Bomb,
+  detonateBomb,
+  EntityType,
+  Rocket,
+  RocketVariant,
+  ShieldTunnel,
+  Shockwave,
+  spawnEntity
+} from 'spaceship-survival-3/Game/entities';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { between, forEachAbility } from 'spaceship-survival-3/Game/utils';
+import {
+  between,
+  choose,
+  clamp,
+  forEachAbility,
+  getRegularPolygon,
+  isOffScreen,
+  randomAngle
+} from 'spaceship-survival-3/Game/utils';
 import { Spaceship } from '../spaceship';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
 import { SpaceshipAbilityProfile, SpaceshipAbilityType } from './spaceship-abilities';
@@ -11,6 +35,7 @@ import { SpecialAbilityId } from './special-ability-id';
 const BOMB_SPAWN_Y_OFFSET = 16;
 const ROCKET_SUPPORT_MARGIN_X = 0.05;
 const SHIELD_TUNNEL_X_MARGIN = 35;
+const CHRISTMAS_BULB_HUES = [0, 130, 215, 45, 285, 330];
 
 export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile> = {
   [SpecialAbilityId.STRONGER_ENGINES]: {
@@ -94,7 +119,7 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
             x: between(ROCKET_SUPPORT_MARGIN_X * GAME_WIDTH, (1 - ROCKET_SUPPORT_MARGIN_X) * GAME_WIDTH),
             y: y + yOffsetPerRocket * i,
             speed,
-            isPowerful: true
+            variant: RocketVariant.POWERFUL
           },
           state
         );
@@ -137,6 +162,74 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
         },
         state
       );
+    }
+  },
+  [SpecialAbilityId.SNOWSTORM]: {
+    type: SpaceshipAbilityType.DEVICE,
+    callback: (spaceship: Spaceship, state: GameState) => {
+      const { speed, maxRadius, pushForce, pushFalloff } = SpecialAbilityAlmanac[SpecialAbilityId.SNOWSTORM];
+
+      spawnEntity<Shockwave>(
+        {
+          type: EntityType.SHOCKWAVE,
+          x: spaceship.x,
+          y: spaceship.y,
+          speed: Number(speed),
+          radius: 0,
+          maxRadius: Number(maxRadius),
+          seed: Math.random() * 1000,
+          affected: new WeakSet(),
+          look: 'snowstorm',
+          contactCallback: (snowstorm: Shockwave, asteroid: Asteroid) => {
+            const dx = asteroid.x - snowstorm.x;
+            const dy = asteroid.y - snowstorm.y;
+            const angle = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : randomAngle();
+            const strength = 1 - Number(pushFalloff) * (snowstorm.radius / snowstorm.maxRadius);
+
+            pushAsteroid(asteroid, state, Number(pushForce) * strength, angle);
+          }
+        },
+        state
+      );
+    }
+  },
+  [SpecialAbilityId.DEFROST_ROCKET]: {
+    type: SpaceshipAbilityType.DEVICE,
+    callback: (spaceship: Spaceship, state: GameState) => {
+      const { speed, launchYOffset } = SpecialAbilityAlmanac[SpecialAbilityId.DEFROST_ROCKET];
+
+      spawnEntity<Rocket>(
+        {
+          type: EntityType.ROCKET,
+          x: spaceship.x,
+          y: spaceship.y + Number(launchYOffset),
+          speed: Number(speed),
+          variant: RocketVariant.DEFROST
+        },
+        state
+      );
+    }
+  },
+  [SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS]: {
+    type: SpaceshipAbilityType.DEVICE,
+    callback: (_: Spaceship, state: GameState) => {
+      for (const asteroid of state.asteroids) {
+        if (!asteroid.active || isOffScreen(asteroid) || asteroid.type === AsteroidType.CHRISTMAS_BULB) {
+          continue;
+        }
+
+        transformAsteroid(asteroid, {
+          type: AsteroidType.CHRISTMAS_BULB,
+          color: {
+            hue: choose(CHRISTMAS_BULB_HUES),
+            saturation: 82,
+            lightness: clamp(asteroid.color.lightness + 12, 42, 60)
+          },
+          r: asteroid.r * Number(SpecialAbilityAlmanac[SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS].sizeTransform),
+          shape: getRegularPolygon(asteroidGlobalConstants.circleAsteroidVertexCount),
+          data: {}
+        });
+      }
     }
   }
 };

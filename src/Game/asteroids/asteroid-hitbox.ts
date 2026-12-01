@@ -1,5 +1,5 @@
 import { Point } from '../models';
-import { between, chooseMultiple, getNumberOrRangeValue } from '../utils';
+import { between, chooseMultiple, getNumberOrRangeValue, getRegularPolygon } from '../utils';
 import { AsteroidBlueprint } from './asteroid-blueprints';
 
 const VERTEX_ROTATION_JITTER = 0.3;
@@ -50,17 +50,8 @@ export function createAsteroidShape(blueprint: AsteroidBlueprint): AsteroidShape
 
 function createSpecialAsteroidShapeRegular(blueprint: AsteroidBlueprint): AsteroidShape {
   const vertexCount = getNumberOrRangeValue(blueprint.vertexCount);
-  const averageRotation = (Math.PI * 2) / vertexCount;
   const radius = between(1 - blueprint.maxReachIn, 1, { floor: false });
-
-  const points: Point[] = [];
-
-  for (let i = 0; i < vertexCount; i++) {
-    const angle = averageRotation * i;
-    points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
-  }
-
-  return points;
+  return getRegularPolygon(vertexCount, radius);
 }
 
 function createSpecialAsteroidShapeStar(blueprint: AsteroidBlueprint): AsteroidShape {
