@@ -1,4 +1,5 @@
 import { GameBackgroundFeatureConfig } from '../config';
+import { drawSnowfall } from '../global-effects';
 import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
 import { Point } from '../models';
 import {
@@ -14,8 +15,6 @@ import {
   withAlpha
 } from '../utils';
 import { SMALL_STAR_MAX_SIZE, Star } from './stars';
-// full import to prevent ts error
-import { drawSnowfall } from '../events/christmas/snowflakes';
 
 const BACKGROUND_FEATURE_OPACITY = 0.9;
 

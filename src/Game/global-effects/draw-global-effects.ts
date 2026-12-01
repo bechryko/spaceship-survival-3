@@ -1,8 +1,6 @@
 import { GAME_WIDTH, GameState, HUD_FONT_FAMILY } from '../hud';
-import { clamp01, easeOutCubic } from '../utils';
-import { DifficultyMilestoneState } from './create';
-// full import to prevent ts error
-import { drawSnowfall } from '../events/christmas/snowflakes';
+import { clamp01, easeOutCubic, withAlpha } from '../utils';
+import { DifficultyMilestoneState, Snowfall, SnowfallLayer } from './global-effects';
 
 export function drawGlobalEffects(ctx: CanvasRenderingContext2D, state: GameState): void {
   const { globalEffects } = state;
@@ -74,4 +72,85 @@ function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyMi
   ctx.fillText(text, 0, 1);
 
   ctx.restore();
+}
+
+const SNOWFLAKE_COLOR = '#e8f4ff';
+const SNOWFLAKE_BOKEH_COLOR = '#d7eaff';
+
+export function drawSnowfall(ctx: CanvasRenderingContext2D, snowfall: Snowfall, layer: SnowfallLayer): void {
+  for (const flake of snowfall.flakes) {
+    if (flake.layer !== layer) {
+      continue;
+    }
+
+    switch (flake.kind) {
+      case 'dot':
+        drawDot(ctx, flake.x, flake.y, flake.radius, flake.opacity);
+        break;
+      case 'crystal':
+        drawCrystal(ctx, flake.x, flake.y, flake.radius, flake.rotation, flake.opacity);
+        break;
+      case 'bokeh':
+        drawBokeh(ctx, flake.x, flake.y, flake.radius, flake.opacity);
+        break;
+    }
+  }
+}
+
+function drawDot(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, opacity: number): void {
+  ctx.fillStyle = withAlpha(SNOWFLAKE_COLOR, opacity);
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** A six-armed snowflake: each arm has two small branches near its tip. */
+function drawCrystal(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  rotation: number,
+  opacity: number
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.strokeStyle = withAlpha(SNOWFLAKE_COLOR, opacity);
+  ctx.lineWidth = Math.max(0.7, size * 0.14);
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  for (let arm = 0; arm < 6; arm++) {
+    const angle = (arm * Math.PI) / 3;
+    const armX = Math.cos(angle);
+    const armY = Math.sin(angle);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(armX * size, armY * size);
+
+    // The branches start 60% of the way out and lean back toward the middle
+    const branchX = armX * size * 0.62;
+    const branchY = armY * size * 0.62;
+    for (const side of [-1, 1]) {
+      const branchAngle = angle + side * (Math.PI / 5);
+      ctx.moveTo(branchX, branchY);
+      ctx.lineTo(branchX + Math.cos(branchAngle) * size * 0.3, branchY + Math.sin(branchAngle) * size * 0.3);
+    }
+  }
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/** A big, soft, nearly see-through disc: a flake so close to the camera that it is out of focus. */
+function drawBokeh(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, opacity: number): void {
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, size);
+  gradient.addColorStop(0, withAlpha(SNOWFLAKE_BOKEH_COLOR, opacity));
+  gradient.addColorStop(0.7, withAlpha(SNOWFLAKE_BOKEH_COLOR, opacity * 0.5));
+  gradient.addColorStop(1, withAlpha(SNOWFLAKE_BOKEH_COLOR, 0));
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, Math.PI * 2);
+  ctx.fill();
 }

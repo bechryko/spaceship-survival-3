@@ -1,7 +1,8 @@
-import { GameState } from '../hud';
-import { DifficultyMilestoneState } from './create';
-// full import to prevent ts error
-import { tickSnowfall } from '../events/christmas/snowflakes';
+import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
+import { between } from '../utils';
+import { resetSnowflake } from './create-global-effects';
+import { DifficultyMilestoneState, Snowfall } from './global-effects';
+import { globalEffectsGlobalConstants } from './global-effects-global-constants';
 
 export function tickGlobalEffects(state: GameState, deltaTime: number): void {
   const { globalEffects } = state;
@@ -38,5 +39,25 @@ function tickDifficultyMilestones(state: DifficultyMilestoneState, asteroidsSpaw
 
   if (!state.current && state.queue.length > 0) {
     state.current = { text: state.queue.shift()!, age: 0 };
+  }
+}
+
+function tickSnowfall(snowfall: Snowfall, deltaTime: number): void {
+  const { margin } = globalEffectsGlobalConstants.snowfall;
+
+  for (const snowflake of snowfall.flakes) {
+    snowflake.y += snowflake.speed * deltaTime;
+    snowflake.x += snowfall.wind * snowflake.windFactor * deltaTime;
+    snowflake.rotation += snowflake.spin * deltaTime;
+
+    if (snowflake.y - snowflake.radius > GAME_HEIGHT + margin) {
+      resetSnowflake(snowflake, -snowflake.radius - between(0, margin));
+    }
+
+    if (snowflake.x < -margin) {
+      snowflake.x += GAME_WIDTH + margin * 2;
+    } else if (snowflake.x > GAME_WIDTH + margin) {
+      snowflake.x -= GAME_WIDTH + margin * 2;
+    }
   }
 }
