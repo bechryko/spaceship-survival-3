@@ -1,4 +1,4 @@
-import { FpsCounter } from './create';
+import { FpsCounter } from './create-game-state';
 
 const FPS_COUNTER_UPDATE_INTERVAL = 0.5;
 const FPS_COUNTER_MAX_FRAME_TIME = 1;

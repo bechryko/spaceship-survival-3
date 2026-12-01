@@ -5,20 +5,13 @@ import { useLocation } from 'react-router';
 import { useSettings } from 'spaceship-survival-3/context';
 import { forceRedirect, Page, useCustomNavigation } from 'spaceship-survival-3/hooks';
 import { Highscores, loadHighscores, saveHighscores } from 'spaceship-survival-3/localstorage';
+import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
 import { drawAsteroid, tickAsteroids } from './asteroids';
 import { drawBackground, tickStars } from './background';
 import { GameConfig } from './config';
+import { createFpsCounter, createGameState, drawHUD, GameStatus, PlayerLoadoutConfig, tickFps } from './core';
 import { drawEntities, tickEntities } from './entities';
 import { drawGlobalEffects, tickGlobalEffects } from './global-effects';
-import {
-  createFpsCounter,
-  createGameState,
-  drawHUD,
-  EXIT_KEY_CODE,
-  GameStatus,
-  PlayerLoadoutConfig,
-  tickFps
-} from './hud';
 import { activateAbility, drawSpaceships, SpecialAbilityAlmanac, tickSpaceships } from './spaceships';
 import {
   calculateScore,
@@ -109,7 +102,7 @@ export default function Game() {
     const playerControlKeys = collectPlayerControls(stateRef.current.players);
     const allControlKeys = [
       ...playerControlKeys,
-      EXIT_KEY_CODE,
+      menuKeybinds.backToMainMenu,
       settings.controls.menuBack,
       settings.controls.pauseResume,
       settings.controls.restart,
@@ -123,7 +116,7 @@ export default function Game() {
         event.preventDefault();
       }
 
-      if (event.code === EXIT_KEY_CODE) {
+      if (event.code === menuKeybinds.backToMainMenu) {
         if ([GameStatus.PAUSED, GameStatus.OVER].includes(state.status)) {
           navigate(Page.MENU);
         }

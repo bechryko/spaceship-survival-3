@@ -1,4 +1,5 @@
-import { GAME_WIDTH, GameState, HUD_FONT_FAMILY } from '../hud';
+import { coreGlobalConstants, GameState } from '../core';
+import { GAME_WIDTH } from '../game-size';
 import { clamp01, easeOutCubic, withAlpha } from '../utils';
 import { DifficultyMilestoneState, Snowfall, SnowfallLayer } from './global-effects';
 
@@ -43,7 +44,7 @@ function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyMi
           (0.5 + 0.5 * Math.sin(age * Math.PI * 2 * DIFFICULTY_NOTICE_FLASHES_PER_SECOND));
 
   ctx.save();
-  ctx.font = `700 ${DIFFICULTY_NOTICE_FONT_SIZE}px ${HUD_FONT_FAMILY}`;
+  ctx.font = `700 ${DIFFICULTY_NOTICE_FONT_SIZE}px ${coreGlobalConstants.hud.fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 

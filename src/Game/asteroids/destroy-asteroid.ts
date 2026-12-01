@@ -1,5 +1,5 @@
+import { GameState } from '../core';
 import { explode } from '../entities';
-import { GameState } from '../hud';
 import { between, randomAngle } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { createIceShardBlueprint, iceAsteroidBlueprint } from './asteroid-blueprints';

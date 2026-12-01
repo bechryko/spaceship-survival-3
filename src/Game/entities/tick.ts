@@ -1,5 +1,6 @@
 import { Asteroid, AsteroidType, destroyAsteroid, getAsteroidPolygon, pushAsteroid } from '../asteroids';
-import { GAME_HEIGHT, GameState } from '../hud';
+import { GameState } from '../core';
+import { GAME_HEIGHT } from '../game-size';
 import { Point } from '../models';
 import { AbilityAlmanac, AbilityClass, SpecialAbilityAlmanac, SpecialAbilityName } from '../spaceships';
 import { chance, clamp, clamp01, easeOutCubic, isAboveScreen, polygonsCollide, randomAngle } from '../utils';

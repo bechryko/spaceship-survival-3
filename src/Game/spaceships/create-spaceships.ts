@@ -1,6 +1,7 @@
 import { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-survival-3/context';
 import { loadColor } from 'spaceship-survival-3/localstorage';
-import { GAME_HEIGHT, GAME_WIDTH, PlayerLoadoutConfig } from '../hud';
+import { PlayerLoadoutConfig } from '../core';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { choose } from '../utils';
 import {
   abilities,

@@ -1,4 +1,5 @@
-import { GAME_WIDTH, GameState } from '../hud';
+import { GameState } from '../core';
+import { GAME_WIDTH } from '../game-size';
 import { forEachAbility } from '../utils';
 import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffectType } from './spaceship-effects';

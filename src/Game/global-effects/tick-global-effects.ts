@@ -1,4 +1,5 @@
-import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
+import { GameState } from '../core';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { between } from '../utils';
 import { resetSnowflake } from './create-global-effects';
 import { DifficultyMilestoneState, Snowfall } from './global-effects';

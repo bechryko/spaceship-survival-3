@@ -6,7 +6,7 @@ import {
   regularChristmasAsteroidBlueprint,
   snowballChristmasAsteroidBlueprint
 } from './asteroids';
-import { AsteroidSpawnChance } from './hud';
+import { AsteroidSpawnChance } from './core';
 
 export interface GameConfig {
   loadoutSelection?: {

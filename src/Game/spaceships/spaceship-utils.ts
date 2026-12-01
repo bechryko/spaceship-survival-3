@@ -1,5 +1,5 @@
 import { Asteroid, AsteroidType } from '../asteroids';
-import { GameState } from '../hud';
+import { GameState } from '../core';
 import { chance } from '../utils';
 import { SpaceshipAbility, SpaceshipAbilityProfile, SpaceshipAbilityType } from './abilities';
 import { Spaceship } from './spaceship';

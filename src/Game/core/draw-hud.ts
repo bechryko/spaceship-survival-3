@@ -1,16 +1,17 @@
 import { Settings } from 'spaceship-survival-3/context';
+import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
 import { backgroundGlobalConstants } from '../background';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac } from '../spaceships';
 import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities } from '../utils';
-import { EXIT_KEY_CODE, GAME_HEIGHT, GAME_WIDTH } from './constants';
-import { FpsCounter } from './create';
+import { coreGlobalConstants } from './core-global-constants';
+import { FpsCounter } from './create-game-state';
 import { GameState, GameStatus } from './game-state';
 
 const HUD_TEXT_COLOR = '#e8f1f2';
 const HUD_FONT_SIZE = 18;
-export const HUD_FONT_FAMILY = 'system-ui, sans-serif';
 
 const ASTEROID_COUNTER_MARGIN_Y = 22;
 
@@ -479,7 +480,7 @@ function buildOverlaySections(
         )
       : buildTextSection(
           ctx,
-          `Press ${settings.controls.restart} to restart, ${settings.controls.menuBack} to go back to\nspaceship selection or ${EXIT_KEY_CODE} to exit to the menu!`,
+          `Press ${settings.controls.restart} to restart, ${settings.controls.menuBack} to go back to\nspaceship selection or ${menuKeybinds.backToMainMenu} to exit to the menu!`,
           400,
           OVERLAY_HINT_FONT_SIZE,
           OVERLAY_HINT_HEIGHT,
@@ -506,7 +507,7 @@ function buildOverlaySections(
     const controlTextSection = isQuickPlay
       ? buildTextSection(
           ctx,
-          `Press ${EXIT_KEY_CODE} to exit to the menu!`,
+          `Press ${menuKeybinds.backToMainMenu} to exit to the menu!`,
           400,
           OVERLAY_HINT_FONT_SIZE,
           OVERLAY_HINT_HEIGHT,
@@ -515,7 +516,7 @@ function buildOverlaySections(
         )
       : buildTextSection(
           ctx,
-          `Press ${EXIT_KEY_CODE} to exit to the menu or\n${settings.controls.menuBack} to go back to spaceship selection!`,
+          `Press ${menuKeybinds.backToMainMenu} to exit to the menu or\n${settings.controls.menuBack} to go back to spaceship selection!`,
           400,
           OVERLAY_HINT_FONT_SIZE,
           OVERLAY_HINT_HEIGHT,
@@ -702,10 +703,10 @@ function drawText(
 }
 
 function setFont(ctx: CanvasRenderingContext2D, weight: number, size: number): void {
-  const font = `${weight} ${size}px ${HUD_FONT_FAMILY}`;
+  const font = `${weight} ${size}px ${coreGlobalConstants.hud.fontFamily}`;
 
   if (ctx.font !== font) {
-    ctx.font = `${weight} ${size}px ${HUD_FONT_FAMILY}`;
+    ctx.font = `${weight} ${size}px ${coreGlobalConstants.hud.fontFamily}`;
   }
 }
 

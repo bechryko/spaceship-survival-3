@@ -1,4 +1,5 @@
 import { Asteroid } from 'spaceship-survival-3/Game/asteroids';
+import { GameState } from 'spaceship-survival-3/Game/core';
 import {
   EntityType,
   Laser,
@@ -8,7 +9,6 @@ import {
   Shockwave,
   spawnEntity
 } from 'spaceship-survival-3/Game/entities';
-import { GameState } from 'spaceship-survival-3/Game/hud';
 import { Spaceship } from '../spaceship';
 import { AbilityAlmanac } from './ability-almanac';
 import { AbilityClass } from './ability-class';

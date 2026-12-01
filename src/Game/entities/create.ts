@@ -1,4 +1,4 @@
-import { GameState } from '../hud';
+import { GameState } from '../core';
 import { between, clearObject, randomAngle } from '../utils';
 import { Entity, EntityType, Explosion } from './entities';
 

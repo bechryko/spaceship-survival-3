@@ -1,4 +1,5 @@
-import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
+import { GameState } from '../core';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { destroySpaceship, isSpaceshipImmune } from '../spaceships';
 import { between, boundingRadius, chance, clamp01, polygonsCollide, randomAngle, transformPolygon } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';

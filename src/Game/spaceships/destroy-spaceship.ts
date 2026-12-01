@@ -1,5 +1,5 @@
+import { GameState } from '../core';
 import { explode } from '../entities';
-import { GameState } from '../hud';
 import { forEachAbility } from '../utils';
 import { Spaceship } from './spaceship';
 

@@ -1,4 +1,4 @@
-import { GameState } from '../hud';
+import { GameState } from '../core';
 
 const ASTEROID_DESTROY_SCORE = 2;
 const ABILITY_USE_SCORE = -1;

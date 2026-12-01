@@ -1,5 +1,5 @@
 import { GameBackgroundStarsConfig } from '../config';
-import { GAME_HEIGHT, GAME_WIDTH } from '../hud';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { between, choose } from '../utils';
 import { Star } from './background';
 import { backgroundGlobalConstants } from './background-global-constants';

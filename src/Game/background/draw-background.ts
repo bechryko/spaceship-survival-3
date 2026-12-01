@@ -1,5 +1,6 @@
+import { GameState } from '../core';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { drawSnowfall } from '../global-effects';
-import { GAME_HEIGHT, GAME_WIDTH, GameState } from '../hud';
 import { withAlpha } from '../utils';
 import { Star } from './background';
 import { backgroundGlobalConstants } from './background-global-constants';

@@ -1,4 +1,4 @@
-import { GameState } from 'spaceship-survival-3/Game/hud';
+import { GameState } from 'spaceship-survival-3/Game/core';
 import { Spaceship } from '../spaceship';
 import { AbilityClass } from './ability-class';
 import { SpecialAbilityName } from './special-ability-name';

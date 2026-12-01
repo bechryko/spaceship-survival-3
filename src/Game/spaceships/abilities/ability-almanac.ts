@@ -1,4 +1,4 @@
-import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/hud';
+import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { spaceshipGlobalConstants } from '../spaceship-global-constants';
 import { AbilityClass } from './ability-class';
 

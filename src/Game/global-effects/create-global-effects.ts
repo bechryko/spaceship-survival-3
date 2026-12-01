@@ -1,6 +1,6 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { GameConfig } from '../config';
-import { GAME_HEIGHT, GAME_WIDTH } from '../hud';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { between, randomAngle } from '../utils';
 import { GlobalEffectsState, Snowfall, Snowflake } from './global-effects';
 import { globalEffectsGlobalConstants } from './global-effects-global-constants';

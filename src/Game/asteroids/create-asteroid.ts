@@ -1,5 +1,6 @@
 import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
-import { GAME_WIDTH, GameState } from '../hud';
+import { GameState } from '../core';
+import { GAME_WIDTH } from '../game-size';
 import { Point } from '../models';
 import { between, chance, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
 import { Asteroid, AsteroidType, ChristmasBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';

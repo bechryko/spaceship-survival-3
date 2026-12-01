@@ -1,5 +1,5 @@
 import { Asteroid, getAsteroidPolygon } from '../asteroids';
-import { GAME_HEIGHT } from '../hud';
+import { GAME_HEIGHT } from '../game-size';
 import { Point } from '../models';
 
 /**

@@ -1,5 +1,6 @@
+import { GameState } from 'spaceship-survival-3/Game/core';
 import { Bomb, detonateBomb, EntityType, Rocket, ShieldTunnel, spawnEntity } from 'spaceship-survival-3/Game/entities';
-import { GAME_HEIGHT, GAME_WIDTH, GameState } from 'spaceship-survival-3/Game/hud';
+import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { between, forEachAbility } from 'spaceship-survival-3/Game/utils';
 import { Spaceship } from '../spaceship';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';

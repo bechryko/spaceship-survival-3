@@ -1,5 +1,5 @@
 import { Settings } from 'spaceship-survival-3/context';
-import { GAME_HEIGHT, GAME_WIDTH } from '../hud';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 
 // Crisp rendering on HiDPI screens
 export function initCanvas(canvas: HTMLCanvasElement, settings: Settings): void {
