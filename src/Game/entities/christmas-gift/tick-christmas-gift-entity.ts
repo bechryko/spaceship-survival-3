@@ -22,7 +22,16 @@ export function tickChristmasGift(gift: ChristmasGift, state: GameState, deltaTi
         r: gift.r * GIFT_COLLECTION_RADIUS_MULTIPLIER
       })
     ) {
-      gift.onCollect(player);
+      let target = player;
+
+      if (player.abilities.special !== null && gift.hasDevice) {
+        const hostedTarget = state.players.find(p => !p.alive && p.host === player && p.abilities.special === null);
+        if (hostedTarget) {
+          target = hostedTarget;
+        }
+      }
+
+      gift.onCollect(target);
       gift.active = false;
       state.statistics.giftsCollected++;
       break;

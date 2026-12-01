@@ -9,5 +9,6 @@ export interface ChristmasGift {
   r: number;
   icon: string;
   phase: number;
+  hasDevice: boolean;
   onCollect: (player: Spaceship) => void;
 }

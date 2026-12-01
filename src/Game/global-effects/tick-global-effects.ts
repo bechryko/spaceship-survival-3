@@ -1,7 +1,7 @@
 import { GameState } from '../core';
 import { ChristmasGift, EntityType, spawnEntity } from '../entities';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { specialAbilities, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
+import { SpaceshipAbilityType, specialAbilities, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
 import { between, choose } from '../utils';
 import { resetSnowflake } from './create-global-effects';
 import { ChristmasGiftFallState, DifficultyMilestoneState, Snowfall } from './global-effects';
@@ -77,6 +77,7 @@ function tickChristmasGiftFall(giftFall: ChristmasGiftFallState, state: GameStat
 
   if (giftFall.nextGiftIn <= 0) {
     const gift = choose(giftFall.availableGifts);
+    const { type } = specialAbilities[gift];
 
     spawnEntity<ChristmasGift>(
       {
@@ -86,6 +87,7 @@ function tickChristmasGiftFall(giftFall: ChristmasGiftFallState, state: GameStat
         r: CHRISTMAS_GIFT_RADIUS,
         icon: specialAbilityDataMap[gift].iconId,
         phase: 0,
+        hasDevice: type === SpaceshipAbilityType.DEVICE,
         onCollect: player => {
           const previousSpecialAbility = player.abilities.r;
 

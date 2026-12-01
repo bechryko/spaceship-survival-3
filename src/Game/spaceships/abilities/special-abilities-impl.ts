@@ -137,11 +137,11 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
   [SpecialAbilityId.REBUILD]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship, state: GameState) => {
-      const deadPlayer = state.players.find(player => !player.alive)!;
+      const destroyedPlayer = state.players.find(player => !player.alive)!;
 
-      deadPlayer.x = spaceship.x;
-      deadPlayer.y = spaceship.y;
-      deadPlayer.alive = true;
+      destroyedPlayer.x = spaceship.x;
+      destroyedPlayer.y = spaceship.y;
+      destroyedPlayer.alive = true;
     },
     isDisabled: (_: Spaceship, state: GameState) => {
       return state.players.every(player => player.alive);

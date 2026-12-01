@@ -150,11 +150,11 @@ function getGeneralEntries(): HandbookEntry[] {
           heading: 'How to play',
           paragraphs: [
             'To play in multiplayer, start the game and press the "Add player" button on the spaceship selection screen. And voilà, you can play together!',
-            "The game plays very similarly in multiplayer. It's over if both players are dead, and the highscore counts separately from the singleplayer mode's highscore."
+            "The game plays very similarly in multiplayer. It's over if both players are destroyed, and the highscore counts separately from the singleplayer mode's highscore."
           ]
         },
         {
-          heading: 'Dead players',
+          heading: 'Destroyed players',
           paragraphs: [
             "However, there are some differences. If one of the player's ship gets destroyed, they are unable to control it anymore, but their crew survives! They escape to the other player's ship, that becomes their host, where they can still cast abilities that are not bound to their spaceship."
           ]
