@@ -1,7 +1,7 @@
-import { GameState } from '../hud';
-import { SpecialAbilityName } from './ability-almanac';
+import { GameState } from 'spaceship-survival-3/Game/hud';
+import { Spaceship } from '../spaceship';
 import { AbilityClass } from './ability-class';
-import { Spaceship } from './spaceship';
+import { SpecialAbilityName } from './special-ability-name';
 
 export type SpaceshipAbilityIndex = 'q' | 'w' | 'e';
 

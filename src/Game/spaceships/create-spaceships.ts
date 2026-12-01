@@ -2,13 +2,19 @@ import { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-su
 import { loadColor } from 'spaceship-survival-3/localstorage';
 import { GAME_HEIGHT, GAME_WIDTH, PlayerLoadoutConfig } from '../hud';
 import { choose } from '../utils';
-import { abilities, specialAbilities } from './abilities';
-import { AbilityAlmanac, SpecialAbilityAlmanac, SpecialAbilityName, SpeedAlmanac } from './ability-almanac';
-import { AbilityClass } from './ability-class';
-import { SpaceshipEffect, SpaceshipEffectType } from './effects';
-import { spaceshipAbilityClassShipShapeMap } from './hitbox';
+import {
+  abilities,
+  AbilityAlmanac,
+  AbilityClass,
+  SpaceshipAbility,
+  specialAbilities,
+  SpecialAbilityAlmanac,
+  SpecialAbilityName,
+  SpeedAlmanac
+} from './abilities';
 import { Spaceship } from './spaceship';
-import { SpaceshipAbility } from './spaceship-abilities';
+import { SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
+import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
 
 const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
   cooldownTimer: 0,

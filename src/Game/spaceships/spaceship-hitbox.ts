@@ -1,5 +1,5 @@
 import { Point } from '../models';
-import { AbilityClass } from './ability-class';
+import { AbilityClass } from './abilities';
 
 function scaleUp(points: Point[], scale: number): Point[] {
   return points.map(([x, y]) => [x * scale, y * scale]);

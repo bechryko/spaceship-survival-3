@@ -14,8 +14,9 @@
     "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
     "lint": "eslint .",
     "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "predeploy": "npm run madge && npm run build",
+    "deploy": "gh-pages -d dist",
+    "madge": "npx madge -c --extensions ts ./"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,6 +1,6 @@
-import { SpaceshipEffect } from './effects';
-import { SpaceshipShape } from './hitbox';
-import { SpaceshipAbilities } from './spaceship-abilities';
+import { SpaceshipAbilities } from './abilities';
+import { SpaceshipEffect } from './spaceship-effects';
+import { SpaceshipShape } from './spaceship-hitbox';
 
 export interface Spaceship {
   index: number;

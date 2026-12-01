@@ -1,6 +1,6 @@
 import { between, boundingRadius, clamp01, easeOutBack, hash, withAlpha } from '../utils';
-import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './effects';
 import { Spaceship } from './spaceship';
+import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
 
 export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaceship[], time: number): void {
   for (const spaceship of spaceships) {

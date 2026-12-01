@@ -9,12 +9,7 @@ import {
   TRIPLE_ASTEROID_CHANCE
 } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/config';
-import {
-  AbilityAlmanac,
-  AbilityClass,
-  SPACESHIP_MAX_SURVIVE_CHANCE,
-  SPACESHIP_SURVIVE_CHANCE_PER_KNOWLEDGE
-} from 'spaceship-survival-3/Game/spaceships';
+import { AbilityAlmanac, AbilityClass, spaceshipGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';
 import { SPECIAL_ABILITIES } from '../SpecialAbilitySelect/special-abilities';
@@ -139,8 +134,8 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'Benefits',
           paragraphs: [
-            `Each knowledge point acquired gives ${SPACESHIP_SURVIVE_CHANCE_PER_KNOWLEDGE * 100}% chance of surviving an asteroid impact. However, this can't save you certainly, because the maximum survive chance is ${SPACESHIP_MAX_SURVIVE_CHANCE * 100}%.`,
-            `Ice shard collisions are easier to survive, so this chance is doubled against them. (${SPACESHIP_SURVIVE_CHANCE_PER_KNOWLEDGE * 200}% chance per knowledge, ${SPACESHIP_MAX_SURVIVE_CHANCE * 200}% maximum chance.)`
+            `Each knowledge point acquired gives ${spaceshipGlobalConstants.surviveChancePerKnowledge * 100}% chance of surviving an asteroid impact. However, this can't save you certainly, because the maximum survive chance is ${spaceshipGlobalConstants.maxSurviveChance * 100}%.`,
+            `Ice shard collisions are easier to survive, so this chance is doubled against them. (${spaceshipGlobalConstants.surviveChancePerKnowledge * 200}% chance per knowledge, ${spaceshipGlobalConstants.maxSurviveChance * 200}% maximum chance.)`
           ]
         }
       ]

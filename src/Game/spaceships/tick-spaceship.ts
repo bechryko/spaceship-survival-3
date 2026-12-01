@@ -1,7 +1,8 @@
 import { GAME_WIDTH, GameState } from '../hud';
 import { forEachAbility } from '../utils';
-import { findEffect, SpaceshipEffectType, STRONGER_ENGINES_MOVEMENT_SPEED_MULTIPLIER } from './effects';
 import { Spaceship } from './spaceship';
+import { findEffect, SpaceshipEffectType } from './spaceship-effects';
+import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
   for (const player of state.players) {
@@ -48,7 +49,7 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
   let speed = spaceship.speed;
 
   if (findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)) {
-    speed *= STRONGER_ENGINES_MOVEMENT_SPEED_MULTIPLIER;
+    speed *= spaceshipGlobalConstants.strongerEngines.movementSpeedMultiplier;
   }
 
   return speed;
