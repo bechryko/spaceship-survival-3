@@ -4,7 +4,7 @@ import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
 import { backgroundGlobalConstants } from '../background';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac } from '../spaceships';
+import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
 import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities } from '../utils';
 import { coreGlobalConstants } from './core-global-constants';
 import { FpsCounter } from './create-game-state';
@@ -131,7 +131,7 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
   if (specialAlmanac) {
     slots.push({
       key: displayKeyCode(abilities.r.key),
-      label: player.abilities.special!,
+      label: specialAbilityDataMap[player.abilities.special!].name,
       remaining: abilities.r.cooldownTimer,
       total: specialAlmanac.cooldown!,
       active: abilities.r.activeTimer,

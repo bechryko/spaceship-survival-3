@@ -1,4 +1,4 @@
-import { GameBackgroundFeatureConfig } from '../config';
+import { GameBackgroundFeatureConfig } from '../game-config';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { Point } from '../models';
 import {

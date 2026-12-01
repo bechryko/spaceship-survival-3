@@ -1,6 +1,6 @@
 import { NavigateOptions, useNavigate } from 'react-router';
 import { basename } from 'spaceship-survival-3/basename';
-import { GameConfig } from 'spaceship-survival-3/Game/config';
+import { GameConfig } from 'spaceship-survival-3/Game/game-config';
 
 export enum Page {
   MENU = '/menu',
@@ -17,12 +17,12 @@ interface NavigationStateMap {
   [Page.SPACESHIP_SELECTION]: {
     gameConfig: GameConfig;
     spaceshipIds?: Array<string | null>;
-    specialAbilityNames?: Array<string | null>;
+    specialAbilityIds?: Array<string | null>;
   };
   [Page.SPECIAL_ABILITY_SELECTION]: {
     gameConfig: GameConfig;
     spaceshipIds: Array<string | null>;
-    specialAbilityNames?: Array<string | null>;
+    specialAbilityIds?: Array<string | null>;
   };
   [Page.GAME]: {
     gameConfig: GameConfig;

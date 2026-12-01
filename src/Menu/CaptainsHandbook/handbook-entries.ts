@@ -7,7 +7,7 @@ import {
   AsteroidType,
   TRIPLE_ASTEROID_CHANCE
 } from 'spaceship-survival-3/Game/asteroids';
-import { normalGameConfig } from 'spaceship-survival-3/Game/config';
+import { normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { AbilityAlmanac, AbilityClass, spaceshipGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';

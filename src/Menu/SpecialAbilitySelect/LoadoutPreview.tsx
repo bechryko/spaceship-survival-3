@@ -30,7 +30,7 @@ export default function LoadoutPreview({ isMultiplayer, specialAbilityPreview, c
 
             <div>
               <h2>
-                {specialAbilityPreview.id}
+                {specialAbilityPreview.name}
                 {specialAbilityPreview.id === selectedId && <span className="preview-tag">Selected</span>}
               </h2>
               <p className="loadout-ability-meta">

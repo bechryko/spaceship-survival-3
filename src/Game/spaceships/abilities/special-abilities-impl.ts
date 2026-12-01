@@ -6,18 +6,18 @@ import { Spaceship } from '../spaceship';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
 import { SpaceshipAbilityProfile, SpaceshipAbilityType } from './spaceship-abilities';
 import { SpecialAbilityAlmanac } from './special-ability-almanac';
-import { SpecialAbilityName } from './special-ability-name';
+import { SpecialAbilityId } from './special-ability-id';
 
 const BOMB_SPAWN_Y_OFFSET = 16;
 const ROCKET_SUPPORT_MARGIN_X = 0.05;
 const SHIELD_TUNNEL_X_MARGIN = 35;
 
-export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfile> = {
-  [SpecialAbilityName.STRONGER_ENGINES]: {
+export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile> = {
+  [SpecialAbilityId.STRONGER_ENGINES]: {
     type: SpaceshipAbilityType.EQUIPMENT,
     callback: () => {}
   },
-  [SpecialAbilityName.BOMB]: {
+  [SpecialAbilityId.BOMB]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship, state: GameState) => {
       spawnEntity<Bomb>(
@@ -25,9 +25,9 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
           type: EntityType.BOMB,
           x: spaceship.x,
           y: spaceship.y - BOMB_SPAWN_Y_OFFSET,
-          r: Number(SpecialAbilityAlmanac[SpecialAbilityName.BOMB].radius),
+          r: Number(SpecialAbilityAlmanac[SpecialAbilityId.BOMB].radius),
           age: 0,
-          explosionTime: Number(SpecialAbilityAlmanac[SpecialAbilityName.BOMB].explosionDelay),
+          explosionTime: Number(SpecialAbilityAlmanac[SpecialAbilityId.BOMB].explosionDelay),
           owner: spaceship
         },
         state
@@ -42,7 +42,7 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
       detonateBomb(state, existingBomb as Bomb);
     }
   },
-  [SpecialAbilityName.SHIELD_GENERATOR]: {
+  [SpecialAbilityId.SHIELD_GENERATOR]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
@@ -50,18 +50,18 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
       startEffect(
         owner,
         SpaceshipEffectType.SHIELD,
-        Number(SpecialAbilityAlmanac[SpecialAbilityName.SHIELD_GENERATOR].duration)
+        Number(SpecialAbilityAlmanac[SpecialAbilityId.SHIELD_GENERATOR].duration)
       );
     }
   },
-  [SpecialAbilityName.URGENT_ORDERS]: {
+  [SpecialAbilityId.URGENT_ORDERS]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 
       forEachAbility(a => {
         owner.abilities[a].cooldownTimer *= Number(
-          SpecialAbilityAlmanac[SpecialAbilityName.URGENT_ORDERS].cooldownMultiplier
+          SpecialAbilityAlmanac[SpecialAbilityId.URGENT_ORDERS].cooldownMultiplier
         );
       }, owner !== spaceship);
     },
@@ -77,11 +77,11 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
       return isDisabled;
     }
   },
-  [SpecialAbilityName.ROCKET_SUPPORT]: {
+  [SpecialAbilityId.ROCKET_SUPPORT]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship, state: GameState) => {
       const { delay, rocketAmount, rocketSpeed, additionalDelayPerRocket, cooldown } =
-        SpecialAbilityAlmanac[SpecialAbilityName.ROCKET_SUPPORT];
+        SpecialAbilityAlmanac[SpecialAbilityId.ROCKET_SUPPORT];
 
       const speed = Number(rocketSpeed);
       const y = GAME_HEIGHT + speed * Number(delay);
@@ -101,7 +101,7 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
       }
 
       for (const player of state.players) {
-        if (player === spaceship || player.abilities.special !== SpecialAbilityName.ROCKET_SUPPORT) {
+        if (player === spaceship || player.abilities.special !== SpecialAbilityId.ROCKET_SUPPORT) {
           continue;
         }
 
@@ -109,7 +109,7 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
       }
     }
   },
-  [SpecialAbilityName.REBUILD]: {
+  [SpecialAbilityId.REBUILD]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship, state: GameState) => {
       const deadPlayer = state.players.find(player => !player.alive)!;
@@ -122,7 +122,7 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
       return state.players.every(player => player.alive);
     }
   },
-  [SpecialAbilityName.SHIELD_TUNNEL]: {
+  [SpecialAbilityId.SHIELD_TUNNEL]: {
     type: SpaceshipAbilityType.EQUIPMENT,
     callback: (_: Spaceship, state: GameState) => {
       const playerXPositions = state.players.map(player => player.x);
@@ -133,7 +133,7 @@ export const specialAbilities: Record<SpecialAbilityName, SpaceshipAbilityProfil
           x1: Math.min(...playerXPositions) - SHIELD_TUNNEL_X_MARGIN,
           x2: Math.max(...playerXPositions) + SHIELD_TUNNEL_X_MARGIN,
           age: 0,
-          duration: Number(SpecialAbilityAlmanac[SpecialAbilityName.SHIELD_TUNNEL].duration)
+          duration: Number(SpecialAbilityAlmanac[SpecialAbilityId.SHIELD_TUNNEL].duration)
         },
         state
       );

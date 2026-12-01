@@ -2,6 +2,7 @@ import type { GameState } from '../core';
 import { EntityType } from './entity-type';
 
 import { tickBomb } from './bomb/tick-bomb-entity';
+import { tickChristmasGift } from './christmas-gift/tick-christmas-gift-entity';
 import { tickExplosion } from './explosion/tick-explosion-entity';
 import { tickLaser } from './laser/tick-laser-entity';
 import { tickPlasmaJet } from './plasma-jet/tick-plasma-jet';
@@ -40,6 +41,9 @@ export function tickEntities(state: GameState, deltaTime: number): void {
         break;
       case EntityType.SHIELD_TUNNEL:
         tickShieldTunnel(entity, state, deltaTime);
+        break;
+      case EntityType.CHRISTMAS_GIFT:
+        tickChristmasGift(entity, state, deltaTime);
         break;
     }
   }

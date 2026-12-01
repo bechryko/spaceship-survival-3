@@ -1,11 +1,13 @@
-import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
-import { SPECIAL_ABILITY_ICON_SHAPES } from './special-ability-icons';
+import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
+import { svgIconShapes } from 'spaceship-survival-3/svg-icons';
 
 interface Props {
-  id: SpecialAbilityName;
+  id: SpecialAbilityId;
 }
 
 export function SpecialAbilityIcon({ id }: Props) {
+  const { iconId } = specialAbilityDataMap[id];
+
   return (
     <svg
       viewBox="0 0 24 24"
@@ -17,7 +19,7 @@ export function SpecialAbilityIcon({ id }: Props) {
       aria-hidden="true"
       focusable="false"
     >
-      {SPECIAL_ABILITY_ICON_SHAPES[id].map(shape => {
+      {svgIconShapes[iconId].map(shape => {
         switch (shape.kind) {
           case 'path':
             return <path d={shape.d}></path>;

@@ -2,11 +2,13 @@ import {
   SpaceshipAbilityType,
   specialAbilities,
   SpecialAbilityAlmanac,
-  SpecialAbilityName
+  specialAbilityDataMap,
+  SpecialAbilityId
 } from 'spaceship-survival-3/Game/spaceships';
 
 export interface SpecialAbilityDefinition {
-  id: SpecialAbilityName;
+  id: SpecialAbilityId;
+  name: string;
   type: SpaceshipAbilityType;
   activation: 'passive' | 'active' | 'active-reactivate';
   summary: string;
@@ -22,10 +24,11 @@ interface SpecialAbilityConditions {
 
 export const SPECIAL_ABILITIES: readonly SpecialAbilityDefinition[] = Object.entries(SpecialAbilityAlmanac).map(
   ([key, entry]) => {
-    const profile = specialAbilities[key as SpecialAbilityName];
+    const profile = specialAbilities[key as SpecialAbilityId];
 
     return {
-      id: key as SpecialAbilityName,
+      id: key as SpecialAbilityId,
+      name: specialAbilityDataMap[key as SpecialAbilityId].name,
       type: profile.type,
       activation: entry.cooldown ? (entry.reactivatable ? 'active-reactivate' : 'active') : 'passive',
       summary: entry.summary,

@@ -3,8 +3,8 @@ import './Menu.css';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/events';
-import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/config';
-import { SpecialAbilityName } from 'spaceship-survival-3/Game/spaceships';
+import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
+import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
 import { appVersion } from 'spaceship-survival-3/version';
 import PlaySelect from './PlaySelect/PlaySelect';
@@ -17,11 +17,11 @@ function NewsPanel() {
       <h2>Bring a friend along!</h2>
       <p>Survive together the harsh environment of space in Beta v0.5!</p>
       <div className="container">
-        <span title={SpecialAbilityName.REBUILD}>
-          <SpecialAbilityIcon id={SpecialAbilityName.REBUILD}></SpecialAbilityIcon>
+        <span title={specialAbilityDataMap[SpecialAbilityId.REBUILD].name}>
+          <SpecialAbilityIcon id={SpecialAbilityId.REBUILD}></SpecialAbilityIcon>
         </span>
-        <span title={SpecialAbilityName.SHIELD_TUNNEL}>
-          <SpecialAbilityIcon id={SpecialAbilityName.SHIELD_TUNNEL}></SpecialAbilityIcon>
+        <span title={specialAbilityDataMap[SpecialAbilityId.SHIELD_TUNNEL].name}>
+          <SpecialAbilityIcon id={SpecialAbilityId.SHIELD_TUNNEL}></SpecialAbilityIcon>
         </span>
       </div>
       <p>Try the new special abilities, only in multiplayer!</p>

@@ -1,13 +1,13 @@
 import { GameState } from 'spaceship-survival-3/Game/core';
 import { Spaceship } from '../spaceship';
 import { AbilityClass } from './ability-class';
-import { SpecialAbilityName } from './special-ability-name';
+import { SpecialAbilityId } from './special-ability-id';
 
 export type SpaceshipAbilityIndex = 'q' | 'w' | 'e';
 
 export interface SpaceshipAbilities extends Record<SpaceshipAbilityIndex | 'r', SpaceshipAbility> {
   profile: SpaceshipAbilitiesProfile;
-  special: SpecialAbilityName | null;
+  special: SpecialAbilityId | null;
   specialProfile: SpaceshipAbilityProfile | null;
 }
 

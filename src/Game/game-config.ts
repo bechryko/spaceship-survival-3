@@ -20,6 +20,7 @@ export interface GameConfig {
   difficultyMilestoneMessages: Record<number, string>;
   additionalConfig?: {
     snowfall?: boolean;
+    christmasGiftFall?: boolean;
   };
 }
 
@@ -136,6 +137,7 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
     200: 'Even larger waves approaching!'
   },
   additionalConfig: {
-    snowfall: true
+    snowfall: true,
+    christmasGiftFall: true
   }
 };

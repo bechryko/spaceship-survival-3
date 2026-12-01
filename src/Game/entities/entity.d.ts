@@ -1,4 +1,5 @@
 import type { Bomb } from './bomb/bomb-entity';
+import type { ChristmasGift } from './christmas-gift/christmas-gift-entity';
 import type { Explosion } from './explosion/explosion-entity';
 import type { Laser } from './laser/laser-entity';
 import type { PlasmaJet } from './plasma-jet/plasma-jet-entity';
@@ -7,4 +8,13 @@ import type { ScienceProbe } from './science-probe/science-probe-entity';
 import type { ShieldTunnel } from './shield-tunnel/shield-tunnel-entity';
 import type { Shockwave } from './shockwave/shockwave-entity';
 
-export type Entity = Rocket | Laser | Explosion | Bomb | ScienceProbe | Shockwave | PlasmaJet | ShieldTunnel;
+export type Entity =
+  | Rocket
+  | Laser
+  | Explosion
+  | Bomb
+  | ScienceProbe
+  | Shockwave
+  | PlasmaJet
+  | ShieldTunnel
+  | ChristmasGift;

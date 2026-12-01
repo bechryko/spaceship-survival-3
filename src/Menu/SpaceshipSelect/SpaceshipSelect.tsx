@@ -4,7 +4,7 @@ import { CSSProperties, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpaceshipIcon } from 'spaceship-survival-3/components';
 import { useSettings } from 'spaceship-survival-3/context';
-import { GameConfig } from 'spaceship-survival-3/Game/config';
+import { GameConfig } from 'spaceship-survival-3/Game/game-config';
 import { forceRedirect, Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { loadColor, saveColor } from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
@@ -23,7 +23,7 @@ const SLOTS = Array.from(
 interface ReturnState {
   gameConfig: GameConfig;
   spaceshipIds?: Array<string | null>;
-  specialAbilityNames?: Array<string | null>;
+  specialAbilityIds?: Array<string | null>;
 }
 
 export default function SpaceshipSelect() {
@@ -32,11 +32,11 @@ export default function SpaceshipSelect() {
 
   const [selectedId1, setSelectedId1] = useState<string | null>(returned?.spaceshipIds?.[0] ?? null);
   const [color1, setColor1] = useState(loadColor());
-  const [specialAbilityName1, setSpecialAbilityName1] = useState(returned?.specialAbilityNames?.[0] ?? null);
+  const [specialAbilityId1, setSpecialAbilityId1] = useState(returned?.specialAbilityIds?.[0] ?? null);
 
   const [selectedId2, setSelectedId2] = useState<string | null>(returned?.spaceshipIds?.[1] ?? null);
   const [color2, setColor2] = useState(loadColor(true));
-  const [specialAbilityName2, setSpecialAbilityName2] = useState(returned?.specialAbilityNames?.[1] ?? null);
+  const [specialAbilityId2, setSpecialAbilityId2] = useState(returned?.specialAbilityIds?.[1] ?? null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isMultiplayer, setMultiplayer] = useState(selectedId2 !== null);
@@ -77,10 +77,10 @@ export default function SpaceshipSelect() {
   const selectSpaceship = (id: string) => {
     if (!readyState[0]) {
       setSelectedId1(id);
-      setSpecialAbilityName1(null);
+      setSpecialAbilityId1(null);
     } else {
       setSelectedId2(id);
-      setSpecialAbilityName2(null);
+      setSpecialAbilityId2(null);
     }
   };
 
@@ -97,7 +97,7 @@ export default function SpaceshipSelect() {
         navigate(Page.SPECIAL_ABILITY_SELECTION, {
           gameConfig: returned.gameConfig,
           spaceshipIds: [selectedId1, null],
-          specialAbilityNames: [specialAbilityName1 ?? null, null]
+          specialAbilityIds: [specialAbilityId1 ?? null, null]
         });
       }
     }
@@ -120,7 +120,7 @@ export default function SpaceshipSelect() {
         navigate(Page.SPECIAL_ABILITY_SELECTION, {
           gameConfig: returned.gameConfig,
           spaceshipIds: [selectedId1, selectedId2],
-          specialAbilityNames: [specialAbilityName1, specialAbilityName2]
+          specialAbilityIds: [specialAbilityId1, specialAbilityId2]
         });
       }
     } else {

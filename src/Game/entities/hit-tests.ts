@@ -329,6 +329,53 @@ export function isAsteroidTouchingRect(
   return false;
 }
 
+export function isPolygonTouchingCircle(
+  polygon: readonly Point[],
+  { x, y, r }: { x: number; y: number; r: number }
+): boolean {
+  // 1. Check if circle center is inside polygon
+  let inside = false;
+
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+
+    const intersects = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+
+    if (intersects) inside = !inside;
+  }
+
+  if (inside) return true;
+
+  // 2. Check distance from circle center to each polygon edge
+  const rSquared = r * r;
+
+  for (let i = 0; i < polygon.length; i++) {
+    const [ax, ay] = polygon[i];
+    const [bx, by] = polygon[(i + 1) % polygon.length];
+
+    const abx = bx - ax;
+    const aby = by - ay;
+
+    const lengthSquared = abx * abx + aby * aby;
+
+    // Project circle center onto edge, clamped to segment
+    const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * abx + (y - ay) * aby) / lengthSquared));
+
+    const closestX = ax + t * abx;
+    const closestY = ay + t * aby;
+
+    const dx = x - closestX;
+    const dy = y - closestY;
+
+    if (dx * dx + dy * dy <= rSquared) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /** Check whether a line segment intersects a circle, restricted to the appropriate quarter-circle. */
 function segmentIntersectsArc(a: Point, b: Point, center: Point, corner: number, r: number): boolean {
   const dx = b[0] - a[0];

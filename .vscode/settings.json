@@ -37,7 +37,8 @@
     "reactivatable",
     "shockwaves",
     "singleplayer",
-    "travelling"
+    "travelling",
+    "viewbox"
   ],
   "px-to-rem.px-per-rem": 18
 }

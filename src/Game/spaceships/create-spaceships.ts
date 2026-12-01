@@ -7,14 +7,14 @@ import {
   abilities,
   AbilityAlmanac,
   AbilityClass,
+  getAvailableSpecialAbilities,
   SpaceshipAbility,
   specialAbilities,
   SpecialAbilityAlmanac,
-  SpecialAbilityName,
+  SpecialAbilityId,
   SpeedAlmanac
 } from './abilities';
 import { Spaceship } from './spaceship';
-import { SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
 
 const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
@@ -41,7 +41,7 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
       x,
       y: GAME_HEIGHT - 70,
       speed: SpeedAlmanac[almanacEntry.speedLevel],
-      effects: getInitialEffects(specialAbilityId),
+      effects: [],
       abilities: {
         profile: abilities[abilityClass],
         special: specialAbilityId,
@@ -82,16 +82,14 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
 
 interface SpaceshipLoadout {
   abilityClass: AbilityClass;
-  specialAbilityId: SpecialAbilityName | null;
+  specialAbilityId: SpecialAbilityId | null;
 }
 
 function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
   const loadouts: SpaceshipLoadout[] = [];
 
   if (config.isQuickPlay) {
-    const availableSpecialAbilities = Object.values(SpecialAbilityName).filter(
-      specialAbility => config.players > 1 || !SpecialAbilityAlmanac[specialAbility].isMultiplayerOnly
-    );
+    const availableSpecialAbilities = getAvailableSpecialAbilities(config);
 
     loadouts.push(
       ...Array.from({ length: config.players }).map(() => ({
@@ -101,12 +99,12 @@ function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
     );
 
     const availableSpecialAbilities2 = availableSpecialAbilities.filter(
-      ability => ability !== SpecialAbilityName.ROCKET_SUPPORT
+      ability => ability !== SpecialAbilityId.ROCKET_SUPPORT
     );
     let loadoutsWithRocketSupport: SpaceshipLoadout[];
     while (
       (loadoutsWithRocketSupport = loadouts.filter(
-        loadout => loadout.specialAbilityId === SpecialAbilityName.ROCKET_SUPPORT
+        loadout => loadout.specialAbilityId === SpecialAbilityId.ROCKET_SUPPORT
       )).length > 1
     ) {
       const shipIndex = between(0, loadoutsWithRocketSupport.length, { includeMax: false });
@@ -118,20 +116,6 @@ function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
 
   return Array.from({ length: config.players }).map((_, index) => ({
     abilityClass: config.abilityClasses[index],
-    specialAbilityId: config.specialAbilityNames[index]
+    specialAbilityId: config.specialAbilityIds[index]
   }));
-}
-
-function getInitialEffects(specialAbility: SpecialAbilityName | null): SpaceshipEffect[] {
-  const effects: SpaceshipEffect[] = [];
-
-  if (specialAbility === SpecialAbilityName.STRONGER_ENGINES) {
-    effects.push({
-      type: SpaceshipEffectType.STRONGER_ENGINES,
-      age: 0,
-      duration: Infinity
-    });
-  }
-
-  return effects;
 }

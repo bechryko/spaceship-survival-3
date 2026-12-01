@@ -1,8 +1,10 @@
 import { GameState } from '../core';
+import { ChristmasGift, EntityType, spawnEntity } from '../entities';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { between } from '../utils';
+import { specialAbilities, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
+import { between, choose } from '../utils';
 import { resetSnowflake } from './create-global-effects';
-import { DifficultyMilestoneState, Snowfall } from './global-effects';
+import { ChristmasGiftFallState, DifficultyMilestoneState, Snowfall } from './global-effects';
 import { globalEffectsGlobalConstants } from './global-effects-global-constants';
 
 export function tickGlobalEffects(state: GameState, deltaTime: number): void {
@@ -11,6 +13,9 @@ export function tickGlobalEffects(state: GameState, deltaTime: number): void {
   tickDifficultyMilestones(globalEffects.difficultyMilestone, state.statistics.asteroidsSpawned, deltaTime);
   if (globalEffects.snowfall) {
     tickSnowfall(globalEffects.snowfall, deltaTime);
+  }
+  if (globalEffects.christmasGiftFall) {
+    tickChristmasGiftFall(globalEffects.christmasGiftFall, state, deltaTime);
   }
 }
 
@@ -59,6 +64,50 @@ function tickSnowfall(snowfall: Snowfall, deltaTime: number): void {
       snowflake.x += GAME_WIDTH + margin * 2;
     } else if (snowflake.x > GAME_WIDTH + margin) {
       snowflake.x -= GAME_WIDTH + margin * 2;
+    }
+  }
+}
+
+const CHRISTMAS_GIFT_MIN_TIMER = 0.5;
+const CHRISTMAS_GIFT_MAX_TIMER = 3;
+const CHRISTMAS_GIFT_RADIUS = 20;
+
+function tickChristmasGiftFall(giftFall: ChristmasGiftFallState, state: GameState, deltaTime: number): void {
+  giftFall.nextGiftIn -= deltaTime;
+
+  if (giftFall.nextGiftIn <= 0) {
+    const gift = choose(giftFall.availableGifts);
+
+    spawnEntity<ChristmasGift>(
+      {
+        type: EntityType.CHRISTMAS_GIFT,
+        x: between(0, GAME_WIDTH),
+        y: -CHRISTMAS_GIFT_RADIUS,
+        r: CHRISTMAS_GIFT_RADIUS,
+        icon: specialAbilityDataMap[gift].iconId,
+        phase: 0,
+        onCollect: player => {
+          const previousSpecialAbility = player.abilities.r;
+
+          previousSpecialAbility.activeTimer = isFinite(SpecialAbilityAlmanac[gift].activeTime) ? 0 : Infinity;
+          previousSpecialAbility.cooldownTimer = 0;
+
+          player.abilities.special = gift;
+          player.abilities.specialProfile = specialAbilities[gift];
+        }
+      },
+      state
+    );
+
+    giftFall.nextGiftIn += between(CHRISTMAS_GIFT_MIN_TIMER, CHRISTMAS_GIFT_MAX_TIMER, { floor: false });
+  }
+
+  for (const player of state.players) {
+    const specialAbility = player.abilities.r;
+
+    if (player.abilities.special && specialAbility.cooldownTimer > 0 && specialAbility.activeTimer === 0) {
+      player.abilities.special = null;
+      player.abilities.specialProfile = null;
     }
   }
 }

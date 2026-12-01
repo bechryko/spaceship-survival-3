@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
 import { createStars, drawStars, Star } from 'spaceship-survival-3/Game/background';
-import { GameBackgroundStarsConfig } from 'spaceship-survival-3/Game/config';
+import { GameBackgroundStarsConfig } from 'spaceship-survival-3/Game/game-config';
 
 const STAR_DENSITY = 1 / 3000;
 

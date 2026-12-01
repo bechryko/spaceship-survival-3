@@ -4,7 +4,7 @@ import { CSSProperties, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { useSettings } from 'spaceship-survival-3/context';
-import { GameConfig } from 'spaceship-survival-3/Game/config';
+import { GameConfig } from 'spaceship-survival-3/Game/game-config';
 import { Page, forceRedirect, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { loadColor } from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
@@ -21,7 +21,7 @@ import {
 interface SelectionState {
   gameConfig: GameConfig;
   spaceshipIds?: Array<string | null>;
-  specialAbilityNames?: Array<string | null>;
+  specialAbilityIds?: Array<string | null>;
 }
 
 const SLOTS = Array.from(
@@ -33,9 +33,9 @@ export default function SpecialAbilitySelect() {
   const navigate = useCustomNavigation();
   const returned = useLocation().state as SelectionState | null;
 
-  const [selectedId1, setSelectedId1] = useState<string | null>(returned?.specialAbilityNames?.[0] ?? null);
+  const [selectedId1, setSelectedId1] = useState<string | null>(returned?.specialAbilityIds?.[0] ?? null);
 
-  const [selectedId2, setSelectedId2] = useState<string | null>(returned?.specialAbilityNames?.[1] ?? null);
+  const [selectedId2, setSelectedId2] = useState<string | null>(returned?.specialAbilityIds?.[1] ?? null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [readyState, setReadyState] = useState<[boolean, boolean]>([false, false]);
@@ -48,7 +48,7 @@ export default function SpecialAbilitySelect() {
       navigate(Page.SPACESHIP_SELECTION, {
         gameConfig: returned!.gameConfig,
         spaceshipIds: returned?.spaceshipIds,
-        specialAbilityNames: [selectedId1, selectedId2]
+        specialAbilityIds: [selectedId1, selectedId2]
       });
     }
   });
@@ -121,7 +121,7 @@ export default function SpecialAbilitySelect() {
           state={{
             gameConfig: returned.gameConfig,
             spaceshipIds: returned.spaceshipIds,
-            specialAbilityNames: [selectedId1, selectedId2]
+            specialAbilityIds: [selectedId1, selectedId2]
           }}
         >
           Back to Spaceship selection

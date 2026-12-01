@@ -1,9 +1,9 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { loadHighscores } from 'spaceship-survival-3/localstorage';
 import { createStars, initBackgroundFeatures, Star } from '../background';
-import { GameBackgroundConfig, GameBackgroundFeatureConfig, GameConfig } from '../config';
+import { GameBackgroundConfig, GameBackgroundFeatureConfig, GameConfig } from '../game-config';
 import { createGlobalEffectsState } from '../global-effects';
-import { AbilityClass, createSpaceships, SpecialAbilityName } from '../spaceships';
+import { AbilityClass, createSpaceships, SpecialAbilityId } from '../spaceships';
 import { between, choose, darken, initCanvas } from '../utils';
 import { GameState, GameStatus } from './game-state';
 
@@ -16,7 +16,7 @@ export type PlayerLoadoutConfig =
       players: number;
       isQuickPlay: false;
       abilityClasses: AbilityClass[];
-      specialAbilityNames: Array<SpecialAbilityName | null>;
+      specialAbilityIds: Array<SpecialAbilityId | null>;
     };
 
 export function createGameState(
@@ -47,7 +47,7 @@ export function createGameState(
     players: createSpaceships(playerLoadoutConfig, settings),
     asteroids: [],
     entities: [],
-    globalEffects: createGlobalEffectsState(gameConfig, settings),
+    globalEffects: createGlobalEffectsState(gameConfig, playerLoadoutConfig, settings),
     visual: {
       backgroundColor: getRandomBackgroundColor(gameConfig.background),
       backgroundFeatureImage: createUtilityCanvas(gameConfig.background.feature, settings, stars),

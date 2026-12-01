@@ -1,5 +1,5 @@
 import { spaceshipGlobalConstants } from '../spaceship-global-constants';
-import { SpecialAbilityName } from './special-ability-name';
+import { SpecialAbilityId } from './special-ability-id';
 
 interface SpecialAbilityAlmanacEntry {
   summary: string;
@@ -19,8 +19,8 @@ const ROCKET_SUPPORT_DELAY_S = 0.9;
 const ROCKET_SUPPORT_ROCKET_AMOUNT = 6;
 const SHIELD_TUNNEL_DURATION = 3;
 
-export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlmanacEntry> = {
-  [SpecialAbilityName.STRONGER_ENGINES]: {
+export const SpecialAbilityAlmanac: Record<SpecialAbilityId, SpecialAbilityAlmanacEntry> = {
+  [SpecialAbilityId.STRONGER_ENGINES]: {
     summary: 'A passive upgrade: the ship moves faster.',
     shortDescription: `Your spaceship moves ${STRONGER_ENGINES_SPEED_BONUS_PERCENT}% faster.`,
     longDescription: [
@@ -29,7 +29,7 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlm
     activeTime: Infinity,
     movementSpeedMultiplier: spaceshipGlobalConstants.strongerEngines.movementSpeedMultiplier
   },
-  [SpecialAbilityName.BOMB]: {
+  [SpecialAbilityId.BOMB]: {
     summary: 'Shoots a slow bomb forward that you can set off at the right moment.',
     shortDescription: `Shoots a slow bomb forward. It explodes when you press R again, after ${BOMB_EXPLOSION_DELAY} seconds, or when it touches an asteroid, which it destroys. The blast pushes nearby asteroids away from its center.`,
     longDescription: [
@@ -42,7 +42,7 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlm
     speed: 65,
     radius: 10
   },
-  [SpecialAbilityName.SHIELD_GENERATOR]: {
+  [SpecialAbilityId.SHIELD_GENERATOR]: {
     summary: 'Makes the ship immune to asteroids for a short time.',
     shortDescription: `Creates an asteroid shield for ${SHIELD_GENERATOR_DURATION} seconds, so colliding with them destroys them.`,
     longDescription: [
@@ -53,7 +53,7 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlm
     cooldown: 25,
     duration: SHIELD_GENERATOR_DURATION
   },
-  [SpecialAbilityName.URGENT_ORDERS]: {
+  [SpecialAbilityId.URGENT_ORDERS]: {
     summary: 'Cuts down the remaining cooldown of your other abilities.',
     shortDescription: 'Halves all active cooldowns of your other abilities.',
     longDescription: [
@@ -64,7 +64,7 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlm
     cooldown: 30,
     cooldownMultiplier: 0.5
   },
-  [SpecialAbilityName.ROCKET_SUPPORT]: {
+  [SpecialAbilityId.ROCKET_SUPPORT]: {
     summary: 'Calls support from your fleet to shoot rockets in your aid.',
     shortDescription: `After a ${ROCKET_SUPPORT_DELAY_S}-second delay your fleet shoots ${ROCKET_SUPPORT_ROCKET_AMOUNT} powerful rockets in random positions from behind you. This ability has a shared cooldown across all spaceships.`,
     longDescription: [
@@ -79,7 +79,7 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlm
     rocketAmount: ROCKET_SUPPORT_ROCKET_AMOUNT,
     rocketSpeed: 1500
   },
-  [SpecialAbilityName.REBUILD]: {
+  [SpecialAbilityId.REBUILD]: {
     summary: "Rebuilds the destroyed spaceship, even if it's your own!",
     shortDescription: 'Rebuilds the destroyed spaceship if there is where the intact ship is.',
     longDescription: [
@@ -89,7 +89,7 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityName, SpecialAbilityAlm
     cooldown: 75,
     isMultiplayerOnly: true
   },
-  [SpecialAbilityName.SHIELD_TUNNEL]: {
+  [SpecialAbilityId.SHIELD_TUNNEL]: {
     summary: 'Creates a shield tunnel for all spaceships to traverse space safely.',
     shortDescription: `Creates a tunnel so that every spaceship is protected by it for ${SHIELD_TUNNEL_DURATION} seconds.`,
     longDescription: [

@@ -8,9 +8,9 @@ import { Highscores, loadHighscores, saveHighscores } from 'spaceship-survival-3
 import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
 import { drawAsteroid, tickAsteroids } from './asteroids';
 import { drawBackground, tickStars } from './background';
-import { GameConfig } from './config';
 import { createFpsCounter, createGameState, drawHUD, GameStatus, PlayerLoadoutConfig, tickFps } from './core';
 import { drawEntities, tickEntities } from './entities';
+import { GameConfig } from './game-config';
 import { drawGlobalEffects, tickGlobalEffects } from './global-effects';
 import { activateAbility, drawSpaceships, SpecialAbilityAlmanac, tickSpaceships } from './spaceships';
 import {
@@ -74,7 +74,7 @@ export default function Game() {
             players: navigationState?.players,
             isQuickPlay,
             abilityClasses: navigationState?.spaceshipIds,
-            specialAbilityNames: navigationState?.specialAbilityIds
+            specialAbilityIds: navigationState?.specialAbilityIds
           },
     [isQuickPlay, navigationState]
   );

@@ -1,11 +1,19 @@
-import { Settings } from 'spaceship-survival-3/context';
-import { GameConfig } from '../config';
+import type { Settings } from 'spaceship-survival-3/context';
+import type { PlayerLoadoutConfig } from '../core';
+import type { GameConfig } from '../game-config';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
+import { getAvailableSpecialAbilities } from '../spaceships';
 import { between, randomAngle } from '../utils';
 import { GlobalEffectsState, Snowfall, Snowflake } from './global-effects';
 import { globalEffectsGlobalConstants } from './global-effects-global-constants';
 
-export function createGlobalEffectsState(config: GameConfig, settings: Settings): GlobalEffectsState {
+const FIRST_CHRISTMAS_GIFT_DELAY = 25;
+
+export function createGlobalEffectsState(
+  config: GameConfig,
+  playerLoadoutConfig: PlayerLoadoutConfig,
+  settings: Settings
+): GlobalEffectsState {
   const state: GlobalEffectsState = {
     difficultyMilestone: {
       messages: config.difficultyMilestoneMessages,
@@ -19,6 +27,12 @@ export function createGlobalEffectsState(config: GameConfig, settings: Settings)
 
   if (config.additionalConfig?.snowfall) {
     state.snowfall = createSnowfall();
+  }
+  if (config.additionalConfig?.christmasGiftFall) {
+    state.christmasGiftFall = {
+      nextGiftIn: FIRST_CHRISTMAS_GIFT_DELAY,
+      availableGifts: getAvailableSpecialAbilities(playerLoadoutConfig)
+    };
   }
 
   return state;

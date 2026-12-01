@@ -1,8 +1,9 @@
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { forEachAbility } from '../utils';
+import { SpecialAbilityId } from './abilities';
 import { Spaceship } from './spaceship';
-import { findEffect, SpaceshipEffectType } from './spaceship-effects';
+import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
@@ -18,22 +19,26 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
 
     spaceship.x += dir * calculateSpaceshipSpeed(spaceship) * deltaTime;
     spaceship.x = Math.max(halfWidth, Math.min(GAME_WIDTH - halfWidth, spaceship.x));
+
+    maintainPermanentEffects(spaceship);
+
+    let isEndedEffect = false;
+    spaceship.effects.forEach(effect => {
+      effect.age += deltaTime;
+
+      if (!isEndedEffect && effect.age >= effect.duration) {
+        isEndedEffect = true;
+      }
+    });
+    if (isEndedEffect) {
+      spaceship.effects = spaceship.effects.filter(effect => effect.age < effect.duration);
+    }
   } else {
     const host = spaceship.host!;
 
     spaceship.x = host.x;
     spaceship.y = host.y;
   }
-
-  let isEndedEffect = false;
-  spaceship.effects.forEach(effect => {
-    effect.age += deltaTime;
-
-    if (!isEndedEffect && effect.age >= effect.duration) {
-      isEndedEffect = true;
-    }
-  });
-  spaceship.effects = spaceship.effects.filter(effect => effect.age < effect.duration);
 
   forEachAbility(abilityIdx => {
     const ability = spaceship.abilities[abilityIdx];
@@ -54,4 +59,20 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
   }
 
   return speed;
+}
+
+function maintainPermanentEffects(spaceship: Spaceship): void {
+  // Stronger Engines effect maintenance
+  let effect: SpaceshipEffect | undefined;
+  if (
+    spaceship.abilities.special === SpecialAbilityId.STRONGER_ENGINES &&
+    !findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)
+  ) {
+    startEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES, Infinity);
+  } else if (
+    spaceship.abilities.special !== SpecialAbilityId.STRONGER_ENGINES &&
+    Boolean((effect = findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)))
+  ) {
+    effect!.duration = 0;
+  }
 }

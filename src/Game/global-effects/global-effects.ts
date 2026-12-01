@@ -1,6 +1,9 @@
+import { SpecialAbilityId } from '../spaceships';
+
 export interface GlobalEffectsState {
   difficultyMilestone: DifficultyMilestoneState;
   snowfall?: Snowfall;
+  christmasGiftFall?: ChristmasGiftFallState;
 }
 
 export interface DifficultyMilestoneState {
@@ -32,4 +35,9 @@ export interface Snowflake {
   rotation: number;
   spin: number;
   opacity: number;
+}
+
+export interface ChristmasGiftFallState {
+  nextGiftIn: number;
+  availableGifts: SpecialAbilityId[];
 }

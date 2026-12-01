@@ -3,7 +3,7 @@ import {
   AbilityClass,
   SpaceshipAbilityType,
   SpaceshipShape,
-  SpecialAbilityName,
+  SpecialAbilityId,
   abilities,
   spaceshipAbilityClassShipShapeMap
 } from 'spaceship-survival-3/Game/spaceships';
@@ -58,7 +58,7 @@ export const SPACESHIPS: readonly SpaceshipDefinition[] = [
         cooldown: AbilityAlmanac[AbilityClass.GUNSHIP].e.cooldown
       }
     ],
-    suggestedSpecialAbilities: [SpecialAbilityName.BOMB],
+    suggestedSpecialAbilities: [SpecialAbilityId.BOMB],
     shape: spaceshipAbilityClassShipShapeMap[AbilityClass.GUNSHIP]
   },
   {
@@ -91,7 +91,7 @@ export const SPACESHIPS: readonly SpaceshipDefinition[] = [
         cooldown: AbilityAlmanac[AbilityClass.SCIENTIST].e.cooldown
       }
     ],
-    suggestedSpecialAbilities: [SpecialAbilityName.URGENT_ORDERS],
+    suggestedSpecialAbilities: [SpecialAbilityId.URGENT_ORDERS],
     shape: spaceshipAbilityClassShipShapeMap[AbilityClass.SCIENTIST]
   }
 ];
