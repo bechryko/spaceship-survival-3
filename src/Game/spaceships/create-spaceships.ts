@@ -2,7 +2,7 @@ import { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-su
 import { loadColor } from 'spaceship-survival-3/localstorage';
 import { PlayerLoadoutConfig } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { choose } from '../utils';
+import { between, choose } from '../utils';
 import {
   abilities,
   AbilityAlmanac,
@@ -25,9 +25,10 @@ const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
 
 export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings): Spaceship[] {
   const spaceships: Spaceship[] = [];
+  const loadouts = getLoadouts(config);
 
   for (let index = 0; index < config.players; index++) {
-    const { abilityClass, specialAbilityId } = getLoadout(index, config);
+    const { abilityClass, specialAbilityId } = loadouts[index];
 
     const x = (GAME_WIDTH / (config.players + 1)) * (index + 1);
     const color = loadColor(index === 1);
@@ -75,28 +76,50 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
       asteroidKnowledge: 0
     });
   }
+
   return spaceships;
 }
 
-function getLoadout(
-  index: number,
-  config: PlayerLoadoutConfig
-): { abilityClass: AbilityClass; specialAbilityId: SpecialAbilityName | null } {
+interface SpaceshipLoadout {
+  abilityClass: AbilityClass;
+  specialAbilityId: SpecialAbilityName | null;
+}
+
+function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
+  const loadouts: SpaceshipLoadout[] = [];
+
   if (config.isQuickPlay) {
     const availableSpecialAbilities = Object.values(SpecialAbilityName).filter(
       specialAbility => config.players > 1 || !SpecialAbilityAlmanac[specialAbility].isMultiplayerOnly
     );
 
-    return {
-      abilityClass: choose(Object.values(AbilityClass)),
-      specialAbilityId: choose(availableSpecialAbilities)
-    };
+    loadouts.push(
+      ...Array.from({ length: config.players }).map(() => ({
+        abilityClass: choose(Object.values(AbilityClass)),
+        specialAbilityId: choose(availableSpecialAbilities)
+      }))
+    );
+
+    const availableSpecialAbilities2 = availableSpecialAbilities.filter(
+      ability => ability !== SpecialAbilityName.ROCKET_SUPPORT
+    );
+    let loadoutsWithRocketSupport: SpaceshipLoadout[];
+    while (
+      (loadoutsWithRocketSupport = loadouts.filter(
+        loadout => loadout.specialAbilityId === SpecialAbilityName.ROCKET_SUPPORT
+      )).length > 1
+    ) {
+      const shipIndex = between(0, loadoutsWithRocketSupport.length, { includeMax: false });
+      loadoutsWithRocketSupport[shipIndex].specialAbilityId = choose(availableSpecialAbilities2);
+    }
+
+    return loadouts;
   }
 
-  return {
+  return Array.from({ length: config.players }).map((_, index) => ({
     abilityClass: config.abilityClasses[index],
     specialAbilityId: config.specialAbilityNames[index]
-  };
+  }));
 }
 
 function getInitialEffects(specialAbility: SpecialAbilityName | null): SpaceshipEffect[] {
