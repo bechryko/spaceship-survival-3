@@ -1,11 +1,8 @@
 import {
   ASTEROID_SPAWN_FAST_INTERVAL,
   ASTEROID_SPAWN_SLOW_INTERVAL,
-  ASTEROID_WAVE_MAX_SPAWN_TIMER,
-  ASTEROID_WAVE_MIN_SPAWN_TIMER,
   asteroidGlobalConstants,
-  AsteroidType,
-  TRIPLE_ASTEROID_CHANCE
+  AsteroidType
 } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { AbilityAlmanac, AbilityClass, spaceshipGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
@@ -99,7 +96,7 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'Double asteroid waves',
           paragraphs: [
-            `Sometimes asteroid waves will spawn, which means 2 asteroids appear at once at the top instead of 1. There are at least ${ASTEROID_WAVE_MIN_SPAWN_TIMER} and at most ${ASTEROID_WAVE_MAX_SPAWN_TIMER} asteroids between two waves.`
+            `Sometimes asteroid waves will spawn, which means 2 asteroids appear at once at the top instead of 1. There are at least ${normalGameConfig.asteroidWaveLevels[0].minSpawnTimer} and at most ${normalGameConfig.asteroidWaveLevels[0].maxSpawnTimer} asteroids between two waves.`
           ]
         },
         {
@@ -111,7 +108,7 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'Triple asteroid waves',
           paragraphs: [
-            `Asteroid waves will have a ${TRIPLE_ASTEROID_CHANCE * 100}% chance to have 3 asteroids at the same time instead of 2.`
+            `Asteroid waves will have a ${normalGameConfig.asteroidWaveLevels[1].biggerWaveChances[3] * 100}% chance to have 3 asteroids at the same time instead of 2. Additionally, there are now at most ${normalGameConfig.asteroidWaveLevels[1].maxSpawnTimer} asteroids between two waves.`
           ]
         }
       ]

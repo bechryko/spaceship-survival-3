@@ -20,15 +20,15 @@ export function tickGlobalEffects(state: GameState, deltaTime: number): void {
 }
 
 function tickDifficultyMilestones(state: DifficultyMilestoneState, asteroidsSpawned: number, deltaTime: number): void {
-  if (state.next === null) {
+  if (state.next === null && !state.current && state.queue.length === 0) {
     return;
   }
 
-  if (isNaN(state.next)) {
+  if (state.next !== null && isNaN(state.next)) {
     state.next = Number(Object.keys(state.messages)[0]);
   }
 
-  if (state.next <= asteroidsSpawned) {
+  if (state.next !== null && state.next <= asteroidsSpawned) {
     state.lastReached = state.next;
     state.queue.push(state.messages[state.next]);
 
@@ -36,15 +36,14 @@ function tickDifficultyMilestones(state: DifficultyMilestoneState, asteroidsSpaw
     state.next = nextMilestoneThreshold !== undefined ? Number(nextMilestoneThreshold) : null;
   }
 
+  if (!state.current && state.queue.length > 0) {
+    state.current = { text: state.queue.shift()!, age: 0 };
+  }
   if (state.current) {
     state.current.age += deltaTime;
     if (state.current.age >= state.duration) {
       state.current = null;
     }
-  }
-
-  if (!state.current && state.queue.length > 0) {
-    state.current = { text: state.queue.shift()!, age: 0 };
   }
 }
 

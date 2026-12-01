@@ -15,6 +15,7 @@ export interface GameState {
     level3?: AsteroidBlueprint;
   };
   asteroidSpawnChances: AsteroidSpawnChance[];
+  asteroidWaveLevels: AsteroidWaveLevel[];
   asteroids: Asteroid[];
   spawnTimer: AsteroidSpawnTimer;
   players: Spaceship[];
@@ -45,6 +46,13 @@ export interface AsteroidSpawnChance {
   threshold: number;
   level2Chance: number;
   level3Chance: number;
+}
+
+export interface AsteroidWaveLevel {
+  threshold: number;
+  minSpawnTimer: number;
+  maxSpawnTimer: number;
+  biggerWaveChances: Record<number, number>;
 }
 
 export interface AsteroidSpawnTimer {

@@ -315,36 +315,41 @@ function drawFps(ctx: CanvasRenderingContext2D, counter: FpsCounter, isGameSlowe
   ctx.restore();
 }
 
-const DEBUG_STATISTICS_TOP_MARGIN = GAME_HEIGHT / 3;
+const DEBUG_STATISTICS_TOP_MARGIN = GAME_HEIGHT * 0.3;
 const DEBUG_STATISTICS_GAP = 5;
 const DEBUG_STATISTICS_FONT_SIZE = 12;
 
 function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const { asteroidsSpawned } = state.statistics;
   const spawnChanceObject = state.asteroidSpawnChances.findLast(
-    spawnChance => spawnChance.threshold <= state.statistics.asteroidsSpawned
+    spawnChance => spawnChance.threshold <= asteroidsSpawned
   );
   const level2AsteroidChance = spawnChanceObject?.level2Chance ?? 0;
   const level3AsteroidChance = state.asteroidBlueprints.level3 ? (spawnChanceObject?.level3Chance ?? 0) : 0;
   const level1AsteroidChance = 1 - level2AsteroidChance - level3AsteroidChance;
 
-  const { asteroidWaveSpawn } = state.spawnTimer;
-  const level1AsteroidSizeIncrease = calculateSizeIncrease(
-    state.asteroidBlueprints.level1,
-    state.statistics.asteroidsSpawned
-  );
-  const level2AsteroidSizeIncrease = calculateSizeIncrease(
-    state.asteroidBlueprints.level2,
-    state.statistics.asteroidsSpawned
-  );
+  const level1AsteroidSizeIncrease = calculateSizeIncrease(state.asteroidBlueprints.level1, asteroidsSpawned);
+  const level2AsteroidSizeIncrease = calculateSizeIncrease(state.asteroidBlueprints.level2, asteroidsSpawned);
   const level3AsteroidSizeIncrease = calculateSizeIncrease(
     state.asteroidBlueprints.level3 ?? state.asteroidBlueprints.level2,
-    state.statistics.asteroidsSpawned
+    asteroidsSpawned
   );
+
+  const { asteroidWaveSpawn } = state.spawnTimer;
+  const waveLevel = state.asteroidWaveLevels.findLast(lvl => lvl.threshold <= asteroidsSpawned);
+  const biggerWaveChancesText =
+    Object.entries(waveLevel?.biggerWaveChances ?? {})
+      .map(([asteroids, chance]) => `${asteroids} - ${chance * 100}%`)
+      .join(', ') || 'only 2';
 
   const smallStarCount = countIf(state.visual.stars, s => s.size <= backgroundGlobalConstants.stars.smallStarMaxSize);
 
+  const divider = '';
   const debugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
+    `Entities: ${state.entities.length} (${countIf(state.entities, e => e.active)} active)`,
+    `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} big)`,
+    divider,
     `Asteroid spawn timer: ${state.spawnTimer.timer.toFixed(1)}s / ${state.spawnTimer.spawnTime.toFixed(3)}s`,
     `Level 1 asteroid: ${state.asteroidBlueprints.level1.type} (${Math.round(level1AsteroidChance * 100)}% chance)`,
     `Level 1 asteroid size: ${regularAsteroidBlueprint.minSize + level1AsteroidSizeIncrease.minSizeIncrease} - ${regularAsteroidBlueprint.maxSize + level1AsteroidSizeIncrease.maxSizeIncrease}`,
@@ -354,9 +359,9 @@ function drawDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): v
     state.asteroidBlueprints.level3
       ? `Level 3 asteroid size: ${state.asteroidBlueprints.level3.minSize + level3AsteroidSizeIncrease.minSizeIncrease} - ${state.asteroidBlueprints.level3.maxSize + level3AsteroidSizeIncrease.maxSizeIncrease}`
       : null,
-    `Asteroid wave countdown: ${asteroidWaveSpawn < 0 ? 'off' : asteroidWaveSpawn}`,
-    `Entities: ${state.entities.length} (${countIf(state.entities, e => e.active)} active)`,
-    `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} big)`,
+    `Asteroid wave: ${state.asteroidWaveLevels.length === 0 ? 'off' : !waveLevel ? `starts from ${state.asteroidWaveLevels[0].threshold}` : `in ${asteroidWaveSpawn} (${biggerWaveChancesText})`}`,
+    divider,
+    `Next Difficulty Milestone: ${state.globalEffects.difficultyMilestone.next ?? 'reached all'}`,
     `Game status: ${state.status}`,
     `Game speed: ${state.speed * 100}%`
   ];

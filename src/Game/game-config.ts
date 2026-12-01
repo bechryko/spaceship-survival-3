@@ -6,7 +6,7 @@ import {
   regularChristmasAsteroidBlueprint,
   snowballChristmasAsteroidBlueprint
 } from './asteroids';
-import { AsteroidSpawnChance } from './core';
+import { AsteroidSpawnChance, AsteroidWaveLevel } from './core';
 
 export interface GameConfig {
   loadoutSelection?: {
@@ -17,6 +17,7 @@ export interface GameConfig {
   level2AsteroidBlueprints: AsteroidBlueprint[];
   level3AsteroidBlueprints: AsteroidBlueprint[];
   asteroidSpawnChances: AsteroidSpawnChance[];
+  asteroidWaveLevels: AsteroidWaveLevel[];
   difficultyMilestoneMessages: Record<number, string>;
   additionalConfig?: {
     snowfall?: boolean;
@@ -81,6 +82,22 @@ export const normalGameConfig: GameConfig = {
       level3Chance: 0
     }
   ],
+  asteroidWaveLevels: [
+    {
+      threshold: 125,
+      minSpawnTimer: 4,
+      maxSpawnTimer: 8,
+      biggerWaveChances: {}
+    },
+    {
+      threshold: 200,
+      minSpawnTimer: 4,
+      maxSpawnTimer: 6,
+      biggerWaveChances: {
+        3: 0.33
+      }
+    }
+  ],
   difficultyMilestoneMessages: {
     25: 'Level 2 asteroids incoming!',
     50: 'Asteroid activity is increasing!',
@@ -129,6 +146,7 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
       level3Chance: 0.25
     }
   ],
+  asteroidWaveLevels: [],
   difficultyMilestoneMessages: {
     24: 'Merry Christmas!',
     50: 'Asteroid activity is increasing!',

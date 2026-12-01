@@ -17,14 +17,6 @@ import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { AsteroidCreationModifiers, createAsteroid } from './create-asteroid';
 import { destroyAsteroid } from './destroy-asteroid';
 
-// Difficulty milestone constants
-const DOUBLE_ASTEROIDS_THRESHOLD = 125;
-export const ASTEROID_WAVE_MIN_SPAWN_TIMER = 3;
-export const ASTEROID_WAVE_MAX_SPAWN_TIMER = 7;
-
-const TRIPLE_ASTEROID_THRESHOLD = 200;
-export const TRIPLE_ASTEROID_CHANCE = 0.5;
-
 const ICE_ASTEROID_ICE_SHARD_MIN_VELOCITY = 45;
 const ICE_ASTEROID_ICE_SHARD_MAX_VELOCITY = 75;
 
@@ -37,16 +29,23 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
     spawnAsteroid(state);
     state.spawnTimer.asteroidWaveSpawn--;
 
+    const { asteroidsSpawned } = state.statistics;
+    const waveLevel = state.asteroidWaveLevels.findLast(lvl => lvl.threshold <= asteroidsSpawned);
+
     if (state.spawnTimer.asteroidWaveSpawn === 0) {
       spawnAsteroid(state);
 
-      if (state.statistics.asteroidsSpawned >= TRIPLE_ASTEROID_THRESHOLD && chance(TRIPLE_ASTEROID_CHANCE)) {
+      for (
+        let asteroids = 3;
+        waveLevel!.biggerWaveChances[asteroids] !== undefined && chance(waveLevel!.biggerWaveChances[asteroids]);
+        asteroids++
+      ) {
         spawnAsteroid(state);
       }
     }
 
-    if (state.statistics.asteroidsSpawned === DOUBLE_ASTEROIDS_THRESHOLD || state.spawnTimer.asteroidWaveSpawn === 0) {
-      state.spawnTimer.asteroidWaveSpawn = between(ASTEROID_WAVE_MIN_SPAWN_TIMER, ASTEROID_WAVE_MAX_SPAWN_TIMER);
+    if (waveLevel && state.spawnTimer.asteroidWaveSpawn <= 0) {
+      state.spawnTimer.asteroidWaveSpawn = between(waveLevel.minSpawnTimer, waveLevel.maxSpawnTimer);
     }
   }
 
