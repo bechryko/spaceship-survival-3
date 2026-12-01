@@ -72,12 +72,6 @@ export function hslString(color: HSLColor<number>): string {
   return `hsl(${color.hue} ${color.saturation}% ${color.lightness}%)`;
 }
 
-/** Cheap repeatable pseudo-random number in [0, 1), so the streaks need no stored state. */
-export function hash(n: number): number {
-  const s = Math.sin(n * 127.1) * 43758.5453;
-  return s - Math.floor(s);
-}
-
 export function countIf<T>(array: T[], callback: (element: T) => boolean): number {
   let count = 0;
 
