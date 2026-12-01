@@ -120,13 +120,13 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
   asteroidSpawnChances: [
     {
       threshold: 24,
-      level2Chance: 0.5,
-      level3Chance: 0.2
+      level2Chance: 0.4,
+      level3Chance: 0.15
     },
     {
       threshold: 175,
-      level2Chance: 0.65,
-      level3Chance: 0.35
+      level2Chance: 0.7,
+      level3Chance: 0.25
     }
   ],
   difficultyMilestoneMessages: {

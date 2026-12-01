@@ -5,7 +5,7 @@ import { isPolygonTouchingCircle } from '../hit-tests';
 import type { ChristmasGift } from './christmas-gift-entity';
 
 const GIFT_SPEED = 100;
-const GIFT_COLLECTION_RADIUS_MULTIPLIER = 1.5;
+const GIFT_COLLECTION_RADIUS_MULTIPLIER = 1.25;
 
 export function tickChristmasGift(gift: ChristmasGift, state: GameState, deltaTime: number): void {
   gift.y += GIFT_SPEED * deltaTime;

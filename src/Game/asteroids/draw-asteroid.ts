@@ -1,7 +1,7 @@
 import { Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 
-export const ASTEROID_OUTLINE_WIDTH = 5;
+const ASTEROID_OUTLINE_WIDTH = 5;
 
 const CRATER_RIM_WIDTH = 3;
 
@@ -68,7 +68,7 @@ const BULB_UNLIT_COLOR = 'rgba(15, 18, 30, 0.85)';
 const BULB_HALO_RADIUS_MULTIPLIER = 4.2;
 const BULB_BLINK_SPEED = 2.6;
 
-export function drawAsteroidChristmasLights(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
+function drawAsteroidChristmasLights(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
   for (const lights of asteroid.data.christmasLights!) {
     const [startX, startY] = lights.start;
     const [endX, endY] = lights.end;
@@ -208,7 +208,7 @@ function drawBulb(
 
 const SNOWBALL_LIGHT_X = -0.32; // where the light spot is, relative to the ball's centre and radius
 const SNOWBALL_LIGHT_Y = -0.36;
-const SNOWBALL_OUTLINE_COLOR = 'hsl(214 36% 66%)';
+const SNOWBALL_OUTLINE_COLOR = 'hsl(214, 36%, 68%)';
 const SNOWBALL_HALO_COLOR = '190, 220, 255';
 
 const SNOWBALL_GRAIN_COLOR = 'rgba(120, 150, 195, 0.22)';

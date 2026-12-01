@@ -20,14 +20,14 @@ export interface AsteroidBlueprint {
   };
 }
 
-export interface AsteroidSizeIncrease {
+interface AsteroidSizeIncrease {
   start: number;
   increase: number;
   max: number;
   type: 'min' | 'max' | 'both';
 }
 
-export const DEFAULT_ASTEROID_VELOCITY = 140;
+const DEFAULT_ASTEROID_VELOCITY = 140;
 const COMMON_SIZE_INCREASE_THRESHOLD = 175;
 
 export const regularAsteroidBlueprint: AsteroidBlueprint = {
@@ -60,7 +60,10 @@ export const regularAsteroidBlueprint: AsteroidBlueprint = {
       min: 15,
       max: 40
     },
-    saturation: 14,
+    saturation: {
+      min: 12,
+      max: 16
+    },
     lightness: {
       min: 34,
       max: 46
@@ -218,15 +221,15 @@ export const regularChristmasAsteroidBlueprint: AsteroidBlueprint = {
   ],
   color: {
     hue: {
-      min: 230,
+      min: 210,
       max: 250
     },
     saturation: {
       min: 8,
-      max: 14
+      max: 16
     },
     lightness: {
-      min: 34,
+      min: 38,
       max: 56
     }
   }
