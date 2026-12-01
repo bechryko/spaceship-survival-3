@@ -1,6 +1,6 @@
 import { Asteroid, getAsteroidPolygon } from '../asteroids';
 import { GAME_HEIGHT } from '../game-size';
-import { Point } from '../models';
+import type { Point } from '../models';
 
 /**
  * Swept test along a rocket's or bomb's path this frame, against each asteroid's real outline, so a fast

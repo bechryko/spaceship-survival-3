@@ -1,4 +1,18 @@
-export * from './create';
-export * from './draw';
-export * from './entities';
-export * from './tick';
+export * from './draw-entities';
+export * from './entity-global-constants';
+export * from './entity-type';
+export * from './entity.d';
+export * from './spawn-entity';
+export * from './tick-entities';
+
+export * from './bomb/bomb-entity.d';
+export * from './explosion/explosion-entity.d';
+export * from './laser/laser-entity.d';
+export * from './plasma-jet/plasma-jet-entity.d';
+export * from './rocket/rocket-entity.d';
+export * from './science-probe/science-probe-entity.d';
+export * from './shield-tunnel/shield-tunnel-entity.d';
+export * from './shockwave/shockwave-entity.d';
+
+export * from './bomb/detonate-bomb';
+export * from './explosion/explode';

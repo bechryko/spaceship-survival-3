@@ -1,0 +1,46 @@
+import type { GameState } from '../core';
+import { EntityType } from './entity-type';
+
+import { tickBomb } from './bomb/tick-bomb-entity';
+import { tickExplosion } from './explosion/tick-explosion-entity';
+import { tickLaser } from './laser/tick-laser-entity';
+import { tickPlasmaJet } from './plasma-jet/tick-plasma-jet';
+import { tickRocket } from './rocket/tick-rocket-entity';
+import { tickScienceProbe } from './science-probe/tick-science-probe-entity';
+import { tickShieldTunnel } from './shield-tunnel/tick-shield-tunnel';
+import { tickShockwave } from './shockwave/tick-shockwave-entity';
+
+export function tickEntities(state: GameState, deltaTime: number): void {
+  for (const entity of state.entities) {
+    if (!entity.active) {
+      continue;
+    }
+
+    switch (entity.type) {
+      case EntityType.ROCKET:
+        tickRocket(entity, deltaTime, state);
+        break;
+      case EntityType.LASER:
+        tickLaser(entity, deltaTime, state);
+        break;
+      case EntityType.EXPLOSION:
+        tickExplosion(entity, deltaTime);
+        break;
+      case EntityType.BOMB:
+        tickBomb(entity, state, deltaTime);
+        break;
+      case EntityType.SCIENCE_PROBE:
+        tickScienceProbe(entity, state, deltaTime);
+        break;
+      case EntityType.SHOCKWAVE:
+        tickShockwave(entity, state, deltaTime);
+        break;
+      case EntityType.PLASMA_JET:
+        tickPlasmaJet(entity, state, deltaTime);
+        break;
+      case EntityType.SHIELD_TUNNEL:
+        tickShieldTunnel(entity, state, deltaTime);
+        break;
+    }
+  }
+}

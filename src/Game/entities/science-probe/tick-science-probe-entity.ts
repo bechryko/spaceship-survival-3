@@ -1,0 +1,180 @@
+import { Asteroid, AsteroidType, destroyAsteroid } from 'spaceship-survival-3/Game/asteroids';
+import { GameState } from 'spaceship-survival-3/Game/core';
+import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
+import { Point } from 'spaceship-survival-3/Game/models';
+import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
+import { clamp01 } from 'spaceship-survival-3/Game/utils';
+import { EntityType } from '../entity-type';
+import { findFirstContact, getDistanceToAsteroid } from '../hit-tests';
+import type { ScienceProbe } from './science-probe-entity';
+
+const PROBE_ATTACH_RADIUS = 15;
+const PROBE_ACCELERATION = 200;
+const PROBE_KNOWLEDGE_GIVER_ASTEROIDS = new Set([AsteroidType.REGULAR, AsteroidType.ICE, AsteroidType.IRON]);
+
+export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTime: number): void {
+  const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
+
+  if (probe.currentSpeed !== probe.targetSpeed) {
+    const dSpeedSign = Math.sign(probe.targetSpeed - probe.currentSpeed);
+    probe.currentSpeed += Math.sign(probe.targetSpeed - probe.currentSpeed) * PROBE_ACCELERATION * deltaTime;
+
+    if (Math.sign(probe.targetSpeed - probe.currentSpeed) !== dSpeedSign) {
+      probe.currentSpeed = probe.targetSpeed;
+    }
+  }
+
+  if (probe.y > GAME_HEIGHT + probeStats.radius + (probe.target?.r ?? 0)) {
+    probe.active = false;
+  }
+
+  switch (probe.phase) {
+    case 'flying': {
+      probe.targetSpeed = probe.flySpeed;
+
+      const fromY = probe.y;
+      probe.y -= probe.flySpeed * deltaTime;
+      probe.currentSpeed += deltaTime;
+      probe.flightTime += deltaTime;
+
+      const contact = findFirstContact(probe.x, fromY, probe.y, probeStats.radius, state.asteroids);
+      if (contact) {
+        probe.phase = 'transfer';
+        probe.target = state.asteroids[contact.index];
+      } else if (probe.flightTime >= probeStats.maxFlightTime || probe.y < -40) {
+        probe.phase = 'lost';
+        probe.lostTime = 0;
+      }
+      break;
+    }
+
+    case 'transfer': {
+      probe.targetSpeed = probe.transferSpeed;
+
+      const target = probe.target;
+      if (!target || !target.active) {
+        chainProbe(probe, state.asteroids);
+        break;
+      }
+
+      if ((probe.x - target.x) ** 2 + (probe.y - target.y) ** 2 <= (probeStats.radius + PROBE_ATTACH_RADIUS) ** 2) {
+        attachProbe(probe, target, state);
+        break;
+      }
+
+      const dx = target.x - probe.x;
+      const dy = target.y - probe.y;
+      const length = Math.hypot(dx, dy) || 1;
+      probe.direction = [dx / length, dy / length];
+      const step = Math.min(probe.currentSpeed * deltaTime, length);
+      probe.x += probe.direction[0] * step;
+      probe.y += probe.direction[1] * step;
+      break;
+    }
+
+    case 'analyzing': {
+      const target = probe.target;
+      if (!target || !target.active) {
+        chainProbe(probe, state.asteroids);
+        break;
+      }
+
+      [probe.x, probe.y] = fromAsteroidSpace(target, probe.attach); // ride along with the asteroid
+      probe.analysisProgress += deltaTime;
+
+      if (probe.analysisProgress >= probe.analysisTime) {
+        target.data.isAnalyzed = true;
+        destroyAsteroid(target, state);
+
+        if (PROBE_KNOWLEDGE_GIVER_ASTEROIDS.has(target.type)) {
+          probe.owner.asteroidKnowledge++;
+        }
+
+        chainProbe(probe, state.asteroids, target.r);
+      }
+      break;
+    }
+
+    case 'lost': {
+      probe.lostTime += deltaTime;
+      if (probe.lostTime >= probeStats.lostFadeTime) {
+        probe.active = false;
+      }
+      break;
+    }
+  }
+}
+
+function attachProbe(probe: ScienceProbe, asteroid: Asteroid, state: GameState): void {
+  if (
+    asteroid.data.isAnalyzed ||
+    state.entities.find(e => e.active && e !== probe && e.type === EntityType.SCIENCE_PROBE && e.target === asteroid)
+  ) {
+    chainProbe(probe, state.asteroids, asteroid.r);
+    return;
+  }
+
+  const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
+
+  probe.phase = 'analyzing';
+  probe.target = asteroid;
+  probe.analysisProgress = 0;
+  probe.analysisTime =
+    probeStats.minAnalysisTime +
+    clamp01(
+      (asteroid.r - probeStats.minAnalysisTimeAsteroidSize) /
+        (probeStats.maxAnalysisTimeAsteroidSize - probeStats.minAnalysisTimeAsteroidSize)
+    ) *
+      (probeStats.maxAnalysisTime - probeStats.minAnalysisTime);
+  probe.attach = toAsteroidSpace(asteroid, [probe.x, probe.y]);
+}
+
+function chainProbe(probe: ScienceProbe, asteroids: Asteroid[], previousTargetR = 0): void {
+  const bests: Array<Asteroid | null> = [null, null];
+  const bestDistances = [Infinity, Infinity];
+
+  for (const asteroid of asteroids) {
+    if (!asteroid.active || asteroid.data.isAnalyzed) {
+      continue;
+    }
+
+    const distance = getDistanceToAsteroid(asteroid, probe.x, probe.y);
+    const isWithinRange = distance <= AbilityAlmanac[AbilityClass.SCIENTIST].q.chainRange + previousTargetR;
+    if (asteroid.y < probe.y && isWithinRange && distance < bestDistances[0]) {
+      bests[0] = asteroid;
+      bestDistances[0] = distance;
+    }
+    if (asteroid.y >= probe.y && isWithinRange && distance < bestDistances[1]) {
+      bests[1] = asteroid;
+      bestDistances[1] = distance;
+    }
+  }
+
+  if (bests[0]) {
+    probe.phase = 'transfer';
+    probe.target = bests[0];
+  } else if (bests[1]) {
+    probe.phase = 'transfer';
+    probe.target = bests[1];
+  } else {
+    probe.phase = 'lost';
+    delete probe.target;
+    probe.lostTime = 0;
+  }
+}
+
+function fromAsteroidSpace(asteroid: Asteroid, [ux, uy]: Point): Point {
+  const cos = Math.cos(asteroid.angle);
+  const sin = Math.sin(asteroid.angle);
+  return [asteroid.x + (ux * cos - uy * sin) * asteroid.r, asteroid.y + (ux * sin + uy * cos) * asteroid.r];
+}
+
+/** A point on an asteroid, as unit-space coordinates that stay valid as it moves and turns. */
+function toAsteroidSpace(asteroid: Asteroid, [x, y]: Point): Point {
+  const dx = x - asteroid.x;
+  const dy = y - asteroid.y;
+  const cos = Math.cos(asteroid.angle);
+  const sin = Math.sin(asteroid.angle);
+
+  return [(dx * cos + dy * sin) / asteroid.r, (-dx * sin + dy * cos) / asteroid.r];
+}

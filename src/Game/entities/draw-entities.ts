@@ -1,0 +1,67 @@
+import { Entity } from './entity';
+import { EntityType } from './entity-type';
+
+import { drawBomb } from './bomb/draw-bomb-entity';
+import { drawExplosion } from './explosion/draw-explosion-entity';
+import { drawLaser } from './laser/draw-laser-entity';
+import { drawPlasmaJet } from './plasma-jet/draw-plasma-jet';
+import { drawRocket } from './rocket/draw-rocket-entity';
+import { drawScienceProbe } from './science-probe/draw-science-probe-entity';
+import { drawShieldTunnel } from './shield-tunnel/draw-shield-tunnel';
+import { drawShockwave } from './shockwave/draw-shockwave-entity';
+
+const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
+  // Layer 0: Projectiles
+  [EntityType.ROCKET]: 0,
+  [EntityType.LASER]: 0,
+  [EntityType.BOMB]: 0,
+  [EntityType.SCIENCE_PROBE]: 0,
+
+  // Layer 1: Large player-effects
+  [EntityType.PLASMA_JET]: 1,
+
+  // Layer 2: Large global effects
+  [EntityType.SHOCKWAVE]: 2,
+  [EntityType.SHIELD_TUNNEL]: 2,
+
+  // Layer 3: Explosions
+  [EntityType.EXPLOSION]: 3
+};
+const LAYER_COUNT = Math.max(...Object.values(ENTITY_LAYER_LOOKUP)) + 1;
+
+export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], time: number): void {
+  for (let layer = 0; layer < LAYER_COUNT; layer++) {
+    for (const entity of entities) {
+      if (!entity.active || ENTITY_LAYER_LOOKUP[entity.type] !== layer) {
+        continue;
+      }
+
+      switch (entity.type) {
+        case EntityType.ROCKET:
+          drawRocket(ctx, entity);
+          break;
+        case EntityType.LASER:
+          drawLaser(ctx, entity);
+          break;
+        case EntityType.EXPLOSION:
+          drawExplosion(ctx, entity);
+          break;
+        case EntityType.BOMB:
+          drawBomb(ctx, entity);
+          break;
+        case EntityType.SCIENCE_PROBE:
+          drawScienceProbe(ctx, entity, time);
+          break;
+        case EntityType.SHOCKWAVE:
+          drawShockwave(ctx, entity);
+          break;
+        case EntityType.PLASMA_JET:
+          drawPlasmaJet(ctx, entity, time);
+          break;
+        case EntityType.SHIELD_TUNNEL:
+          drawShieldTunnel(ctx, entity);
+          break;
+      }
+    }
+  }
+}
