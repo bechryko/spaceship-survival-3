@@ -1,12 +1,15 @@
 import './Menu.css';
 
+import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/events';
 import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
-import { appVersion } from 'spaceship-survival-3/version';
+import { loadLastPlayedVersion, saveHighscores, saveLastPlayedVersion } from 'spaceship-survival-3/localstorage';
+import { appVersion, didUpdateThroughBreakingVersion } from 'spaceship-survival-3/version';
+import { HighscoreResetDialog, WelcomeMessageDialog } from './menu-dialogs';
 import PlaySelect from './PlaySelect/PlaySelect';
 import Settings from './Settings/Settings';
 import StarBackground from './StarBackground';
@@ -32,7 +35,20 @@ function NewsPanel() {
 export default function Menu() {
   const { pathname } = useLocation();
 
+  const [welcomeMessageDialogOpen, setWelcomeMessageDialogOpen] = useState(false);
+  const [highscoreResetDialogOpen, setHighscoreResetDialogOpen] = useState(false);
+
   const activeEvent = getCurrentEvent();
+  const lastPlayedVersion = loadLastPlayedVersion();
+
+  if (!lastPlayedVersion && !welcomeMessageDialogOpen) {
+    setWelcomeMessageDialogOpen(true);
+  }
+  if (lastPlayedVersion && didUpdateThroughBreakingVersion(lastPlayedVersion)) {
+    saveHighscores(null);
+    setHighscoreResetDialogOpen(true);
+  }
+  saveLastPlayedVersion(appVersion);
 
   let content;
   switch (pathname) {
@@ -144,6 +160,10 @@ export default function Menu() {
   return (
     <div className="menu-screen">
       <StarBackground />
+
+      <WelcomeMessageDialog open={welcomeMessageDialogOpen} onClose={() => setWelcomeMessageDialogOpen(false)} />
+      <HighscoreResetDialog open={highscoreResetDialogOpen} onClose={() => setHighscoreResetDialogOpen(false)} />
+
       {content}
     </div>
   );

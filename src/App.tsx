@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { basename } from './basename';
 import Game from './Game/Game';
-import { Page } from './hooks';
-import { loadLastPlayedVersion, saveHighscores, saveLastPlayedVersion } from './localstorage';
+import { forceRedirect, getCurrentPage, Page } from './hooks';
+import { loadLastPlayedVersion } from './localstorage';
 import CaptainsHandbook from './Menu/CaptainsHandbook/CaptainsHandbook';
 import Menu from './Menu/Menu';
 import SpaceshipSelect from './Menu/SpaceshipSelect/SpaceshipSelect';
@@ -13,17 +13,16 @@ import SpecialAbilitySelect from './Menu/SpecialAbilitySelect/SpecialAbilitySele
 import { appVersion, didUpdateThroughBreakingVersion } from './version';
 
 export default function App() {
+  const lastPlayedVersion = loadLastPlayedVersion();
+  const currentPage = getCurrentPage();
+
+  if ((!lastPlayedVersion || didUpdateThroughBreakingVersion(lastPlayedVersion)) && currentPage !== Page.MENU) {
+    forceRedirect(Page.MENU);
+  }
+
   useEffect(() => {
     if (appVersion.toLowerCase().startsWith('beta')) {
       document.title = 'Spaceship Survival 3 (Beta)';
-    }
-
-    const lastPlayedVersion = loadLastPlayedVersion();
-
-    if (lastPlayedVersion && didUpdateThroughBreakingVersion(lastPlayedVersion)) {
-      saveHighscores(null);
-      console.warn('Highscores reset due to new version!');
-      saveLastPlayedVersion(appVersion);
     }
   }, []);
 

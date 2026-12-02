@@ -58,3 +58,9 @@ export function forceRedirect(page: Page): void {
 
   window.location.replace(basePart + page);
 }
+
+export function getCurrentPage(): Page {
+  const path = window.location.pathname;
+  const basenameIndex = path.indexOf(basename);
+  return path.substring(basenameIndex + basename.length) as Page;
+}
