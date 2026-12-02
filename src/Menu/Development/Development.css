@@ -1,0 +1,43 @@
+main.development {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  box-sizing: border-box;
+  height: 100dvh;
+
+  .content {
+    h3 {
+      text-align: start;
+    }
+
+    section {
+      display: flex;
+      flex-flow: row wrap;
+      gap: 0.5rem;
+    }
+  }
+}
+
+.svg-generator-container {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid grey;
+  border-radius: 1rem;
+  width: fit-content;
+
+  h4 {
+    margin: 0;
+  }
+
+  svg {
+    height: 220px;
+    aspect-ratio: 1;
+    border: 1px solid white;
+  }
+
+  button {
+    width: 100%;
+  }
+}

@@ -6,6 +6,7 @@ export enum Page {
   MENU = '/menu',
   HANDBOOK = '/handbook',
   SETTINGS = '/menu/settings',
+  DEVELOPMENT_MENU = '/menu/dev',
   QUICK_PLAY_SELECT = '/menu/quick-play',
   PLAY_SELECT = '/menu/game-modes',
   SPACESHIP_SELECTION = '/select/1',

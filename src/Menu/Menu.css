@@ -106,7 +106,7 @@ aside.news-panel {
 }
 
 .back-button {
-  align-self: center;
+  justify-self: center;
   width: min(16rem, 100%);
   margin-top: auto;
 }

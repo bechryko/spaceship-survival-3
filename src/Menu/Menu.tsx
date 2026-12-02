@@ -7,8 +7,11 @@ import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/event
 import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
+import { isDevMode } from 'spaceship-survival-3/is-dev-mode';
 import { loadLastPlayedVersion, resetAllHighscores, saveLastPlayedVersion } from 'spaceship-survival-3/localstorage';
+import { classNames } from 'spaceship-survival-3/utility';
 import { appVersion, didUpdateThroughBreakingVersion } from 'spaceship-survival-3/version';
+import Development from './Development/Development';
 import { HighscoreResetDialog, WelcomeMessageDialog } from './menu-dialogs';
 import PlaySelect from './PlaySelect/PlaySelect';
 import Settings from './Settings/Settings';
@@ -111,6 +114,9 @@ export default function Menu() {
         />
       );
       break;
+    case Page.DEVELOPMENT_MENU:
+      content = <Development />;
+      break;
     default:
       content = (
         <>
@@ -145,7 +151,15 @@ export default function Menu() {
               <NavLink className="button blur-background" to={Page.HANDBOOK}>
                 Captain's Handbook
               </NavLink>
-              <NavLink className="button blur-background separator" to={Page.SETTINGS}>
+              {isDevMode && (
+                <NavLink className="button blur-background separator" to={Page.DEVELOPMENT_MENU}>
+                  Development
+                </NavLink>
+              )}
+              <NavLink
+                className={classNames({ button: true, 'blur-background': true, separator: !isDevMode })}
+                to={Page.SETTINGS}
+              >
                 Settings
               </NavLink>
             </section>
