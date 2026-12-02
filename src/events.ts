@@ -17,8 +17,8 @@ const events: EventDescription[] = [
     name: SS3Event.CHRISTMAS,
     menuTitleColor: '#ff1f32',
     menuTitleFontFamily: 'ChopinScript',
-    startMonth: 11,
-    startDay: 29,
+    startMonth: 12,
+    startDay: 2,
     endMonth: 12,
     endDay: 30
   }
