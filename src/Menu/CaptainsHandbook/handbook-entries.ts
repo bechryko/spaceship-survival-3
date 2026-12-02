@@ -1,3 +1,4 @@
+import { getEventDescription, printDate, SS3Event } from 'spaceship-survival-3/events';
 import {
   ASTEROID_SPAWN_FAST_INTERVAL,
   ASTEROID_SPAWN_SLOW_INTERVAL,
@@ -11,7 +12,7 @@ import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';
 import { SPECIAL_ABILITIES } from '../SpecialAbilitySelect/special-abilities';
 import { HANDBOOK_TIPS } from './handbook-tips';
 
-export type HandbookGroupId = 'general' | 'spaceships' | 'special-abilities' | 'asteroids';
+export type HandbookGroupId = 'general' | 'events' | 'spaceships' | 'special-abilities' | 'asteroids';
 
 export interface HandbookGroup {
   id: HandbookGroupId;
@@ -34,10 +35,12 @@ export interface HandbookEntry {
   summary: string;
   stats?: readonly { label: string; value: string }[];
   sections: readonly HandbookSection[];
+  event?: SS3Event;
 }
 
 export const HANDBOOK_GROUPS: readonly HandbookGroup[] = [
   { id: 'general', title: 'General', icons: false },
+  { id: 'events', title: 'Events', icons: false },
   { id: 'spaceships', title: 'Spaceships', icons: true },
   { id: 'special-abilities', title: 'Special abilities', icons: true },
   { id: 'asteroids', title: 'Asteroids', icons: true, borderlessIcons: true }
@@ -45,6 +48,7 @@ export const HANDBOOK_GROUPS: readonly HandbookGroup[] = [
 
 export const HANDBOOK_ENTRIES: readonly HandbookEntry[] = [
   ...getGeneralEntries(),
+  ...getEventEntries(),
   ...getSpaceshipEntries(),
   ...getSpecialAbilityEntries(),
   ...getAsteroidEntries()
@@ -165,6 +169,38 @@ function getGeneralEntries(): HandbookEntry[] {
           ]
         }
       ]
+    }
+  ];
+}
+
+function getEventEntries(): HandbookEntry[] {
+  const christmasEventDescription = getEventDescription(SS3Event.CHRISTMAS);
+
+  return [
+    {
+      id: `event_${SS3Event.CHRISTMAS}}`,
+      group: 'events',
+      name: christmasEventDescription.name,
+      summary:
+        "Ho-ho-ho, it's that time of the year! Celebrate Christmas while dodging asteroids and taking delight in the magnificent decorations of the asteroids. But who put them there?!",
+      stats: [{ label: 'Date', value: printDate(christmasEventDescription) }],
+      sections: [
+        {
+          heading: 'Christmas Lights',
+          paragraphs: [
+            'During the event Christmas lights appear on asteroids, that has only a cosmetic purpose. But they give off Christmas vibes, yay!'
+          ]
+        },
+        {
+          heading: "Santa's Cosmic Gifts mode",
+          paragraphs: [
+            'A new game mode is available during the event from the Play menu. In this mode, players have to fight off the harsh environment of Christmas (that means cold ice and snow). But Santa is coming to their help, as he is dropping gifts for the ships, and picking up a gift grants a one-time use special ability! Or maybe a surprise.',
+            'Special Snowball asteroids are falling too in this mode. Be careful with them, and destroy them only if you really have to!',
+            'There are 3 new gift abilities that are exclusive to this game mode. Discover them!'
+          ]
+        }
+      ],
+      event: SS3Event.CHRISTMAS
     }
   ];
 }
@@ -311,6 +347,36 @@ function getAsteroidEntries(): HandbookEntry[] {
           isList: true
         }
       ]
+    },
+    {
+      id: group + '_' + AsteroidType.CHRISTMAS_SNOWBALL,
+      group,
+      name: 'Snowball asteroid',
+      iconId: 'christmas:snowball',
+      summary: 'A giant ball of snow just waiting to ruin your Christmas.',
+      stats: [
+        { label: 'Level', value: '3' },
+        { label: 'Size', value: 'very large' },
+        { label: 'Special behavior', value: 'Has a cheeky ice chunk in its core' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Snowball asteroids are very huge, white spheres. They are coming in a regular pace, but it takes a long time to fly from its one end to another!',
+            `Snowball asteroids are very similar to Ice asteroids. Except, on destruction they release ${asteroidGlobalConstants.christmasSnowball.minDestructionIceRelease}-${asteroidGlobalConstants.christmasSnowball.maxDestructionIceRelease} Ice asteroids.`
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            'The best way to destroy a Snowball asteroid is a Laser, as it can instantly destroy all ejected Ice asteroids and ice shards. A push can also be efficient, to move the asteroids out of your way.',
+            "The easiest solution is to avoid the Snowball asteroid, and try to destroy other ones around it to clear your way. However, this is not always feasible, so it's worth keeping a few gifts on hand!"
+          ],
+          isList: true
+        }
+      ],
+      event: SS3Event.CHRISTMAS
     }
   ];
 }

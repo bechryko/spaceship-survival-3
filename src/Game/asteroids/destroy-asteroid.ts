@@ -72,14 +72,20 @@ function onIceAsteroidDestroyed(asteroid: Asteroid, state: GameState): void {
   }
 }
 
-const SNOWBALL_MIN_ICE_ASTEROID_RELEASE = 3;
-const SNOWBALL_MAX_ICE_ASTEROID_RELEASE = 5;
 const SNOWBALL_MAX_ICE_ASTEROID_DISTANCE_MULTIPLIER = 0.5;
 const SNOWBALL_MIN_ICE_ASTEROID_SPEED = 75;
 const SNOWBALL_MAX_ICE_ASTEROID_SPEED = 175;
 
 function onSnowballAsteroidDestroyed(asteroid: Asteroid, state: GameState): void {
-  for (let i = 0; i < between(SNOWBALL_MIN_ICE_ASTEROID_RELEASE, SNOWBALL_MAX_ICE_ASTEROID_RELEASE); i++) {
+  for (
+    let i = 0;
+    i <
+    between(
+      asteroidGlobalConstants.christmasSnowball.minDestructionIceRelease,
+      asteroidGlobalConstants.christmasSnowball.maxDestructionIceRelease
+    );
+    i++
+  ) {
     const angle = randomAngle();
     const distanceMultiplier = Math.min(
       between(0, 1, { squaredDistribution: true, floor: false }),

@@ -1,9 +1,11 @@
 export enum SS3Event {
-  CHRISTMAS = 'Cosmic Christmas'
+  CHRISTMAS = 'christmas'
 }
 
 interface EventDescription {
-  name: SS3Event;
+  id: SS3Event;
+  name: string;
+  labelName: string;
   menuTitleColor: string;
   menuTitleFontFamily?: string;
   startMonth: number;
@@ -14,7 +16,9 @@ interface EventDescription {
 
 const events: EventDescription[] = [
   {
-    name: SS3Event.CHRISTMAS,
+    id: SS3Event.CHRISTMAS,
+    name: 'Cosmic Christmas',
+    labelName: 'Christmas',
     menuTitleColor: '#ff1f32',
     menuTitleFontFamily: 'ChopinScript',
     startMonth: 12,
@@ -43,9 +47,19 @@ export function getCurrentEvent(): EventDescription | undefined {
 }
 
 export function isEventActive(eventType: SS3Event): boolean {
-  return eventType === getCurrentEvent()?.name;
+  return eventType === getCurrentEvent()?.id;
 }
 
-export function printDate(event: EventDescription): string {
-  return `${String(event.startMonth).padStart(2, '0')}.${String(event.startDay).padStart(2, '0')}. - ${String(event.endMonth).padStart(2, '0')}.${String(event.endDay).padStart(2, '0')}.`;
+export function getEventDescription(eventId: SS3Event): EventDescription {
+  return events.find(event => event.id === eventId)!;
+}
+
+export function printDate(event: SS3Event | EventDescription): string {
+  const description = typeof event === 'object' ? event : getEventDescription(event);
+
+  return `${padDate(description.startMonth)}.${padDate(description.startDay)}. - ${padDate(description.endMonth)}.${padDate(description.endDay)}.`;
+}
+
+function padDate(date: number): string {
+  return String(date).padStart(2, '0');
 }

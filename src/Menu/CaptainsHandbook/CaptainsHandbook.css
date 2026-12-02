@@ -28,6 +28,7 @@
   gap: 1.75rem;
   min-height: 0;
   padding-right: 0.75rem;
+  padding-bottom: 1.5rem;
   user-select: none;
 }
 
@@ -108,10 +109,16 @@
       0 0 0 2px rgba(207, 227, 255, 0.35),
       0 0 24px rgba(207, 227, 255, 0.35);
   }
+
+  .active-event-label {
+    top: -0.5rem;
+    right: -1.5rem;
+  }
 }
 
 /* Entries without a picture: a glass pill with the name */
 .handbook-chip {
+  position: relative;
   box-sizing: border-box;
   padding: 0.55rem 1rem;
   border-radius: 999px;
@@ -144,8 +151,19 @@
   }
 }
 
+.active-event-label {
+  position: absolute;
+  right: 1rem;
+  top: 0.5rem;
+  font-size: 1.2rem;
+  transform: rotate(15deg);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* ---------- Right: the description ---------- */
 .handbook-detail {
+  position: relative;
   min-height: 0;
   padding: 0 1rem 2rem 2rem;
   border-left: 1px solid rgba(255, 255, 255, 0.12); /* the divider between the two sides */
@@ -153,6 +171,17 @@
   /* A comfortable line length for long text */
   > *:not(.handbook-detail-header) {
     max-width: 44rem;
+  }
+
+  .detail-active-event-label {
+    position: absolute;
+    top: 5.5rem;
+    left: 38rem;
+    font-size: 6rem;
+    width: max-content;
+    transform: rotate(15deg);
+    pointer-events: none;
+    user-select: none;
   }
 }
 
@@ -168,7 +197,7 @@
   }
 
   .borderless-icon {
-    width: 12rem;
+    width: 14rem;
   }
 }
 

@@ -7,6 +7,8 @@ export const asteroidGlobalConstants = {
     maxDestructionShardRelease: 6
   },
   christmasSnowball: {
-    haloRadiusMultiplier: 1.35
+    haloRadiusMultiplier: 1.35,
+    minDestructionIceRelease: 3,
+    maxDestructionIceRelease: 5
   }
 } as const;

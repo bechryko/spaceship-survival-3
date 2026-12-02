@@ -9,8 +9,10 @@ import {
   SpaceshipIcon,
   SpecialAbilityIcon
 } from 'spaceship-survival-3/components';
+import { getCurrentEvent, getEventDescription } from 'spaceship-survival-3/events';
 import { SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
+import { classNames } from 'spaceship-survival-3/utility';
 import { menuKeybinds } from '../menu-keybinds';
 import { getSpaceshipDefinition } from '../SpaceshipSelect/spaceship-catalog';
 import StarBackground from '../StarBackground';
@@ -45,9 +47,12 @@ export default function CaptainsHandbook() {
     HANDBOOK_ENTRIES.find(entry => entry.id === searchParams.get(SELECTED_ENTRY_URL_PARAM_KEY)) ?? HANDBOOK_ENTRIES[0];
   const selectedGroup = HANDBOOK_GROUPS.find(group => group.id === selected.group);
   const stats = getEntryStats(selected);
+  const selectedEventDescription = selected.event ? getEventDescription(selected.event) : null;
   const hasIcon = selectedGroup?.icons;
   const borderlessIcons = selectedGroup?.borderlessIcons;
   const color = SPACESHIP_COLOR;
+
+  const currentEvent = getCurrentEvent();
 
   const selectEntry = (id: string) => {
     setSearchParams({ [SELECTED_ENTRY_URL_PARAM_KEY]: id });
@@ -79,7 +84,9 @@ export default function CaptainsHandbook() {
 
       <nav className="handbook-list glass-scrollbar" aria-label="handbook entries">
         {HANDBOOK_GROUPS.map(group => {
-          const entries = HANDBOOK_ENTRIES.filter(entry => entry.group === group.id);
+          const entries = HANDBOOK_ENTRIES.filter(
+            entry => entry.group === group.id && (!entry.event || entry.event === currentEvent?.id)
+          );
           if (entries.length === 0) {
             return null;
           }
@@ -100,6 +107,21 @@ export default function CaptainsHandbook() {
                     onClick={() => selectEntry(entry.id)}
                   >
                     {group.icons ? <EntryIcon entry={entry} color={color} /> : entry.name}
+
+                    {entry.event && (
+                      <span
+                        className={classNames({
+                          'active-event-label': true,
+                          [currentEvent!.id]: true
+                        })}
+                        style={{
+                          color: currentEvent!.menuTitleColor,
+                          fontFamily: currentEvent!.menuTitleFontFamily ?? 'inherit'
+                        }}
+                      >
+                        {currentEvent!.labelName}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -110,6 +132,20 @@ export default function CaptainsHandbook() {
 
       {/* Remounted for each entry (the key), so the scroll position starts at the top every time */}
       <article key={selected.id} className="handbook-detail glass-scrollbar">
+        {selected.event && (
+          <span
+            className={classNames({
+              'detail-active-event-label': true,
+              [selected.event]: true
+            })}
+            style={{
+              color: selectedEventDescription!.menuTitleColor,
+              fontFamily: selectedEventDescription!.menuTitleFontFamily ?? 'inherit'
+            }}
+          >
+            {selectedEventDescription!.name}
+          </span>
+        )}
         <header className="handbook-detail-header">
           {hasIcon &&
             (borderlessIcons ? (

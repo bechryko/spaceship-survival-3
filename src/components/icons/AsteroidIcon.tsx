@@ -1,16 +1,16 @@
 import { useId } from 'react';
+import { Circle, Point } from 'spaceship-survival-3/Game/models';
 
-type Point = readonly [number, number];
 type Crater = readonly [number, number, number];
 
-type AsteroidLook = {
-  body: readonly Point[];
+interface AsteroidLook {
+  body: readonly Point[] | Circle;
   craters: readonly Crater[];
-  gradient: { cx: number; cy: number; r: number; light: string; dark: string };
-  outline: string;
-  crater: string;
-  rim: string;
-};
+  backgroundGradient: { cx: number; cy: number; r: number; light: string; dark: string };
+  outlineColor: string;
+  craterColor: string;
+  rimColor: string;
+}
 
 const ASTEROID_ICONS: Record<string, AsteroidLook> = {
   regular: {
@@ -34,10 +34,10 @@ const ASTEROID_ICONS: Record<string, AsteroidLook> = {
       [15.1, -2.8, 1.6],
       [0.9, -4.2, 1.4]
     ],
-    gradient: { cx: -6.8, cy: -5.8, r: 30.3, light: 'hsl(20 14% 54%)', dark: 'hsl(20 14% 34%)' },
-    outline: 'hsl(20 14% 25%)',
-    crater: 'hsl(18 14% 29%)',
-    rim: 'hsl(21 14% 59%)'
+    backgroundGradient: { cx: -6.8, cy: -5.8, r: 30.3, light: 'hsl(20 14% 54%)', dark: 'hsl(20 14% 34%)' },
+    outlineColor: 'hsl(20 14% 25%)',
+    craterColor: 'hsl(18 14% 29%)',
+    rimColor: 'hsl(21 14% 59%)'
   },
 
   ice: {
@@ -62,10 +62,10 @@ const ASTEROID_ICONS: Record<string, AsteroidLook> = {
       [8.2, 12.4, 1.7],
       [-7.4, -20.1, 1.5]
     ],
-    gradient: { cx: 2.6, cy: 12.1, r: 39.6, light: 'hsl(214 54% 82%)', dark: 'hsl(214 54% 64%)' },
-    outline: 'hsl(214 54% 52%)',
-    crater: 'hsl(214 54% 56%)',
-    rim: 'hsl(214 55% 86%)'
+    backgroundGradient: { cx: 2.6, cy: 12.1, r: 39.6, light: 'hsl(214 54% 82%)', dark: 'hsl(214 54% 64%)' },
+    outlineColor: 'hsl(214 54% 52%)',
+    craterColor: 'hsl(214 54% 56%)',
+    rimColor: 'hsl(214 55% 86%)'
   },
 
   iron: {
@@ -91,10 +91,19 @@ const ASTEROID_ICONS: Record<string, AsteroidLook> = {
       [-4.8, 3.6, 0.8],
       [8.1, -7.2, 0.6]
     ],
-    gradient: { cx: 4.3, cy: -6.1, r: 21.6, light: 'hsl(0 0% 83%)', dark: 'hsl(0 0% 64%)' },
-    outline: 'hsl(0 0% 54%)',
-    crater: 'hsl(0 0% 58%)',
-    rim: 'hsl(0 0% 88%)'
+    backgroundGradient: { cx: 4.3, cy: -6.1, r: 21.6, light: 'hsl(0 0% 83%)', dark: 'hsl(0 0% 64%)' },
+    outlineColor: 'hsl(0 0% 54%)',
+    craterColor: 'hsl(0 0% 58%)',
+    rimColor: 'hsl(0 0% 88%)'
+  },
+
+  'christmas:snowball': {
+    body: { x: 0, y: 0, r: 31 },
+    craters: [],
+    backgroundGradient: { cx: 0, cy: 30, r: 45, light: 'hsl(217 44% 76%)', dark: 'hsl(210 60% 99%)' },
+    outlineColor: 'hsl(214, 36%, 68%)',
+    craterColor: 'hsl(0 0% 0%)',
+    rimColor: 'hsl(0 0% 88%)'
   }
 };
 
@@ -115,10 +124,36 @@ type Props = {
 export function AsteroidIcon({ id }: Props) {
   const gradientId = `asteroid-gradient-${useId().replace(/:/g, '')}`;
   const asteroid = ASTEROID_ICONS[id] ?? ASTEROID_ICONS.regular;
-  const { gradient } = asteroid;
+  const { backgroundGradient: gradient } = asteroid;
+
+  let body;
+  if (Array.isArray(asteroid.body)) {
+    body = (
+      <polygon
+        points={toPoints(asteroid.body)}
+        fill={`url(#${gradientId})`}
+        stroke={asteroid.outlineColor}
+        strokeWidth={OUTLINE_WIDTH}
+        strokeLinejoin="round"
+      />
+    );
+  } else {
+    const circle = asteroid.body as Circle;
+    body = (
+      <circle
+        cx={circle.x}
+        cy={circle.y}
+        r={circle.r}
+        fill={`url(#${gradientId})`}
+        stroke={asteroid.outlineColor}
+        strokeWidth={OUTLINE_WIDTH}
+        strokeLinejoin="round"
+      ></circle>
+    );
+  }
 
   return (
-    <svg viewBox="-28 -28 56 56" aria-hidden="true" focusable="false">
+    <svg viewBox="-32 -32 64 64" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id={gradientId} gradientUnits="userSpaceOnUse" cx={gradient.cx} cy={gradient.cy} r={gradient.r}>
           <stop offset="0" stopColor={gradient.light} />
@@ -126,21 +161,15 @@ export function AsteroidIcon({ id }: Props) {
         </radialGradient>
       </defs>
 
-      <polygon
-        points={toPoints(asteroid.body)}
-        fill={`url(#${gradientId})`}
-        stroke={asteroid.outline}
-        strokeWidth={OUTLINE_WIDTH}
-        strokeLinejoin="round"
-      />
+      {body}
 
       {asteroid.craters.map(crater => (
         <g key={`${crater[0]},${crater[1]}`}>
-          <circle cx={crater[0]} cy={crater[1]} r={crater[2]} fill={asteroid.crater} />
+          <circle cx={crater[0]} cy={crater[1]} r={crater[2]} fill={asteroid.craterColor} />
           <path
             d={rimPath(crater)}
             fill="none"
-            stroke={asteroid.rim}
+            stroke={asteroid.rimColor}
             strokeWidth={Math.max(0.45, crater[2] * 0.22)}
             strokeLinecap="round"
           />
