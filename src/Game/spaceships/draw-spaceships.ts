@@ -1,4 +1,4 @@
-import { between, boundingRadius, clamp01, easeOutBack, hash, withAlpha } from '../utils';
+import { between, boundingRadius, clamp01, easeOutBack, hash, teardropPath, withAlpha } from '../utils';
 import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
 
@@ -142,7 +142,7 @@ function drawFlame(ctx: CanvasRenderingContext2D, spaceship: Spaceship, time: nu
       const trail = 40 + 30 * thrust;
       for (let k = 0; k < sparkCount; k++) {
         const t = (((phase * 1.8 + k / sparkCount) % 1) + 1) % 1;
-        const sx = x + (Math.random() - 0.5) * 10 * t;
+        const sx = x + between(-0.5, 0.5, { floor: false, seed: time + 1 }) * 10 * t;
         const sy = y + length * 0.5 + t * trail;
 
         ctx.fillStyle = `rgba(190, 235, 255, ${(1 - t) * 0.75 * thrust})`;
@@ -154,14 +154,6 @@ function drawFlame(ctx: CanvasRenderingContext2D, spaceship: Spaceship, time: nu
       ctx.restore();
     }
   });
-}
-
-function teardropPath(ctx: CanvasRenderingContext2D, x: number, y: number, halfWidth: number, length: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x - halfWidth, y);
-  ctx.quadraticCurveTo(x - halfWidth * 0.6, y + length * 0.55, x, y + length);
-  ctx.quadraticCurveTo(x + halfWidth * 0.6, y + length * 0.55, x + halfWidth, y);
-  ctx.closePath();
 }
 
 const SHIELD_APPEAR_TIME = 0.25;
