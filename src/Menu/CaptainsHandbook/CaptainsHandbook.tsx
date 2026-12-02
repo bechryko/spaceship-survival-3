@@ -100,7 +100,12 @@ export default function CaptainsHandbook() {
                   <button
                     key={entry.id}
                     type="button"
-                    className={'blur-background ' + (group.icons ? 'handbook-slot' : 'handbook-chip')}
+                    className={classNames({
+                      'blur-background': true,
+                      'handbook-slot': group.icons,
+                      'handbook-chip': !group.icons,
+                      'asteroid-icon': group.id === 'asteroids'
+                    })}
                     aria-label={entry.name}
                     title={entry.name}
                     aria-pressed={entry.id === selected.id}

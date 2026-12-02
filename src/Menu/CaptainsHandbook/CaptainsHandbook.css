@@ -96,10 +96,14 @@
     outline-offset: 3px;
   }
 
+  &.asteroid-icon svg {
+    --size: 85%;
+  }
+
   & svg {
     position: relative; /* above the hover highlight */
-    width: 55%;
-    height: 55%;
+    width: var(--size, 55%);
+    height: var(--size, 55%);
   }
 
   &[aria-pressed='true'] {
