@@ -6,7 +6,12 @@ import {
   AsteroidType
 } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/game-config';
-import { AbilityAlmanac, AbilityClass, spaceshipGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
+import {
+  AbilityAlmanac,
+  AbilityClass,
+  spaceshipGlobalConstants,
+  specialAbilityDataMap
+} from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';
 import { SPECIAL_ABILITIES } from '../SpecialAbilitySelect/special-abilities';
@@ -249,7 +254,7 @@ function getSpecialAbilityEntries(): HandbookEntry[] {
     return {
       id,
       group: 'special-abilities',
-      name: specialAbilityDefinition.id,
+      name: specialAbilityDataMap[specialAbilityDefinition.id].name,
       iconId: specialAbilityDefinition.id,
       summary: specialAbilityDefinition.summary,
       sections: [

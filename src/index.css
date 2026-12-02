@@ -133,11 +133,29 @@ h2 {
 .glass-scrollbar {
   --background-color: transparent;
   --thumb-color: rgba(200, 200, 200, 0.15);
+  --fade-size: 0.75rem;
 
+  padding-block: var(--fade-size);
   overflow-y: auto;
   scroll-behavior: smooth;
   scrollbar-color: var(--thumb-color) var(--background-color);
   scrollbar-width: thin;
+
+  /* Fade top and bottom edges */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade-size),
+    black calc(100% - var(--fade-size)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade-size),
+    black calc(100% - var(--fade-size)),
+    transparent
+  );
 }
 
 .blur-background {

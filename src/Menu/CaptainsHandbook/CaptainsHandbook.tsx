@@ -130,6 +130,8 @@ export default function CaptainsHandbook() {
         })}
       </nav>
 
+      <div className="divider"></div>
+
       {/* Remounted for each entry (the key), so the scroll position starts at the top every time */}
       <article key={selected.id} className="handbook-detail glass-scrollbar">
         {selected.event && (
