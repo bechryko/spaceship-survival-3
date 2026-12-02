@@ -18,6 +18,10 @@ export function WelcomeMessageDialog({ open, onClose }: Props) {
         Head into a Normal Game, choose spaceship and a special ability that will come very handy, and see how long we
         can survive!
       </p>
+      <p>
+        You can read your handbook in the menu to learn more about the game's mechanics. Though reading is useful,
+        experience makes the best Captain!
+      </p>
     </Dialog>
   );
 }

@@ -26,10 +26,11 @@ export function createGameState(
   status = GameStatus.PLAYING
 ): GameState {
   const stars = createStars(gameConfig.background.stars);
-  const highscores = loadHighscores();
+  const highscores = loadHighscores(gameConfig.gameMode);
 
   return {
     status,
+    mode: gameConfig.gameMode,
     speed: 1,
     statistics: {
       time: 0,

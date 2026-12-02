@@ -1,7 +1,10 @@
+import { GameMode } from 'spaceship-survival-3/Game/game-config';
 import { createLocalstorageKey } from './localstorage-key';
 import { Schema, validateJSON } from './validator';
 
-const HIGHSCORE_STORAGE_KEY = createLocalstorageKey('highscore');
+function getStorageKey(gameMode: GameMode): string {
+  return createLocalstorageKey(`highscore_${gameMode}`);
+}
 
 export interface Highscores {
   single: number;
@@ -13,26 +16,33 @@ const defaultHighscores: Highscores = {
   multi: 0
 };
 
-export function loadHighscores(): Highscores {
-  const loaded = localStorage.getItem(HIGHSCORE_STORAGE_KEY);
+export function loadHighscores(gameMode: GameMode): Highscores {
+  const loaded = localStorage.getItem(getStorageKey(gameMode));
 
   if (!loaded || !validateJSON(loaded, highscoreSchema)) {
     if (!loaded || validateJSON(loaded, 'number')) {
-      saveHighscores({
-        single: Number(JSON.parse(loaded ?? '0')),
-        multi: 0
-      });
+      saveHighscores(
+        {
+          single: Number(JSON.parse(loaded ?? '0')),
+          multi: 0
+        },
+        gameMode
+      );
       return defaultHighscores;
     }
 
-    saveHighscores(null);
+    saveHighscores(null, gameMode);
     return defaultHighscores;
   }
   return JSON.parse(loaded);
 }
 
-export function saveHighscores(highscores: Highscores | null): void {
-  localStorage.setItem(HIGHSCORE_STORAGE_KEY, JSON.stringify(highscores ?? defaultHighscores));
+export function saveHighscores(highscores: Highscores | null, gameMode: GameMode): void {
+  localStorage.setItem(getStorageKey(gameMode), JSON.stringify(highscores ?? defaultHighscores));
+}
+
+export function resetAllHighscores(): void {
+  Object.values(GameMode).forEach(mode => saveHighscores(null, mode));
 }
 
 const highscoreSchema: Schema = {

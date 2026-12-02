@@ -7,7 +7,7 @@ import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/event
 import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
-import { loadLastPlayedVersion, saveHighscores, saveLastPlayedVersion } from 'spaceship-survival-3/localstorage';
+import { loadLastPlayedVersion, resetAllHighscores, saveLastPlayedVersion } from 'spaceship-survival-3/localstorage';
 import { appVersion, didUpdateThroughBreakingVersion } from 'spaceship-survival-3/version';
 import { HighscoreResetDialog, WelcomeMessageDialog } from './menu-dialogs';
 import PlaySelect from './PlaySelect/PlaySelect';
@@ -45,7 +45,7 @@ export default function Menu() {
     setWelcomeMessageDialogOpen(true);
   }
   if (lastPlayedVersion && didUpdateThroughBreakingVersion(lastPlayedVersion)) {
-    saveHighscores(null);
+    resetAllHighscores();
     setHighscoreResetDialogOpen(true);
   }
   saveLastPlayedVersion(appVersion);

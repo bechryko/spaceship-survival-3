@@ -8,7 +8,13 @@ import {
 } from './asteroids';
 import { AsteroidSpawnChance, AsteroidWaveLevel } from './core';
 
+export enum GameMode {
+  NORMAL = 'normal',
+  COSMIC_GIFTS = 'cosmic-gifts'
+}
+
 export interface GameConfig {
+  gameMode: GameMode;
   loadoutSelection?: {
     skipSpecialAbility?: boolean;
   };
@@ -49,6 +55,7 @@ export interface GameBackgroundFeatureConfig {
 }
 
 export const normalGameConfig: GameConfig = {
+  gameMode: GameMode.NORMAL,
   background: {
     baseColors: ['#0C1230', '#1d1a37', '#1B2042', '#131934', '#171038', '#071a2a', '#19152B'],
     maxBaseColorDarkenRate: 0.5,
@@ -110,6 +117,7 @@ export const normalGameConfig: GameConfig = {
 };
 
 export const cosmicGiftsChristmasGameConfig: GameConfig = {
+  gameMode: GameMode.COSMIC_GIFTS,
   loadoutSelection: {
     skipSpecialAbility: true
   },

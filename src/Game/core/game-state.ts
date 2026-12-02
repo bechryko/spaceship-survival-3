@@ -1,11 +1,13 @@
 import { Asteroid, AsteroidBlueprint } from '../asteroids';
 import { Star } from '../background';
 import { Entity } from '../entities';
+import { GameMode } from '../game-config';
 import { GlobalEffectsState } from '../global-effects';
 import { Spaceship } from '../spaceships';
 
 export interface GameState {
   status: GameStatus;
+  mode: GameMode;
   highscore: number;
   speed: number;
   statistics: GameStatistics;

@@ -242,10 +242,10 @@ export default function Game() {
 
         if (score > state.highscore) {
           const highscores: Highscores = {
-            ...loadHighscores()
+            ...loadHighscores(state.mode)
           };
           highscores[state.players.length === 1 ? 'single' : 'multi'] = score;
-          saveHighscores(highscores);
+          saveHighscores(highscores, state.mode);
         }
       }
       tickGlobalEffects(state, deltaTime);

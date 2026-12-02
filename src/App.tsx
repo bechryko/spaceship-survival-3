@@ -5,12 +5,16 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { basename } from './basename';
 import Game from './Game/Game';
 import { forceRedirect, getCurrentPage, Page } from './hooks';
-import { loadLastPlayedVersion } from './localstorage';
+import { createLocalstorageKey, loadLastPlayedVersion } from './localstorage';
 import CaptainsHandbook from './Menu/CaptainsHandbook/CaptainsHandbook';
 import Menu from './Menu/Menu';
 import SpaceshipSelect from './Menu/SpaceshipSelect/SpaceshipSelect';
 import SpecialAbilitySelect from './Menu/SpecialAbilitySelect/SpecialAbilitySelect';
 import { appVersion, didUpdateThroughBreakingVersion } from './version';
+
+function cleanUpUnusedLocalstorageKeys(): void {
+  localStorage.removeItem(createLocalstorageKey('highscore'));
+}
 
 export default function App() {
   const lastPlayedVersion = loadLastPlayedVersion();
@@ -25,6 +29,8 @@ export default function App() {
       document.title = 'Spaceship Survival 3 (Beta)';
     }
   }, []);
+
+  cleanUpUnusedLocalstorageKeys();
 
   return (
     <BrowserRouter basename={basename}>

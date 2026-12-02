@@ -1,6 +1,6 @@
 export const appVersion = 'Beta 0.5';
 
-const breakingVersions = ['Beta 0.3', 'Beta 0.4'];
+const breakingVersions = ['Beta 0.3', 'Beta 0.4', 'Beta 0.6'];
 
 interface Version {
   major: number;
