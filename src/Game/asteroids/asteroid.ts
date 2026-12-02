@@ -6,6 +6,7 @@ export enum AsteroidType {
   ICE = 'ice',
   ICE_SHARD = 'ice-shard',
   IRON = 'iron',
+  STARGRAZING = 'stargrazing',
 
   // Christmas event
   CHRISTMAS_SNOWBALL = 'christmas:snowball',
@@ -23,6 +24,12 @@ export interface Asteroid {
   shape: AsteroidShape;
   craters: readonly Circle[];
   color: HSLColor<number>;
+  glow?: {
+    innerRadiusMultiplier: number;
+    radiusMultiplier: number;
+    color: HSLColor<number>;
+  };
+  verticalCullRadiusMultiplier: number;
   active: boolean;
   data: AsteroidData;
 }
