@@ -1,19 +1,57 @@
+import { GameState } from '../core';
 import type { HSLColor } from '../models';
-import { hash, hslString } from '../utils';
+import { between, drawGlow, hash, hslString, hslToHex } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
+
+export function drawAsteroids(ctx: CanvasRenderingContext2D, state: GameState): void {
+  for (const asteroid of state.asteroids) {
+    if (!asteroid.active) {
+      continue;
+    }
+
+    drawAsteroid(ctx, asteroid, state.statistics.time);
+  }
+
+  drawAsteroidEffects(ctx, state.asteroids, state.statistics.time);
+}
 
 const ASTEROID_OUTLINE_WIDTH = 5;
 const CRATER_RIM_WIDTH = 3;
 
-export function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid) {
-  if (asteroid.type === AsteroidType.CHRISTMAS_SNOWBALL) {
-    drawSnowball(ctx, asteroid);
-    return;
-  }
-  if (asteroid.type === AsteroidType.CHRISTMAS_BULB) {
-    drawChristmasBulb(ctx, asteroid);
-    return;
+const STARGRAZING_ASTEROID_GLOW_R_MULTIPLIER = 3;
+const STARGRAZING_ASTEROID_TAIL_START_COLOR = 'rgba(195, 195, 195, 0.7)';
+const STARGRAZING_ASTEROID_TAIL_END_COLOR = 'rgba(255, 255, 255, 0)';
+const STARGRAZING_ASTEROID_TAIL_FLICKER = 0.1;
+const STARGRAZING_ASTEROID_WARNING_GLOW_COLOR = '#d6d6d6';
+const STARGRAZING_ASTEROID_WARNING_GLOW_FLICKER = 0.075;
+
+function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, time: number): void {
+  switch (asteroid.type) {
+    case AsteroidType.STARGRAZING:
+      {
+        const flicker = between(1 - STARGRAZING_ASTEROID_TAIL_FLICKER, 1 + STARGRAZING_ASTEROID_TAIL_FLICKER, {
+          floor: false,
+          seed: time
+        });
+
+        drawTail(
+          ctx,
+          asteroid.x,
+          asteroid.y,
+          asteroid.r * 2 * (1 - asteroidGlobalConstants.stargrazingAsteroid.maxReachIn),
+          asteroid.r * asteroidGlobalConstants.stargrazingAsteroid.tailLength * flicker,
+          STARGRAZING_ASTEROID_TAIL_START_COLOR,
+          STARGRAZING_ASTEROID_TAIL_END_COLOR
+        );
+      }
+      break;
+    case AsteroidType.CHRISTMAS_SNOWBALL:
+      drawSnowball(ctx, asteroid);
+      return;
+    case AsteroidType.CHRISTMAS_BULB:
+      drawChristmasBulb(ctx, asteroid);
+      return;
   }
 
   const { x, y, r, angle, color, shape, craters } = asteroid;
@@ -22,6 +60,20 @@ export function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid) 
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
+
+  // Glow, if the asteroid has
+  if (asteroid.glow) {
+    drawGlow(
+      ctx,
+      0,
+      0,
+      asteroid.r * asteroid.glow.radiusMultiplier,
+      hslToHex(asteroid.glow.color),
+      1,
+      1,
+      asteroid.r * asteroid.glow.innerRadiusMultiplier
+    );
+  }
 
   // Body, with a soft highlight toward the upper left
   const asteroidBodyGradient = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
@@ -58,6 +110,63 @@ export function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid) 
   if (asteroid.data.christmasLights) {
     drawAsteroidChristmasLights(ctx, asteroid);
   }
+}
+
+function drawAsteroidEffects(ctx: CanvasRenderingContext2D, asteroids: Asteroid[], time: number): void {
+  for (const asteroid of asteroids) {
+    if (!asteroid.active) {
+      continue;
+    }
+
+    switch (asteroid.type) {
+      case AsteroidType.STARGRAZING:
+        // Stargrazing asteroid warning glow
+        if (asteroid.y < -asteroid.r) {
+          const distance = -asteroid.y - asteroid.r;
+          const maxDistance =
+            asteroidGlobalConstants.stargrazingAsteroid.speed * asteroidGlobalConstants.stargrazingAsteroid.delay;
+
+          const flicker = between(
+            1 - STARGRAZING_ASTEROID_WARNING_GLOW_FLICKER,
+            1 + STARGRAZING_ASTEROID_WARNING_GLOW_FLICKER,
+            {
+              floor: false,
+              seed: time
+            }
+          );
+          const glowR = (1 - distance / maxDistance) * asteroid.r * STARGRAZING_ASTEROID_GLOW_R_MULTIPLIER * flicker;
+          drawGlow(ctx, asteroid.x, -asteroid.r / 2, glowR, STARGRAZING_ASTEROID_WARNING_GLOW_COLOR);
+        }
+    }
+  }
+}
+
+function drawTail(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  startColor: string,
+  endColor: string
+): void {
+  ctx.save();
+
+  // teardropPath(ctx, x, y, width / 2, height, -1);
+
+  ctx.beginPath();
+  ctx.moveTo(x - width / 2, y);
+  ctx.lineTo(x + width / 2, y);
+  ctx.lineTo(x, y - height);
+  ctx.closePath();
+
+  const body = ctx.createLinearGradient(x, y, x, y - height);
+  body.addColorStop(0, startColor);
+  body.addColorStop(1, endColor);
+  ctx.fillStyle = body;
+  ctx.fill();
+
+  ctx.restore();
 }
 
 // =====================================================================================

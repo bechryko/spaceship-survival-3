@@ -29,6 +29,7 @@
     "bokeh",
     "borderless",
     "cooldowns",
+    "currentcolor",
     "highscore",
     "highscores",
     "hitbox",
@@ -37,6 +38,7 @@
     "reactivatable",
     "shockwaves",
     "singleplayer",
+    "stargrazing",
     "travelling",
     "viewbox"
   ],

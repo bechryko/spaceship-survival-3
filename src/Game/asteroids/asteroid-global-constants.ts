@@ -6,6 +6,12 @@ export const asteroidGlobalConstants = {
     minDestructionShardRelease: 4,
     maxDestructionShardRelease: 6
   },
+  stargrazingAsteroid: {
+    maxReachIn: 0.2,
+    speed: 1700,
+    delay: 2,
+    tailLength: 7
+  },
   christmasSnowball: {
     haloRadiusMultiplier: 1.35,
     minDestructionIceRelease: 3,

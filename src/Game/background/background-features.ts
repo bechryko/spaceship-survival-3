@@ -6,6 +6,7 @@ import {
   chance,
   choose,
   clamp01,
+  drawGlow,
   gaussian,
   hexToRgb,
   lighten,
@@ -150,7 +151,7 @@ function drawGalaxy(ctx: CanvasRenderingContext2D, stars: Star[], otherGalaxy?: 
   ctx.globalCompositeOperation = 'screen';
 
   // The soft disc the arms sit in
-  glow(ctx, 0, 0, radius * 1.15, GALAXY_GLOW_COLOR, 0.2, GALAXY_HEIGHT_MULTIPLIER);
+  drawGlow(ctx, 0, 0, radius * 1.15, GALAXY_GLOW_COLOR, 0.2, GALAXY_HEIGHT_MULTIPLIER);
 
   for (let arm = 0; arm < arms; arm++) {
     const offset = (arm * Math.PI * 2) / arms;
@@ -158,7 +159,7 @@ function drawGalaxy(ctx: CanvasRenderingContext2D, stars: Star[], otherGalaxy?: 
     // Gas along the arm, as soft patches
     for (let i = 0; i < GALAXY_HAZE_PER_ARM; i++) {
       const [px, py] = spiralPoint((i + 0.5) / GALAXY_HAZE_PER_ARM, offset, radius);
-      glow(ctx, px, py, radius * between(0.12, 0.22, { floor: false }), color, 0.05, GALAXY_HEIGHT_MULTIPLIER);
+      drawGlow(ctx, px, py, radius * between(0.12, 0.22, { floor: false }), color, 0.05, GALAXY_HEIGHT_MULTIPLIER);
     }
 
     // A fine dust of faint stars that makes the arm visible. Warm near the centre, blue further out.
@@ -177,8 +178,8 @@ function drawGalaxy(ctx: CanvasRenderingContext2D, stars: Star[], otherGalaxy?: 
   }
 
   // The bright bulge in the middle
-  glow(ctx, 0, 0, radius * 0.4, GALAXY_CORE_COLOR, 0.5, 0.8);
-  glow(ctx, 0, 0, radius * 0.13, '#FFF6E6', 0.85);
+  drawGlow(ctx, 0, 0, radius * 0.4, GALAXY_CORE_COLOR, 0.5, 0.8);
+  drawGlow(ctx, 0, 0, radius * 0.13, '#FFF6E6', 0.85);
 
   ctx.restore();
 
@@ -260,8 +261,8 @@ function drawSupernova(ctx: CanvasRenderingContext2D): void {
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
 
-  glow(ctx, x, y, size * 2.4, color, 0.2);
-  glow(ctx, x, y, size * 0.8, '#FFFFFF', 0.55);
+  drawGlow(ctx, x, y, size * 2.4, color, 0.2);
+  drawGlow(ctx, x, y, size * 0.8, '#FFFFFF', 0.55);
 
   for (let i = 0; i < 4; i++) {
     const angle = (i * Math.PI) / 2;
@@ -327,7 +328,7 @@ function drawPulsar(ctx: CanvasRenderingContext2D): void {
   ctx.rotate(rotation);
   ctx.globalCompositeOperation = 'screen';
 
-  glow(ctx, 0, 0, size * 2.5, color, 0.3);
+  drawGlow(ctx, 0, 0, size * 2.5, color, 0.3);
 
   // The two energy beams. Each is several narrower beams on top of each other, which makes the middle bright
   // and the edges soft instead of a hard-edged shape.
@@ -352,8 +353,8 @@ function drawPulsar(ctx: CanvasRenderingContext2D): void {
     }
   }
 
-  glow(ctx, 0, 0, size * 0.5, '#CFF3FF', 0.7);
-  glow(ctx, 0, 0, size * 0.16, '#FFFFFF', 0.95);
+  drawGlow(ctx, 0, 0, size * 0.5, '#CFF3FF', 0.7);
+  drawGlow(ctx, 0, 0, size * 0.16, '#FFFFFF', 0.95);
 
   // Cloud ring around the beams
   const offset = size * 9;
@@ -498,7 +499,7 @@ function drawNebula(ctx: CanvasRenderingContext2D, stars?: Star[]): void {
 
   // Places where stars are being born
   for (let i = 0; i < brightSpotAmount; i++) {
-    glow(
+    drawGlow(
       ctx,
       x + gaussian() * size * 0.22,
       y + gaussian() * size * 0.14,
@@ -575,34 +576,6 @@ function drawCosmicDust(ctx: CanvasRenderingContext2D): void {
 // =====================================================================================
 // Utilities
 // =====================================================================================
-
-/**
- * A soft spot of light that fades out like real light does. `squash` flattens it vertically,
- * for the disc of a galaxy seen at an angle.
- */
-function glow(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  color: string,
-  intensity: number = 1,
-  squash: number = 1
-): void {
-  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-
-  for (const t of [0, 0.15, 0.35, 0.6, 1]) {
-    gradient.addColorStop(t, withAlpha(color, (1 - t) ** 2));
-  }
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(1, squash);
-  ctx.globalAlpha = intensity;
-  ctx.fillStyle = gradient;
-  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-  ctx.restore();
-}
 
 /** Smooth random values on a grid: the building block of the cloud textures. */
 function createNoise(size = 64): (x: number, y: number) => number {

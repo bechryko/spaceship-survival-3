@@ -354,6 +354,33 @@ function getAsteroidEntries(): HandbookEntry[] {
       ]
     },
     {
+      id: group + '_' + AsteroidType.STARGRAZING,
+      group,
+      name: 'Stargrazing asteroid',
+      iconId: 'stargrazing',
+      summary: 'An asteroid that flew so close to a star, that it built up speed. A lot of speed.',
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'small' },
+        { label: 'Special behavior', value: 'Very fast, has a warning glow' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            `Stargrazing asteroids are so fast that they are impossible to dodge. They can be shot with a perfectly timed projectile, but the only real opportunity to survive such an asteroid is its warning glow. ${asteroidGlobalConstants.stargrazingAsteroid.delay} seconds before its arrival you can see a bright glow at the top, which signals its approach, to move out of the way or prepare your reflexes.`
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            "Stargrazing asteroids are very hard to hit with projectiles, but a laser or a shield can be very efficient against them. If you don't have any of them, prepare to move sideways any moment you see a glow above you!"
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
       id: group + '_' + AsteroidType.CHRISTMAS_SNOWBALL,
       group,
       name: 'Snowball asteroid',

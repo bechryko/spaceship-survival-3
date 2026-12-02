@@ -14,10 +14,15 @@ export interface AsteroidBlueprint {
   maxReachIn: number;
   minFullRadiusVertices: number;
   color: HSLColor<number | Range>;
+  glow?: {
+    radiusMultiplier: number | Range;
+    color: HSLColor<number | Range> | 'currentcolor';
+  };
   craters: {
     count: number | Range;
     size: number | Range;
   };
+  verticalCullRadiusMultiplier?: number;
 }
 
 interface AsteroidSizeIncrease {
@@ -178,6 +183,72 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
       max: 0.16
     }
   }
+};
+
+export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.STARGRAZING,
+  velocity: asteroidGlobalConstants.stargrazingAsteroid.speed,
+  minSize: 35,
+  maxSize: 65,
+  sizeIncreases: [
+    {
+      start: 25,
+      increase: 0.5,
+      max: 35,
+      type: 'both'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.5,
+      max: 50,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 7,
+    max: 11
+  },
+  maxReachIn: asteroidGlobalConstants.stargrazingAsteroid.maxReachIn,
+  minFullRadiusVertices: 2,
+  color: {
+    hue: {
+      min: 4,
+      max: 11
+    },
+    saturation: {
+      min: 50,
+      max: 66
+    },
+    lightness: {
+      min: 25,
+      max: 30
+    }
+  },
+  glow: {
+    radiusMultiplier: 1.3,
+    color: {
+      hue: {
+        min: 16,
+        max: 21
+      },
+      saturation: 90,
+      lightness: {
+        min: 45,
+        max: 55
+      }
+    }
+  },
+  craters: {
+    count: {
+      min: 3,
+      max: 6
+    },
+    size: {
+      min: 0.03,
+      max: 0.15
+    }
+  },
+  verticalCullRadiusMultiplier: asteroidGlobalConstants.stargrazingAsteroid.tailLength
 };
 
 // =====================================================================================

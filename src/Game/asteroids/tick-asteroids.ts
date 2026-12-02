@@ -124,7 +124,7 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
         (asteroid.x < -asteroid.r * 2 && asteroid.velocityHorizontal <= 0) ||
         (asteroid.x > GAME_WIDTH + asteroid.r * 2 && asteroid.velocityHorizontal >= 0) ||
         (asteroid.y < -asteroid.r * 2 && asteroid.velocity <= 0) ||
-        asteroid.y > GAME_HEIGHT + asteroid.r * 2
+        asteroid.y > GAME_HEIGHT + asteroid.r * asteroid.verticalCullRadiusMultiplier
     )
     .forEach(a => {
       a.active = false;
