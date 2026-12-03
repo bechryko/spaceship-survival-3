@@ -81,6 +81,7 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
             attach: [0, 0],
             analysisTime: 0,
             analysisProgress: 0,
+            analysisFreezeTime: 0,
             lostTime: 0
           },
           state

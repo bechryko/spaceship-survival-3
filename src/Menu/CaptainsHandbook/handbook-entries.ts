@@ -285,7 +285,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'The most common rock: brown and steady. But in a group, very deadly.',
       stats: [
         { label: 'Level', value: '1' },
-        { label: 'Size', value: 'normal' },
+        { label: 'Size', value: 'Normal' },
         { label: 'Special behavior', value: 'None' }
       ],
       sections: [
@@ -305,7 +305,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'A pale blue rock that sheds pieces as it falls and shatters when destroyed.',
       stats: [
         { label: 'Level', value: '2' },
-        { label: 'Size', value: 'normal - larger' },
+        { label: 'Size', value: 'Normal - Larger' },
         { label: 'Special behavior', value: 'Sheds ice, splits when destroyed' }
       ],
       sections: [
@@ -333,7 +333,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'A rock consisting overwhelmingly of an iron-nickel alloy that cannot be destroyed by any weapon.',
       stats: [
         { label: 'Level', value: '2' },
-        { label: 'Size', value: 'smaller' },
+        { label: 'Size', value: 'Smaller' },
         { label: 'Special behavior', value: 'Indestructible, blocks laser beam' }
       ],
       sections: [
@@ -362,7 +362,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'An asteroid that flew so close to a star, that it built up speed. A lot of speed.',
       stats: [
         { label: 'Level', value: '2' },
-        { label: 'Size', value: 'small' },
+        { label: 'Size', value: 'Small' },
         { label: 'Special behavior', value: 'Very fast, has a warning glow' }
       ],
       sections: [
@@ -389,7 +389,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'An asteroid full of gas ready to blow out at any moment.',
       stats: [
         { label: 'Level', value: '2' },
-        { label: 'Size', value: 'normal' },
+        { label: 'Size', value: 'Normal' },
         { label: 'Special behavior', value: 'Blows gas' }
       ],
       sections: [
@@ -406,6 +406,36 @@ function getAsteroidEntries(): HandbookEntry[] {
             "The best solution is of course to stay away from Active asteroids, but most of the time it's not feasible. But the farther your ship is from the asteroid the weaker the blow is, so if you have to stay in its range, stay as far away from it as possible. And if it blows you away, you can still fly backwards to mitigate the blow's speed.",
             `The ${specialAbilityDataMap[SpecialAbilityId.SHIELD_GENERATOR].name} protects you from the blow, however ${specialAbilityDataMap[SpecialAbilityId.SHIELD_TUNNEL].name}s have no such protection.`,
             'Sometimes even Active asteroids can create paths for you to navigate, as they blow away other asteroids in the way as well.'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.MAGNETIC,
+      group,
+      name: 'Magnetic asteroid',
+      iconId: 'magnetic',
+      summary: 'A huge magnet that can redirect asteroids or even your weapons.',
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Normal - Smaller' },
+        { label: 'Special behavior', value: 'attracts metals and magnets, disrupts probes' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Magnetic asteroids are close to normal sized asteroids with a bit of orange color. They are strong magnets, which mean they attract each other, Iron asteroids or projectiles made with metal, like rockets or probes. They can even mess up the work and signal of the latter.',
+            "Fortunately, your spaceship is protected from magnetic fields, so a Magnetic asteroids can't mess with that.",
+            'After being gone at the bottom of the screen they still attract metals for a short time as their magnetic properties are very strong.'
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            'Be mindful of their trajectory! They are moving towards each other, so get out of their way if you see more of them appear!',
+            'With multiple Magnetic asteroids they are moving towards a common cluster which usually happen to be in the center, so staying on the sides while having Magnetic asteroids can be a good strategy.'
           ],
           isList: true
         }

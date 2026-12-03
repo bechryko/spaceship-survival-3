@@ -10,6 +10,7 @@ export enum AsteroidType {
   IRON = 'iron',
   STARGRAZING = 'stargrazing',
   ACTIVE = 'active',
+  MAGNETIC = 'magnetic',
 
   // Non-primary
   ICE_SHARD = 'ice-shard',
