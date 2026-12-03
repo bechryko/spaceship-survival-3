@@ -258,7 +258,7 @@ export const activeAsteroidBlueprint: AsteroidBlueprint = {
   maxSize: 135,
   sizeIncreases: [
     {
-      start: 0,
+      start: 25,
       increase: 1,
       max: 50,
       type: 'max'
@@ -300,6 +300,58 @@ export const activeAsteroidBlueprint: AsteroidBlueprint = {
       max: 0.2
     }
   }
+};
+
+export const magneticAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.MAGNETIC,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 70,
+  maxSize: 125,
+  sizeIncreases: [
+    {
+      start: 25,
+      increase: 1,
+      max: 40,
+      type: 'max'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.5,
+      max: 75,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 8,
+    max: 13
+  },
+  maxReachIn: 0.1,
+  minFullRadiusVertices: 4,
+  color: {
+    hue: {
+      min: 19,
+      max: 24
+    },
+    saturation: {
+      min: 44,
+      max: 60
+    },
+    lightness: {
+      min: 28,
+      max: 32
+    }
+  },
+  craters: {
+    count: {
+      min: 7,
+      max: 11
+    },
+    size: {
+      min: 0.05,
+      max: 0.16
+    }
+  },
+  verticalCullRadiusMultiplier: 3
 };
 
 // =====================================================================================
