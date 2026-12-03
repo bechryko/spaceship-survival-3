@@ -13,7 +13,7 @@ export function getAsteroidPolygon(asteroid: Asteroid): Point[] {
 }
 
 /** Where a ray from the middle of the asteroid, at `angle`, leaves its outline. Both are in unit space. */
-export function getOutlinePoint(shape: readonly Point[], angle: number): Point {
+export function getOutlinePoint(shape: readonly Point[], angle: number): { point: Point; distance: number } {
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
   let nearest = Infinity;
@@ -33,5 +33,5 @@ export function getOutlinePoint(shape: readonly Point[], angle: number): Point {
   }
 
   const distance = Number.isFinite(nearest) ? nearest : 1;
-  return [dx * distance, dy * distance];
+  return { point: [dx * distance, dy * distance], distance };
 }
