@@ -254,8 +254,8 @@ const BULB_BLINK_OFFSET_STEP = 0.9;
 function createChristmasLights(shape: readonly Point[]): ChristmasLights {
   const startAngle = randomAngle();
   const endAngle = startAngle + Math.PI + between(-0.7, 0.7, { floor: false });
-  const outerStart = getOutlinePoint(shape, startAngle);
-  const outerEnd = getOutlinePoint(shape, endAngle);
+  const outerStart = getOutlinePoint(shape, startAngle).point;
+  const outerEnd = getOutlinePoint(shape, endAngle).point;
   const start: Point = [outerStart[0] * LIGHTS_END_INSET, outerStart[1] * LIGHTS_END_INSET];
   const end: Point = [outerEnd[0] * LIGHTS_END_INSET, outerEnd[1] * LIGHTS_END_INSET];
 
