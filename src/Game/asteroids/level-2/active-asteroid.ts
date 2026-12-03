@@ -4,6 +4,7 @@ import { Point } from 'spaceship-survival-3/Game/models';
 import { findEffect, SpaceshipEffectType } from 'spaceship-survival-3/Game/spaceships';
 import { between, boundingRadius, clamp, hash, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { ActiveAsteroidActivity, Asteroid } from '../asteroid';
+import { getOutlinePoint } from '../asteroid-utils';
 import { pushAsteroid } from '../modify-asteroid';
 
 // =====================================================================================
@@ -241,31 +242,8 @@ function drawVentGlow(ctx: CanvasRenderingContext2D, x: number, y: number, radiu
 
 /** Where the gas comes out: the point of the outline in the direction of the jet. It slides along the surface as the asteroid turns. */
 function getVent(asteroid: Asteroid, activity: ActiveAsteroidActivity): Point {
-  const distance = outlineDistance(asteroid.shape, activity.angle - asteroid.angle) * asteroid.r;
+  const distance = getOutlinePoint(asteroid.shape, activity.angle - asteroid.angle).distance * asteroid.r;
   return [asteroid.x + Math.cos(activity.angle) * distance, asteroid.y + Math.sin(activity.angle) * distance];
-}
-
-/** How far from the middle of the asteroid its outline is, in a direction, in unit space. */
-function outlineDistance(shape: readonly Point[], angle: number): number {
-  const dx = Math.cos(angle);
-  const dy = Math.sin(angle);
-  let nearest = Infinity;
-
-  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
-    const [ax, ay] = shape[j];
-    const ex = shape[i][0] - ax;
-    const ey = shape[i][1] - ay;
-    const denominator = dx * ey - dy * ex;
-    if (Math.abs(denominator) < 1e-9) continue;
-
-    const distance = (ax * ey - ay * ex) / denominator;
-    const position = (ax * dy - ay * dx) / denominator;
-    if (distance > 0 && position >= 0 && position <= 1) {
-      nearest = Math.min(nearest, distance);
-    }
-  }
-
-  return Number.isFinite(nearest) ? nearest : 1;
 }
 
 /**
