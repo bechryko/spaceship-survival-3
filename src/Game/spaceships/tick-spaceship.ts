@@ -1,6 +1,6 @@
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
-import { forEachAbility } from '../utils';
+import { clamp, forEachAbility } from '../utils';
 import { SpecialAbilityId } from './abilities';
 import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
@@ -12,13 +12,25 @@ export function tickSpaceships(state: GameState, deltaTime: number): void {
   }
 }
 
+const SPACESHIP_HORIZONTAL_VELOCITY_DECREASE = 500;
+
 function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
   if (spaceship.alive) {
     const dir = Number(spaceship.controls.right) - Number(spaceship.controls.left);
-    const halfWidth = spaceship.shape.width / 2;
-
     spaceship.x += dir * calculateSpaceshipSpeed(spaceship) * deltaTime;
-    spaceship.x = Math.max(halfWidth, Math.min(GAME_WIDTH - halfWidth, spaceship.x));
+
+    const horizontalDir = Math.sign(spaceship.velocityHorizontal);
+    if (horizontalDir !== 0) {
+      spaceship.x += spaceship.velocityHorizontal * deltaTime;
+      spaceship.velocityHorizontal -= horizontalDir * SPACESHIP_HORIZONTAL_VELOCITY_DECREASE * deltaTime;
+
+      if (Math.sign(spaceship.velocityHorizontal) !== horizontalDir) {
+        spaceship.velocityHorizontal = 0;
+      }
+    }
+
+    const halfWidth = spaceship.shape.width / 2;
+    spaceship.x = clamp(spaceship.x, halfWidth, GAME_WIDTH - halfWidth);
 
     maintainPermanentEffects(spaceship);
 
