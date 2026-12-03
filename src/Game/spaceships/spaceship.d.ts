@@ -8,6 +8,7 @@ export interface Spaceship {
   x: number;
   y: number;
   speed: number;
+  velocityHorizontal: number;
   effects: SpaceshipEffect[];
   abilities: SpaceshipAbilities;
   controls: SpaceshipControls;

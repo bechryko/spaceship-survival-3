@@ -251,6 +251,57 @@ export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
   verticalCullRadiusMultiplier: asteroidGlobalConstants.stargrazingAsteroid.tailLength
 };
 
+export const activeAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.ACTIVE,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 80,
+  maxSize: 135,
+  sizeIncreases: [
+    {
+      start: 0,
+      increase: 1,
+      max: 50,
+      type: 'max'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.25,
+      max: 50,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 8,
+    max: 13
+  },
+  maxReachIn: 0.2,
+  minFullRadiusVertices: 3,
+  color: {
+    hue: {
+      min: 78,
+      max: 108
+    },
+    saturation: {
+      min: 10,
+      max: 18
+    },
+    lightness: {
+      min: 30,
+      max: 40
+    }
+  },
+  craters: {
+    count: {
+      min: 5,
+      max: 10
+    },
+    size: {
+      min: 0.05,
+      max: 0.2
+    }
+  }
+};
+
 // =====================================================================================
 // Non-primary
 // =====================================================================================
@@ -350,6 +401,21 @@ export const startingAsteroidDataProvider: Partial<Record<AsteroidType, () => As
       asteroidGlobalConstants.iceAsteroid.maxBreakOffTime,
       { floor: false }
     )
+  }),
+  [AsteroidType.ACTIVE]: () => ({
+    activity: {
+      isVenting: false,
+      age: 0,
+      duration: between(
+        asteroidGlobalConstants.active.minStartingQuietTime,
+        asteroidGlobalConstants.active.maxStartingQuietTime,
+        {
+          floor: false
+        }
+      ),
+      angle: 0,
+      seed: between(0, 1000)
+    }
   }),
   [AsteroidType.CHRISTMAS_SNOWBALL]: () => ({
     snowballLook: createSnowballLook()

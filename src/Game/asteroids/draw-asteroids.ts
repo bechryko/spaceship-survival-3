@@ -3,6 +3,7 @@ import type { HSLColor } from '../models';
 import { between, drawGlow, hash, hslString, hslToHex } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
+import { drawActiveAsteroidActivity } from './level-2';
 
 export function drawAsteroids(ctx: CanvasRenderingContext2D, state: GameState): void {
   for (const asteroid of state.asteroids) {
@@ -109,6 +110,9 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, time: n
 
   if (asteroid.data.christmasLights) {
     drawAsteroidChristmasLights(ctx, asteroid);
+  }
+  if (asteroid.data.activity) {
+    drawActiveAsteroidActivity(ctx, asteroid);
   }
 }
 

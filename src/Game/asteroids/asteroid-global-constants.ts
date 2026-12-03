@@ -12,9 +12,16 @@ export const asteroidGlobalConstants = {
     delay: 2,
     tailLength: 7
   },
+  active: {
+    minStartingQuietTime: 2,
+    maxStartingQuietTime: 3.5
+  },
   christmasSnowball: {
     haloRadiusMultiplier: 1.35,
     minDestructionIceRelease: 3,
     maxDestructionIceRelease: 5
+  },
+  christmasBulb: {
+    shatterExplosionRadiusMultiplier: 0.85
   }
 } as const;
