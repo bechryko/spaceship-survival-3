@@ -3,6 +3,7 @@ import {
   AsteroidBlueprint,
   iceAsteroidBlueprint,
   ironAsteroidBlueprint,
+  magneticAsteroidBlueprint,
   regularAsteroidBlueprint,
   regularChristmasAsteroidBlueprint,
   snowballChristmasAsteroidBlueprint,
@@ -81,7 +82,8 @@ export const normalGameConfig: GameConfig = {
     iceAsteroidBlueprint,
     ironAsteroidBlueprint,
     stargrazingAsteroidBlueprint,
-    activeAsteroidBlueprint
+    activeAsteroidBlueprint,
+    magneticAsteroidBlueprint
   ],
   level3AsteroidBlueprints: [],
   asteroidSpawnChances: [
