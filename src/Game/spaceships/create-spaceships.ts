@@ -41,6 +41,7 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
       x,
       y: GAME_HEIGHT - 70,
       speed: SpeedAlmanac[almanacEntry.speedLevel],
+      velocityHorizontal: 0,
       effects: [],
       abilities: {
         profile: abilities[abilityClass],

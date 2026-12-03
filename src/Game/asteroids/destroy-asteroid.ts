@@ -4,7 +4,11 @@ import { between, randomAngle } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { createIceShardBlueprint, iceAsteroidBlueprint } from './asteroid-blueprints';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
-import { pushAsteroid, spawnAsteroid } from './tick-asteroids';
+import { pushAsteroid, spawnAsteroid } from './modify-asteroid';
+
+const EXPLOSION_COLOR_MAP: Partial<Record<AsteroidType, string>> = {
+  [AsteroidType.ACTIVE]: '#b3f386'
+};
 
 const ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS = [AsteroidType.ICE_SHARD];
 
@@ -18,7 +22,13 @@ export function destroyAsteroid(
     return false;
   }
 
-  explode(state, asteroid.x, asteroid.y, asteroid.r * explosionRadiusMultiplier, explosionColor);
+  explode(
+    state,
+    asteroid.x,
+    asteroid.y,
+    asteroid.r * explosionRadiusMultiplier,
+    explosionColor ?? EXPLOSION_COLOR_MAP[asteroid.type]
+  );
 
   if (!ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS.includes(asteroid.type)) {
     state.statistics.asteroidsDestroyed++;

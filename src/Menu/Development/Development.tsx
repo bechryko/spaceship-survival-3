@@ -2,6 +2,7 @@ import './Development.css';
 
 import { NavLink } from 'react-router';
 import {
+  activeAsteroidBlueprint,
   iceAsteroidBlueprint,
   ironAsteroidBlueprint,
   regularAsteroidBlueprint,
@@ -27,6 +28,7 @@ export default function Development() {
           <AsteroidSVGGenerator blueprint={iceAsteroidBlueprint} size={1.3} />
           <AsteroidSVGGenerator blueprint={ironAsteroidBlueprint} />
           <AsteroidSVGGenerator blueprint={stargrazingAsteroidBlueprint} />
+          <AsteroidSVGGenerator blueprint={activeAsteroidBlueprint} />
         </section>
       </div>
 

@@ -10,7 +10,8 @@ import {
   AbilityAlmanac,
   AbilityClass,
   spaceshipGlobalConstants,
-  specialAbilityDataMap
+  specialAbilityDataMap,
+  SpecialAbilityId
 } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';
@@ -375,6 +376,36 @@ function getAsteroidEntries(): HandbookEntry[] {
           heading: 'How to deal with them',
           paragraphs: [
             "Stargrazing asteroids are very hard to hit with projectiles, but a laser or a shield can be very efficient against them. If you don't have any of them, prepare to move sideways any moment you see a glow above you!"
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.ACTIVE,
+      group,
+      name: 'Active asteroid',
+      iconId: 'active',
+      summary: 'An asteroid full of gas ready to blow out at any moment.',
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'normal' },
+        { label: 'Special behavior', value: 'Blows gas' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Active asteroids look very similar to regular asteroids, only their color is slightly more greenish. Their main danger however becomes apparent the moment gas bursts out of its surface.',
+            'The gas blows away nearby asteroids, projectiles and spaceships sideways, making it very dangerous when flying in thin corridors between asteroids. It also blows itself back, creating actual clusters of moving asteroids around your ship.'
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            "The best solution is of course to stay away from Active asteroids, but most of the time it's not feasible. But the farther your ship is from the asteroid the weaker the blow is, so if you have to stay in its range, stay as far away from it as possible. And if it blows you away, you can still fly backwards to mitigate the blow's speed.",
+            `The ${specialAbilityDataMap[SpecialAbilityId.SHIELD_GENERATOR].name} protects you from the blow, however ${specialAbilityDataMap[SpecialAbilityId.SHIELD_TUNNEL].name}s have no such protection.`,
+            'Sometimes even Active asteroids can create paths for you to navigate, as they blow away other asteroids in the way as well.'
           ],
           isList: true
         }
