@@ -5,6 +5,6 @@ export * from './asteroid-hitbox';
 export * from './asteroid-utils';
 export * from './create-asteroid';
 export * from './destroy-asteroid';
-export * from './draw-asteroid';
+export * from './draw-asteroids';
+export * from './modify-asteroid';
 export * from './tick-asteroids';
-export * from './transform-asteroid';

@@ -182,8 +182,8 @@
 
   .detail-active-event-label {
     position: absolute;
-    top: 5.5rem;
-    left: 38rem;
+    top: 6rem;
+    left: 32rem;
     font-size: 6rem;
     width: max-content;
     transform: rotate(15deg);

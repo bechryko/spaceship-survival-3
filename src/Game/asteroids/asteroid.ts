@@ -2,10 +2,18 @@ import { Circle, HSLColor, Point } from '../models';
 import { AsteroidShape } from './asteroid-hitbox';
 
 export enum AsteroidType {
+  // Level 1
   REGULAR = 'regular',
+
+  // Level 2
   ICE = 'ice',
-  ICE_SHARD = 'ice-shard',
   IRON = 'iron',
+  STARGRAZING = 'stargrazing',
+  ACTIVE = 'active',
+  MAGNETIC = 'magnetic',
+
+  // Non-primary
+  ICE_SHARD = 'ice-shard',
 
   // Christmas event
   CHRISTMAS_SNOWBALL = 'christmas:snowball',
@@ -23,6 +31,12 @@ export interface Asteroid {
   shape: AsteroidShape;
   craters: readonly Circle[];
   color: HSLColor<number>;
+  glow?: {
+    innerRadiusMultiplier: number;
+    radiusMultiplier: number;
+    color: HSLColor<number>;
+  };
+  verticalCullRadiusMultiplier: number;
   active: boolean;
   data: AsteroidData;
 }
@@ -30,8 +44,17 @@ export interface Asteroid {
 export interface AsteroidData {
   iceShardBreakOffTimer?: number;
   isAnalyzed?: boolean;
+  activity?: ActiveAsteroidActivity;
   christmasLights?: ChristmasLights[];
   snowballLook?: SnowballLook;
+}
+
+export interface ActiveAsteroidActivity {
+  isVenting: boolean;
+  age: number;
+  duration: number;
+  angle: number;
+  seed: number;
 }
 
 // =====================================================================================

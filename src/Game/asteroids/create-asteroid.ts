@@ -1,7 +1,7 @@
 import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
-import { Point } from '../models';
+import { HSLColor, Point, Range } from '../models';
 import { between, chance, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
 import { Asteroid, AsteroidType, ChristmasLightBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
 import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
@@ -9,6 +9,8 @@ import { createCraters } from './asteroid-craters';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { createAsteroidShape } from './asteroid-hitbox';
 import { getOutlinePoint } from './asteroid-utils';
+
+const DEFAULT_VERTICAL_CULL_RADIUS_MULTIPLIER = 2;
 
 const MIN_X_DISTANCE_FROM_LAST = GAME_WIDTH / 4;
 const MIN_X_DISTANCE_FROM_SECOND_TO_LAST = GAME_WIDTH / 6;
@@ -51,12 +53,19 @@ export function createAsteroid(
     [lastX, secondToLastX] = [x, lastX];
   }
 
-  const negativeMargin =
-    blueprint.type !== AsteroidType.CHRISTMAS_SNOWBALL
-      ? -r
-      : -r * asteroidGlobalConstants.christmasSnowball.haloRadiusMultiplier;
-  const y = creationModifiers.y ?? negativeMargin;
   const velocity = creationModifiers.velocity ?? getNumberOrRangeValue(blueprint.velocity);
+
+  let negativeMargin = -r;
+  switch (blueprint.type) {
+    case AsteroidType.STARGRAZING:
+      negativeMargin -= velocity * asteroidGlobalConstants.stargrazingAsteroid.delay;
+      break;
+    case AsteroidType.CHRISTMAS_SNOWBALL:
+      negativeMargin *= asteroidGlobalConstants.christmasSnowball.haloRadiusMultiplier;
+      break;
+  }
+
+  const y = creationModifiers.y ?? negativeMargin;
   const velocityHorizontal = creationModifiers.velocityHorizontal ?? 0;
   const data = { ...(startingAsteroidDataProvider[blueprint.type]?.() ?? {}) };
 
@@ -68,20 +77,27 @@ export function createAsteroid(
     velocity,
     velocityHorizontal,
     angle: randomAngle(),
-    color: {
-      hue: getNumberOrRangeValue(blueprint.color.hue),
-      saturation: getNumberOrRangeValue(blueprint.color.saturation),
-      lightness: getNumberOrRangeValue(blueprint.color.lightness)
-    },
+    color: getColorValue(blueprint.color),
+    verticalCullRadiusMultiplier: blueprint.verticalCullRadiusMultiplier ?? DEFAULT_VERTICAL_CULL_RADIUS_MULTIPLIER,
     active: true,
     data
   });
 
   object.shape = createAsteroidShape(blueprint);
   object.craters = createCraters(blueprint, object.shape!);
+  if (blueprint.glow) {
+    object.glow = {
+      innerRadiusMultiplier: 1 - blueprint.maxReachIn,
+      radiusMultiplier: getNumberOrRangeValue(blueprint.glow.radiusMultiplier, false),
+      color: blueprint.glow.color === 'currentcolor' ? object.color! : getColorValue(blueprint.color)
+    };
+  } else {
+    delete object.glow;
+  }
 
   if (
     !creationModifiers.notPrimaryAsteroid &&
+    blueprint.type !== AsteroidType.STARGRAZING &&
     isEventActive(SS3Event.CHRISTMAS) &&
     chance(ASTEROID_CHRISTMAS_LIGHTS_CHANCE)
   ) {
@@ -196,6 +212,14 @@ function pickSpawnX(r: number, previousX: number | null, beforePreviousX: number
   return between(lowerBound, upperBound);
 }
 
+function getColorValue(colorBlueprint: HSLColor<number | Range>): HSLColor<number> {
+  return {
+    hue: getNumberOrRangeValue(colorBlueprint.hue),
+    saturation: getNumberOrRangeValue(colorBlueprint.saturation),
+    lightness: getNumberOrRangeValue(colorBlueprint.lightness)
+  };
+}
+
 const SNOWBALL_SURFACE_RADIUS = 0.84; // grains and sparkles stay inside this, away from the outline
 const SNOWBALL_SPARKLE_COUNT = 5;
 const SNOWBALL_GRAIN_COUNT = 40;
@@ -230,8 +254,8 @@ const BULB_BLINK_OFFSET_STEP = 0.9;
 function createChristmasLights(shape: readonly Point[]): ChristmasLights {
   const startAngle = randomAngle();
   const endAngle = startAngle + Math.PI + between(-0.7, 0.7, { floor: false });
-  const outerStart = getOutlinePoint(shape, startAngle);
-  const outerEnd = getOutlinePoint(shape, endAngle);
+  const outerStart = getOutlinePoint(shape, startAngle).point;
+  const outerEnd = getOutlinePoint(shape, endAngle).point;
   const start: Point = [outerStart[0] * LIGHTS_END_INSET, outerStart[1] * LIGHTS_END_INSET];
   const end: Point = [outerEnd[0] * LIGHTS_END_INSET, outerEnd[1] * LIGHTS_END_INSET];
 

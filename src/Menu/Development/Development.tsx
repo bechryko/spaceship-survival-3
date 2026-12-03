@@ -2,9 +2,12 @@ import './Development.css';
 
 import { NavLink } from 'react-router';
 import {
+  activeAsteroidBlueprint,
   iceAsteroidBlueprint,
   ironAsteroidBlueprint,
-  regularAsteroidBlueprint
+  magneticAsteroidBlueprint,
+  regularAsteroidBlueprint,
+  stargrazingAsteroidBlueprint
 } from 'spaceship-survival-3/Game/asteroids';
 import { forceRedirect, Page } from 'spaceship-survival-3/hooks';
 import { isDevMode } from 'spaceship-survival-3/is-dev-mode';
@@ -25,6 +28,9 @@ export default function Development() {
           <AsteroidSVGGenerator blueprint={regularAsteroidBlueprint} />
           <AsteroidSVGGenerator blueprint={iceAsteroidBlueprint} size={1.3} />
           <AsteroidSVGGenerator blueprint={ironAsteroidBlueprint} />
+          <AsteroidSVGGenerator blueprint={stargrazingAsteroidBlueprint} />
+          <AsteroidSVGGenerator blueprint={activeAsteroidBlueprint} />
+          <AsteroidSVGGenerator blueprint={magneticAsteroidBlueprint} />
         </section>
       </div>
 

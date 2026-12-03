@@ -14,10 +14,15 @@ export interface AsteroidBlueprint {
   maxReachIn: number;
   minFullRadiusVertices: number;
   color: HSLColor<number | Range>;
+  glow?: {
+    radiusMultiplier: number | Range;
+    color: HSLColor<number | Range> | 'currentcolor';
+  };
   craters: {
     count: number | Range;
     size: number | Range;
   };
+  verticalCullRadiusMultiplier?: number;
 }
 
 interface AsteroidSizeIncrease {
@@ -180,6 +185,175 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
   }
 };
 
+export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.STARGRAZING,
+  velocity: asteroidGlobalConstants.stargrazingAsteroid.speed,
+  minSize: 35,
+  maxSize: 65,
+  sizeIncreases: [
+    {
+      start: 25,
+      increase: 0.5,
+      max: 35,
+      type: 'both'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.5,
+      max: 50,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 7,
+    max: 11
+  },
+  maxReachIn: asteroidGlobalConstants.stargrazingAsteroid.maxReachIn,
+  minFullRadiusVertices: 2,
+  color: {
+    hue: {
+      min: 4,
+      max: 11
+    },
+    saturation: {
+      min: 50,
+      max: 66
+    },
+    lightness: {
+      min: 25,
+      max: 30
+    }
+  },
+  glow: {
+    radiusMultiplier: 1.3,
+    color: {
+      hue: {
+        min: 16,
+        max: 21
+      },
+      saturation: 90,
+      lightness: {
+        min: 45,
+        max: 55
+      }
+    }
+  },
+  craters: {
+    count: {
+      min: 3,
+      max: 6
+    },
+    size: {
+      min: 0.03,
+      max: 0.15
+    }
+  },
+  verticalCullRadiusMultiplier: asteroidGlobalConstants.stargrazingAsteroid.tailLength
+};
+
+export const activeAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.ACTIVE,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 80,
+  maxSize: 135,
+  sizeIncreases: [
+    {
+      start: 25,
+      increase: 1,
+      max: 50,
+      type: 'max'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.25,
+      max: 50,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 8,
+    max: 13
+  },
+  maxReachIn: 0.2,
+  minFullRadiusVertices: 3,
+  color: {
+    hue: {
+      min: 78,
+      max: 108
+    },
+    saturation: {
+      min: 10,
+      max: 18
+    },
+    lightness: {
+      min: 30,
+      max: 40
+    }
+  },
+  craters: {
+    count: {
+      min: 5,
+      max: 10
+    },
+    size: {
+      min: 0.05,
+      max: 0.2
+    }
+  }
+};
+
+export const magneticAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.MAGNETIC,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 70,
+  maxSize: 125,
+  sizeIncreases: [
+    {
+      start: 25,
+      increase: 1,
+      max: 40,
+      type: 'max'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.5,
+      max: 75,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 8,
+    max: 13
+  },
+  maxReachIn: 0.1,
+  minFullRadiusVertices: 4,
+  color: {
+    hue: {
+      min: 19,
+      max: 24
+    },
+    saturation: {
+      min: 44,
+      max: 60
+    },
+    lightness: {
+      min: 28,
+      max: 32
+    }
+  },
+  craters: {
+    count: {
+      min: 7,
+      max: 11
+    },
+    size: {
+      min: 0.05,
+      max: 0.16
+    }
+  },
+  verticalCullRadiusMultiplier: 3
+};
+
 // =====================================================================================
 // Non-primary
 // =====================================================================================
@@ -279,6 +453,21 @@ export const startingAsteroidDataProvider: Partial<Record<AsteroidType, () => As
       asteroidGlobalConstants.iceAsteroid.maxBreakOffTime,
       { floor: false }
     )
+  }),
+  [AsteroidType.ACTIVE]: () => ({
+    activity: {
+      isVenting: false,
+      age: 0,
+      duration: between(
+        asteroidGlobalConstants.active.minStartingQuietTime,
+        asteroidGlobalConstants.active.maxStartingQuietTime,
+        {
+          floor: false
+        }
+      ),
+      angle: 0,
+      seed: between(0, 1000)
+    }
   }),
   [AsteroidType.CHRISTMAS_SNOWBALL]: () => ({
     snowballLook: createSnowballLook()

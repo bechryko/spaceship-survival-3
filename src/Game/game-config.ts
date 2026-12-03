@@ -1,10 +1,13 @@
 import {
+  activeAsteroidBlueprint,
   AsteroidBlueprint,
   iceAsteroidBlueprint,
   ironAsteroidBlueprint,
+  magneticAsteroidBlueprint,
   regularAsteroidBlueprint,
   regularChristmasAsteroidBlueprint,
-  snowballChristmasAsteroidBlueprint
+  snowballChristmasAsteroidBlueprint,
+  stargrazingAsteroidBlueprint
 } from './asteroids';
 import { AsteroidSpawnChance, AsteroidWaveLevel } from './core';
 
@@ -75,7 +78,13 @@ export const normalGameConfig: GameConfig = {
     }
   },
   level1AsteroidBlueprints: [regularAsteroidBlueprint],
-  level2AsteroidBlueprints: [iceAsteroidBlueprint, ironAsteroidBlueprint],
+  level2AsteroidBlueprints: [
+    iceAsteroidBlueprint,
+    ironAsteroidBlueprint,
+    stargrazingAsteroidBlueprint,
+    activeAsteroidBlueprint,
+    magneticAsteroidBlueprint
+  ],
   level3AsteroidBlueprints: [],
   asteroidSpawnChances: [
     {
