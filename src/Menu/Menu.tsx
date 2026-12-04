@@ -3,16 +3,22 @@ import './Menu.css';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
-import { getCurrentEvent, printEventDate, SS3Event } from 'spaceship-survival-3/events';
+import { getCurrentEvent, getEventDates, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
 import { isDevMode } from 'spaceship-survival-3/is-dev-mode';
-import { loadLastPlayedVersion, resetAllHighscores, saveLastPlayedVersion } from 'spaceship-survival-3/localstorage';
+import {
+  loadLastPlayedVersion,
+  loadLastPlayTime,
+  resetAllHighscores,
+  saveLastPlayedVersion,
+  saveLastPlayTime
+} from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
 import { appVersion, didUpdateThroughBreakingVersion } from 'spaceship-survival-3/version';
 import Development from './Development/Development';
-import { HighscoreResetDialog, WelcomeMessageDialog } from './menu-dialogs';
+import { ChristmasEventDialog, HighscoreResetDialog, WelcomeMessageDialog } from './menu-dialogs';
 import PlaySelect from './PlaySelect/PlaySelect';
 import Settings from './Settings/Settings';
 import StarBackground from './StarBackground';
@@ -41,8 +47,23 @@ export default function Menu() {
   const [welcomeMessageDialogOpen, setWelcomeMessageDialogOpen] = useState(false);
   const [highscoreResetDialogOpen, setHighscoreResetDialogOpen] = useState(false);
 
+  const [christmasEventDialogOpen, setChristmasEventDialogOpen] = useState(false);
+
   const activeEvent = getCurrentEvent();
   const lastPlayedVersion = loadLastPlayedVersion();
+  const lastPlayTime = loadLastPlayTime();
+
+  if (
+    (!lastPlayTime || new Date(lastPlayTime) < getEventDates(SS3Event.CHRISTMAS).startDate) &&
+    activeEvent?.id === SS3Event.CHRISTMAS &&
+    !christmasEventDialogOpen
+  ) {
+    setChristmasEventDialogOpen(true);
+  }
+  const closeChristmasDialog = () => {
+    setChristmasEventDialogOpen(false);
+    saveLastPlayTime();
+  };
 
   if (!lastPlayedVersion && !welcomeMessageDialogOpen) {
     setWelcomeMessageDialogOpen(true);
@@ -52,6 +73,10 @@ export default function Menu() {
     setHighscoreResetDialogOpen(true);
   }
   saveLastPlayedVersion(appVersion);
+
+  if (!christmasEventDialogOpen) {
+    saveLastPlayTime();
+  }
 
   let content;
   switch (pathname) {
@@ -170,8 +195,10 @@ export default function Menu() {
     <div className="menu-screen">
       <StarBackground />
 
-      <WelcomeMessageDialog open={welcomeMessageDialogOpen} onClose={() => setWelcomeMessageDialogOpen(false)} />
+      <ChristmasEventDialog open={christmasEventDialogOpen} onClose={closeChristmasDialog} />
+
       <HighscoreResetDialog open={highscoreResetDialogOpen} onClose={() => setHighscoreResetDialogOpen(false)} />
+      <WelcomeMessageDialog open={welcomeMessageDialogOpen} onClose={() => setWelcomeMessageDialogOpen(false)} />
 
       {content}
     </div>

@@ -110,3 +110,8 @@ aside.news-panel {
   width: min(16rem, 100%);
   margin-top: auto;
 }
+
+.gameplay-preview {
+  width: 100%;
+  border-radius: 1rem;
+}

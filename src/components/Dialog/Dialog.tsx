@@ -9,9 +9,18 @@ interface Props {
   children: ReactNode;
   closeLabel?: string;
   closeOnBackdropClick?: boolean;
+  width?: string;
 }
 
-export function Dialog({ open, onClose, title, children, closeLabel = 'Got it', closeOnBackdropClick = true }: Props) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  closeLabel = 'Got it',
+  closeOnBackdropClick = true,
+  width = 'min(34rem, calc(100vw - 2rem))'
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closedByProp = useRef(false);
   const titleId = useId();
@@ -57,13 +66,14 @@ export function Dialog({ open, onClose, title, children, closeLabel = 'Got it', 
       onClose={handleClose}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
+      style={{ width: width }}
     >
       <div className="dialog-panel">
         <h2 id={titleId} className="dialog-title">
           {title}
         </h2>
 
-        <div className="dialog-content">{children}</div>
+        <div className="dialog-content glass-scrollbar">{children}</div>
 
         <div className="dialog-actions">
           <button type="button" className="dialog-button" onClick={() => dialogRef.current?.close()}>

@@ -1,22 +1,21 @@
 import './PlaySelect.css';
 
 import { NavLink } from 'react-router';
-import { basename } from 'spaceship-survival-3/basename';
 import { getCurrentEvent, printEventEnd } from 'spaceship-survival-3/events';
 import { Page } from 'spaceship-survival-3/hooks';
-import { classNames } from 'spaceship-survival-3/utility';
+import { classNames, getImgSrc } from 'spaceship-survival-3/utility';
 import { PlaySelectPageConfig } from './play-select-page-config';
 
 interface Props {
   config: PlaySelectPageConfig;
 }
 
-function getImgSrc(imgName: string): string {
+function getPlayIconSrc(imgName: string): string {
   if (!imgName) {
     return imgName;
   }
 
-  return `${basename}/public/img/game-mode-icons/${imgName}.png`;
+  return getImgSrc('game-mode-icons', imgName);
 }
 
 export default function PlaySelect({ config }: Props) {
@@ -34,7 +33,7 @@ export default function PlaySelect({ config }: Props) {
               className={classNames({ [currentEventDescription?.labelName ?? '']: Boolean(currentEventDescription) })}
             >
               <h3>{entry.name}</h3>
-              <img className="play-mode-icon" src={getImgSrc(entry.imgName)} alt={entry.imgAlt} />
+              <img className="play-mode-icon" src={getPlayIconSrc(entry.imgName)} alt={entry.imgAlt} />
               <p>{entry.description}</p>
               <NavLink className="button blur-background" to={entry.navigationTo} state={entry.navigationState}>
                 Play

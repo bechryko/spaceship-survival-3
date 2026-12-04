@@ -64,12 +64,22 @@ function padDate(date: number): string {
   return String(date).padStart(2, '0');
 }
 
+export function getEventDates(event: SS3Event | EventDescription): { startDate: Date; endDate: Date } {
+  const description = typeof event === 'object' ? event : getEventDescription(event);
+
+  const currentYear = new Date().getFullYear();
+  const startDate = new Date(currentYear, description.startMonth - 1, description.startDay, 0, 0, 0);
+  const endDate = new Date(currentYear, description.endMonth - 1, description.endDay, 23, 59, 59);
+
+  return { startDate, endDate };
+}
+
 export function printEventEnd(event: SS3Event | EventDescription): string {
   const description = typeof event === 'object' ? event : getEventDescription(event);
 
   const now = new Date();
   const currentYear = now.getFullYear();
-  const endDate = new Date(currentYear, description.endMonth - 1, description.endDay, 23, 59, 59);
+  const { endDate } = getEventDates(description);
 
   if (endDate < now) {
     endDate.setFullYear(currentYear + 1);
