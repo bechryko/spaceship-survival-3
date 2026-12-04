@@ -119,10 +119,6 @@ export default function CaptainsHandbook() {
                           'active-event-label': true,
                           [currentEvent!.id]: true
                         })}
-                        style={{
-                          color: currentEvent!.menuTitleColor,
-                          fontFamily: currentEvent!.menuTitleFontFamily ?? 'inherit'
-                        }}
                       >
                         {currentEvent!.labelName}
                       </span>
@@ -145,10 +141,6 @@ export default function CaptainsHandbook() {
               'detail-active-event-label': true,
               [selected.event]: true
             })}
-            style={{
-              color: selectedEventDescription!.menuTitleColor,
-              fontFamily: selectedEventDescription!.menuTitleFontFamily ?? 'inherit'
-            }}
           >
             {selectedEventDescription!.name}
           </span>

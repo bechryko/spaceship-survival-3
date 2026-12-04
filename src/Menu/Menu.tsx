@@ -3,7 +3,7 @@ import './Menu.css';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
-import { getCurrentEvent, printDate, SS3Event } from 'spaceship-survival-3/events';
+import { getCurrentEvent, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
@@ -63,11 +63,11 @@ export default function Menu() {
         <PlaySelect
           config={{
             title: 'Quick Play',
-            description: 'Jump into a game with random spaceship and special ability!',
+            description: 'Jump into a game with random loadout and test your knowledge of space!',
             entries: [
               {
                 name: 'Singleplayer',
-                imgSrc: '',
+                imgName: 'quick-play-single-icon',
                 imgAlt: 'Singleplayer Quick Play',
                 description: 'Survive alone as long as you can!',
                 navigationTo: Page.GAME,
@@ -75,7 +75,7 @@ export default function Menu() {
               },
               {
                 name: 'Multiplayer',
-                imgSrc: '',
+                imgName: 'quick-play-multi-icon',
                 imgAlt: 'Multiplayer Quick Play',
                 description: 'Team up with a friend to see how much you can get out of your random loadouts.',
                 navigationTo: Page.GAME,
@@ -93,21 +93,22 @@ export default function Menu() {
             title: 'Select Game Mode!',
             entries: [
               {
+                name: "Santa's Cosmic Gifts",
+                event: SS3Event.CHRISTMAS,
+                imgName: 'cosmic-gifts-icon',
+                imgAlt: "Santa's Cosmic Gifts Game Mode",
+                description:
+                  "Merry Christmas! Try this exclusive game mode and survive the falling ice and snow in the colorful lights of Christmas decorations. You don't bring a special ability to the game, because you can collect gifts dropped from Santa's Cosmic Sleigh.",
+                navigationTo: Page.SPACESHIP_SELECTION,
+                navigationState: { gameConfig: cosmicGiftsChristmasGameConfig }
+              },
+              {
                 name: 'Normal Game',
-                imgSrc: '',
-                imgAlt: 'Normal Game',
+                imgName: 'normal-game-icon',
+                imgAlt: 'Normal Game Mode',
                 description: 'Survive alone or together with your chosen loadout as long as you can!',
                 navigationTo: Page.SPACESHIP_SELECTION,
                 navigationState: { gameConfig: normalGameConfig }
-              },
-              {
-                name: "Santa's Cosmic Gifts",
-                event: SS3Event.CHRISTMAS,
-                imgSrc: '',
-                imgAlt: "Santa's Cosmic Gifts Game",
-                description: 'TODO',
-                navigationTo: Page.SPACESHIP_SELECTION,
-                navigationState: { gameConfig: cosmicGiftsChristmasGameConfig }
               }
             ]
           }}
@@ -125,17 +126,11 @@ export default function Menu() {
               <h1>Spaceship Survival 3</h1>
               {activeEvent && (
                 <>
-                  <h2
-                    className="active-event-name"
-                    style={{
-                      color: activeEvent.menuTitleColor,
-                      fontFamily: activeEvent.menuTitleFontFamily ?? 'inherit'
-                    }}
-                  >
+                  <h2 className={classNames({ 'active-event-name': true, [activeEvent.id]: true })}>
                     {activeEvent.name}
                   </h2>
                   <span className="active-event-date" style={{ color: activeEvent.menuTitleColor }}>
-                    {printDate(activeEvent)}
+                    {printEventDate(activeEvent)}
                   </span>
                 </>
               )}

@@ -3,6 +3,7 @@ import './App.css';
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { basename } from './basename';
+import { initEventStyles } from './events';
 import Game from './Game/Game';
 import { forceRedirect, getCurrentPage, Page } from './hooks';
 import { createLocalstorageKey, loadLastPlayedVersion } from './localstorage';
@@ -31,6 +32,7 @@ export default function App() {
   }, []);
 
   cleanUpUnusedLocalstorageKeys();
+  initEventStyles();
 
   return (
     <BrowserRouter basename={basename}>

@@ -1,4 +1,4 @@
-import { getEventDescription, printDate, SS3Event } from 'spaceship-survival-3/events';
+import { getEventDescription, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import {
   ASTEROID_SPAWN_FAST_INTERVAL,
   ASTEROID_SPAWN_SLOW_INTERVAL,
@@ -188,7 +188,7 @@ function getEventEntries(): HandbookEntry[] {
       name: christmasEventDescription.name,
       summary:
         "Ho-ho-ho, it's that time of the year! Celebrate Christmas while dodging asteroids and taking delight in the magnificent decorations of the asteroids. But who put them there?!",
-      stats: [{ label: 'Date', value: printDate(christmasEventDescription) }],
+      stats: [{ label: 'Date', value: printEventDate(christmasEventDescription) }],
       sections: [
         {
           heading: 'Christmas Lights',
