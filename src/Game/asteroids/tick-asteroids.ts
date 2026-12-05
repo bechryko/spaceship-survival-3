@@ -5,7 +5,7 @@ import { between, boundingRadius, chance, hslToHex, polygonsCollide, transformPo
 import { type Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { destroyAsteroid } from './destroy-asteroid';
-import { tickActiveAsteroid, tickIceAsteroid, tickMagneticAsteroid } from './level-2';
+import { tickActiveAsteroid, tickIceAsteroid, tickMagneticAsteroid, tickOpalAsteroid } from './level-2';
 import { spawnAsteroid } from './modify-asteroid';
 
 export function tickAsteroids(state: GameState, deltaTime: number): boolean {
@@ -65,6 +65,8 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
 }
 
 function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): number[] {
+  asteroid.animationClock += deltaTime;
+
   const hitIndexes: number[] = [];
 
   asteroid.y += asteroid.velocity * deltaTime;
@@ -111,6 +113,9 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
       break;
     case AsteroidType.MAGNETIC:
       tickMagneticAsteroid(asteroid, state, deltaTime);
+      break;
+    case AsteroidType.OPAL:
+      tickOpalAsteroid(asteroid, deltaTime);
       break;
   }
 

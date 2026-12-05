@@ -4,7 +4,7 @@ import { Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { drawAsteroidChristmasLights } from './decoration';
 import { drawChristmasBulb } from './level-1';
-import { drawActiveAsteroidActivity } from './level-2';
+import { drawActiveAsteroidActivity, drawOpalAsteroid } from './level-2';
 import { drawSnowball } from './level-3';
 
 export function drawAsteroids(ctx: CanvasRenderingContext2D, state: GameState): void {
@@ -109,6 +109,9 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, time: n
 
   ctx.restore();
 
+  if (asteroid.data.opalState) {
+    drawOpalAsteroid(ctx, asteroid);
+  }
   if (asteroid.data.christmasLights) {
     drawAsteroidChristmasLights(ctx, asteroid);
   }

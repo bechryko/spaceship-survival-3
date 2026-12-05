@@ -6,6 +6,7 @@ import {
   iceAsteroidBlueprint,
   ironAsteroidBlueprint,
   magneticAsteroidBlueprint,
+  opalAsteroidBlueprint,
   regularAsteroidBlueprint,
   stargrazingAsteroidBlueprint
 } from 'spaceship-survival-3/Game/asteroids';
@@ -32,6 +33,7 @@ export default function Development() {
           <AsteroidSVGGenerator blueprint={stargrazingAsteroidBlueprint} />
           <AsteroidSVGGenerator blueprint={activeAsteroidBlueprint} />
           <AsteroidSVGGenerator blueprint={magneticAsteroidBlueprint} />
+          <AsteroidSVGGenerator blueprint={opalAsteroidBlueprint} />
         </section>
       </div>
 

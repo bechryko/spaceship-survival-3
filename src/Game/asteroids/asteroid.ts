@@ -11,6 +11,7 @@ export enum AsteroidType {
   STARGRAZING = 'stargrazing',
   ACTIVE = 'active',
   MAGNETIC = 'magnetic',
+  OPAL = 'opal',
 
   // Non-primary
   ICE_SHARD = 'ice-shard',
@@ -27,6 +28,7 @@ export interface Asteroid {
   r: number;
   velocity: number;
   velocityHorizontal: number;
+  animationClock: number;
   angle: number;
   shape: AsteroidShape;
   craters: readonly Circle[];
@@ -45,6 +47,7 @@ export interface AsteroidData {
   iceShardBreakOffTimer?: number;
   isAnalyzed?: boolean;
   activity?: ActiveAsteroidActivity;
+  opalState?: OpalState;
   christmasLights?: ChristmasLights[];
   snowballLook?: SnowballLook;
 }
@@ -55,6 +58,26 @@ export interface ActiveAsteroidActivity {
   duration: number;
   angle: number;
   seed: number;
+}
+
+export type OpalPhase = 'quiet' | 'glinting' | 'shining';
+
+export interface OpalState {
+  veins?: OpalVeinSegment[];
+  phase: OpalPhase;
+  timer: number;
+  seed: number;
+}
+
+export interface OpalVeinSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  distance: number;
+  hueOffset: number;
+  phase: number;
+  width: number;
 }
 
 // =====================================================================================

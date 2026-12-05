@@ -354,6 +354,57 @@ export const magneticAsteroidBlueprint: AsteroidBlueprint = {
   verticalCullRadiusMultiplier: 3
 };
 
+export const opalAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.OPAL,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 100,
+  maxSize: 175,
+  sizeIncreases: [
+    {
+      start: 0,
+      increase: 1,
+      max: 60,
+      type: 'max'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.5,
+      max: 100,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 11,
+    max: 16
+  },
+  maxReachIn: 0.3,
+  minFullRadiusVertices: 4,
+  color: {
+    hue: {
+      min: 240,
+      max: 250
+    },
+    saturation: {
+      min: 9,
+      max: 15
+    },
+    lightness: {
+      min: 14,
+      max: 28
+    }
+  },
+  craters: {
+    count: {
+      min: 4,
+      max: 6
+    },
+    size: {
+      min: 0.075,
+      max: 0.2
+    }
+  }
+};
+
 // =====================================================================================
 // Non-primary
 // =====================================================================================
@@ -466,6 +517,13 @@ export const startingAsteroidDataProvider: Partial<Record<AsteroidType, () => As
         }
       ),
       angle: 0,
+      seed: between(0, 1000)
+    }
+  }),
+  [AsteroidType.OPAL]: () => ({
+    opalState: {
+      phase: 'quiet',
+      timer: 0,
       seed: between(0, 1000)
     }
   }),

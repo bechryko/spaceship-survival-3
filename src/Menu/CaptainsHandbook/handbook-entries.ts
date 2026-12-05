@@ -442,6 +442,34 @@ function getAsteroidEntries(): HandbookEntry[] {
       ]
     },
     {
+      id: group + '_' + AsteroidType.OPAL,
+      group,
+      name: 'Opal asteroid',
+      iconId: 'opal',
+      summary: "A huge rock with twinkling rainbow veins - that's opal crystal.",
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Larger' },
+        { label: 'Special behavior', value: 'reflects light on the screen' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Opal asteroids are large and black rocks with little opal veins that twinkle with the colors of a rainbow. But the veins have to good reflective abilities that it shines light directly on the screen, blinding certain parts of it as the asteroids moves.'
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            "Destroying or pushing an Opal asteroid out of the screen is a top priority if you feel the reflected light is blinding you and you can't see what's coming for you. Pushing a bit sideways can help too, as it can move the reflection out of the way too.",
+            'The light reflection can cover the ability HUD with your cooldowns too, so keep them roughly in your mind!'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
       id: group + '_' + AsteroidType.CHRISTMAS_SNOWBALL,
       group,
       name: 'Snowball asteroid',

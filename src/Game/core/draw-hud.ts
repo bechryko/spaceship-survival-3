@@ -1,7 +1,8 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
-import { calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
+import { AsteroidType, calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
+import { drawOpalShine } from '../asteroids/level-2';
 import { backgroundGlobalConstants } from '../background';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
@@ -37,6 +38,8 @@ export function drawHUD(
 
   state.players.forEach(player => drawPlayerHud(ctx, player, state));
 
+  drawObstructiveEffects(ctx, state);
+
   drawOverlays(ctx, state, settings, isQuickPlay);
 
   if (fpsCounter) {
@@ -44,6 +47,13 @@ export function drawHUD(
   }
   if (settings.debugStatistics) {
     drawDebugStatistics(ctx, state);
+  }
+}
+
+function drawObstructiveEffects(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const opalAsteroids = state.asteroids.filter(asteroid => asteroid.active && asteroid.type === AsteroidType.OPAL);
+  for (const asteroid of opalAsteroids) {
+    drawOpalShine(ctx, asteroid, opalAsteroids.length);
   }
 }
 

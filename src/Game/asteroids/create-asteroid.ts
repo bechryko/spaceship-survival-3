@@ -9,6 +9,7 @@ import { createCraters } from './asteroid-craters';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { createAsteroidShape } from './asteroid-hitbox';
 import { getOutlinePoint } from './asteroid-utils';
+import { createOpalVeins } from './level-2';
 
 const DEFAULT_VERTICAL_CULL_RADIUS_MULTIPLIER = 2;
 
@@ -76,6 +77,7 @@ export function createAsteroid(
     r,
     velocity,
     velocityHorizontal,
+    animationClock: between(0, 1000),
     angle: randomAngle(),
     color: getColorValue(blueprint.color),
     verticalCullRadiusMultiplier: blueprint.verticalCullRadiusMultiplier ?? DEFAULT_VERTICAL_CULL_RADIUS_MULTIPLIER,
@@ -109,6 +111,10 @@ export function createAsteroid(
       lights.push(createChristmasLights(object.shape));
     }
     object.data!.christmasLights = lights;
+  }
+
+  if (object.data!.opalState) {
+    object.data!.opalState.veins = createOpalVeins(object.shape!, object.craters!);
   }
 
   return object as Asteroid;
