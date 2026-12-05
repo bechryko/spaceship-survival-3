@@ -6,6 +6,9 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/spaceship-survival-3/',
   plugins: [react()],
+  build: {
+    cssMinify: 'esbuild'
+  },
   resolve: {
     alias: {
       'spaceship-survival-3': path.resolve(import.meta.dirname, 'src')
