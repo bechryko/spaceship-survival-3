@@ -22,7 +22,7 @@ const events: EventDescription[] = [
     menuTitleColor: '#ff1f32',
     menuTitleFontFamily: 'ChopinScript',
     startMonth: 12,
-    startDay: 4,
+    startDay: 6,
     endMonth: 12,
     endDay: 30
   }

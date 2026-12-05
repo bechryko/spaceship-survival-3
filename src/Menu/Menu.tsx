@@ -2,10 +2,8 @@ import './Menu.css';
 
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import { SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { getCurrentEvent, getEventDates, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
-import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page } from 'spaceship-survival-3/hooks';
 import { isDevMode } from 'spaceship-survival-3/is-dev-mode';
 import {
@@ -22,24 +20,6 @@ import { ChristmasEventDialog, HighscoreResetDialog, WelcomeMessageDialog } from
 import PlaySelect from './PlaySelect/PlaySelect';
 import Settings from './Settings/Settings';
 import StarBackground from './StarBackground';
-
-function NewsPanel() {
-  return (
-    <aside className="news-panel main-panel">
-      <h2>Bring a friend along!</h2>
-      <p>Survive together the harsh environment of space in Beta v0.5!</p>
-      <div className="container">
-        <span title={specialAbilityDataMap[SpecialAbilityId.REBUILD].name}>
-          <SpecialAbilityIcon id={SpecialAbilityId.REBUILD}></SpecialAbilityIcon>
-        </span>
-        <span title={specialAbilityDataMap[SpecialAbilityId.SHIELD_TUNNEL].name}>
-          <SpecialAbilityIcon id={SpecialAbilityId.SHIELD_TUNNEL}></SpecialAbilityIcon>
-        </span>
-      </div>
-      <p>Try the new special abilities, only in multiplayer!</p>
-    </aside>
-  );
-}
 
 export default function Menu() {
   const { pathname } = useLocation();
@@ -184,8 +164,6 @@ export default function Menu() {
               </NavLink>
             </section>
           </main>
-
-          <NewsPanel></NewsPanel>
         </>
       );
       break;

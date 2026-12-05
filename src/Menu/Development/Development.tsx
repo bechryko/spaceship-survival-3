@@ -13,6 +13,7 @@ import AsteroidSVGGenerator from './AsteroidSVGGenerator';
 export default function Development() {
   if (!isDevMode) {
     forceRedirect(Page.MENU);
+    return <></>;
   }
 
   return (
