@@ -4,6 +4,7 @@ import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
 import { Point } from 'spaceship-survival-3/Game/models';
 import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
 import { between, chance, clamp01 } from 'spaceship-survival-3/Game/utils';
+import { Entity } from '../entity';
 import { EntityType } from '../entity-type';
 import { findFirstContact, getDistanceToAsteroid } from '../hit-tests';
 import type { ScienceProbe } from './science-probe-entity';
@@ -46,8 +47,12 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 
       const contact = findFirstContact(probe.x, fromY, probe.y, probeStats.radius, state.asteroids);
       if (contact) {
-        probe.phase = 'transfer';
-        probe.target = state.asteroids[contact.index];
+        const asteroid = state.asteroids[contact.index];
+
+        if (canAsteroidBeTargeted(probe, asteroid, state.entities)) {
+          probe.phase = 'transfer';
+          probe.target = asteroid;
+        }
       } else if (probe.flightTime >= probeStats.maxFlightTime || probe.y < -40) {
         probe.phase = 'lost';
         probe.lostTime = 0;
@@ -60,7 +65,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 
       const target = probe.target;
       if (!target || !target.active) {
-        chainProbe(probe, state.asteroids);
+        chainProbe(probe, state);
         break;
       }
 
@@ -82,7 +87,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
     case 'analyzing': {
       const target = probe.target;
       if (!target || !target.active) {
-        chainProbe(probe, state.asteroids);
+        chainProbe(probe, state);
         break;
       }
 
@@ -121,7 +126,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
           probe.owner.asteroidKnowledge++;
         }
 
-        chainProbe(probe, state.asteroids, target.r);
+        chainProbe(probe, state, target.r);
       }
       break;
     }
@@ -137,11 +142,8 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 }
 
 function attachProbe(probe: ScienceProbe, asteroid: Asteroid, state: GameState): void {
-  if (
-    asteroid.data.isAnalyzed ||
-    state.entities.find(e => e.active && e !== probe && e.type === EntityType.SCIENCE_PROBE && e.target === asteroid)
-  ) {
-    chainProbe(probe, state.asteroids, asteroid.r);
+  if (!canAsteroidBeTargeted(probe, asteroid, state.entities)) {
+    chainProbe(probe, state, asteroid.r);
     return;
   }
 
@@ -160,12 +162,12 @@ function attachProbe(probe: ScienceProbe, asteroid: Asteroid, state: GameState):
   probe.attach = toAsteroidSpace(asteroid, [probe.x, probe.y]);
 }
 
-function chainProbe(probe: ScienceProbe, asteroids: Asteroid[], previousTargetR = 0): void {
+function chainProbe(probe: ScienceProbe, state: GameState, previousTargetR = 0): void {
   const bests: Array<Asteroid | null> = [null, null];
   const bestDistances = [Infinity, Infinity];
 
-  for (const asteroid of asteroids) {
-    if (!asteroid.active || asteroid.data.isAnalyzed) {
+  for (const asteroid of state.asteroids) {
+    if (!canAsteroidBeTargeted(probe, asteroid, state.entities)) {
       continue;
     }
 
@@ -208,4 +210,12 @@ function toAsteroidSpace(asteroid: Asteroid, [x, y]: Point): Point {
   const sin = Math.sin(asteroid.angle);
 
   return [(dx * cos + dy * sin) / asteroid.r, (-dx * sin + dy * cos) / asteroid.r];
+}
+
+function canAsteroidBeTargeted(probe: ScienceProbe, asteroid: Asteroid, entities: Entity[]): boolean {
+  return (
+    asteroid.active &&
+    !asteroid.data.isAnalyzed &&
+    !entities.some(e => e.active && e.type === EntityType.SCIENCE_PROBE && e !== probe && e.target === asteroid)
+  );
 }
