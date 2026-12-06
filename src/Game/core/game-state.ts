@@ -25,6 +25,7 @@ export interface GameState {
   globalEffects: GlobalEffectsState;
   visual: {
     backgroundColor: string;
+    drawFeatureAfterStars: boolean;
     backgroundFeatureImage: HTMLCanvasElement;
     stars: Star[];
   };

@@ -5,6 +5,7 @@ import {
   between,
   chance,
   choose,
+  chooseByChance,
   clamp01,
   drawGlow,
   gaussian,
@@ -17,42 +18,22 @@ import {
 import { Star } from './background';
 import { backgroundGlobalConstants } from './background-global-constants';
 
-type BackgroundFeature = 'galaxy' | 'supernova' | 'pulsar' | 'nebula' | 'cosmic-dust';
+type BackgroundFeature = 'pulsar' | 'supernova' | 'galaxy' | 'system-star' | 'nebula' | 'cosmic-dust';
 
-function pickFeature(config?: GameBackgroundFeatureConfig): BackgroundFeature | undefined {
-  let chance = Math.random();
-
-  const nebulaChance = config?.nebulaChance ?? 0;
-  if (chance < nebulaChance) return 'nebula';
-  chance -= nebulaChance;
-
-  const galaxyChance = config?.galaxyChance ?? 0;
-  if (chance < galaxyChance) return 'galaxy';
-  chance -= galaxyChance;
-
-  const supernovaChance = config?.supernovaChance ?? 0;
-  if (chance < supernovaChance) return 'supernova';
-  chance -= supernovaChance;
-
-  const pulsarChance = config?.pulsarChance ?? 0;
-  if (chance < pulsarChance) return 'pulsar';
-  chance -= pulsarChance;
-
-  const cosmicDustChance = config?.cosmicDustChance ?? 0;
-  if (chance < cosmicDustChance) return 'cosmic-dust';
-
-  return;
-}
-
+/** Returns whether the feature should be drawn before the stars. */
 export function initBackgroundFeatures(
   canvas: HTMLCanvasElement,
   config: GameBackgroundFeatureConfig | undefined,
-  stars: Star[],
-  feature = pickFeature(config)
-): void {
-  if (!feature) {
-    return;
-  }
+  stars: Star[]
+): boolean {
+  const feature = chooseByChance<BackgroundFeature>({
+    pulsar: config?.pulsarChance ?? 0,
+    supernova: config?.supernovaChance ?? 0,
+    galaxy: config?.galaxyChance ?? 0,
+    'system-star': config?.systemStarChance ?? 0,
+    nebula: config?.nebulaChance ?? 0,
+    'cosmic-dust': config?.cosmicDustChance ?? 0
+  });
 
   const ctx = canvas.getContext('2d')!;
 
@@ -62,22 +43,25 @@ export function initBackgroundFeatures(
       if (chance(config?.twinGalaxiesChance ?? 0)) {
         drawGalaxy(ctx, stars, pos);
       }
-      break;
+      return false;
     }
     case 'supernova':
       drawSupernova(ctx);
-      break;
+      return false;
     case 'pulsar':
       drawPulsar(ctx);
-      break;
+      return false;
     case 'nebula':
       drawNebula(ctx, stars);
-      break;
+      return true;
     case 'cosmic-dust':
       for (let i = 0; i < between(config?.cosmicDustMinAmount ?? 0, config?.cosmicDustMaxAmount ?? 0); i++) {
         drawCosmicDust(ctx);
       }
-      break;
+      return true;
+    case 'system-star':
+      drawSystemStar(ctx);
+      return false;
   }
 }
 
@@ -619,7 +603,7 @@ interface CloudOptions {
   width: number;
   height: number;
   rotation: number;
-  /** The cloud shifts between these two colours (hex). */
+  /** The cloud shifts between these two colors (hex). */
   colors: readonly [string, string];
   /** Opacity of the thickest parts, 0 to 1. */
   opacity: number;
@@ -697,4 +681,384 @@ function drawCloud(ctx: CanvasRenderingContext2D, options: CloudOptions): void {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(sprite, -width / 2, -height / 2, width, height);
   ctx.restore();
+}
+
+// =====================================================================================
+// System Star
+// =====================================================================================
+type SystemStarType =
+  | 'hypergiant'
+  | 'red-supergiant'
+  | 'blue-giant'
+  | 'red-giant'
+  | 'yellow-dwarf'
+  | 'orange-dwarf'
+  | 'red-dwarf'
+  | 'white-dwarf'
+  | 'brown-dwarf';
+
+interface SystemStarLook {
+  minRadius: number;
+  maxRadius: number;
+  /** The surface, from its darkest to its brightest parts (hex). */
+  colors: readonly [string, string, string];
+  /** 1 is full brightness, less is a dimmer star. */
+  brightness: number;
+  /** How much darker the edge of the disc is than its middle, 0 to 1. */
+  limbDarkening: number;
+  /** How many convection cells fit across the star, and how strongly they stand out. */
+  cellDetail: number;
+  cellContrast: number;
+  /** How many stripes run across the surface. 0 for none. */
+  bands: number;
+  glowColor: string;
+  /** Relative to the radius. */
+  glowRadius: number;
+  glowIntensity: number;
+  /** A thin cloud of gas around the star: its size relative to the radius, its colors and its opacity. */
+  envelope?: { size: number; colors: readonly [string, string]; opacity: number };
+  /** Spikes of light, like the ones a very bright star gets in a photograph. Their length is relative to the radius. */
+  spikes?: { count: number; length: number; intensity: number };
+  /** The chance, from 0 to 1, of a flare rising from the edge of the star. */
+  flareChance?: number;
+}
+
+const SYSTEM_STAR_X_PADDING = 0.05;
+const SYSTEM_STAR_Y_PADDING = 0.05;
+const SYSTEM_STAR_MIN_SPRITE_SIZE = 64; // the surface is drawn once as a picture this many pixels across, at least...
+const SYSTEM_STAR_MAX_SPRITE_SIZE = 320; // ...and at most
+const SYSTEM_STAR_SPRITE_PIXELS_PER_UNIT = 3;
+const SYSTEM_STAR_EDGE_SOFTNESS = 0.04; // how much of the radius the edge of the disc is blurred over
+const SYSTEM_STAR_CLOSE_HALO_RADIUS = 1.35; // relative to the radius
+
+const SYSTEM_STAR_TYPE_CHANCES: Record<SystemStarType, number> = {
+  hypergiant: 0.05,
+  'red-supergiant': 0.075,
+  'blue-giant': 0.1,
+  'red-giant': 0.1,
+  'yellow-dwarf': 0.1,
+  'orange-dwarf': 0.175,
+  'red-dwarf': 0.225,
+  'white-dwarf': 0.1,
+  'brown-dwarf': 0.075
+};
+
+// Stars that differ mostly in color share a look: the giants (red and blue) and the dwarfs (red, orange and yellow).
+// The variants below copy the shared look and change what is different.
+const GIANT_LOOK: SystemStarLook = {
+  minRadius: 55,
+  maxRadius: 100,
+  colors: ['#8A2A0C', '#EE6A22', '#FFD080'],
+  brightness: 0.92,
+  limbDarkening: 0.7,
+  cellDetail: 6,
+  cellContrast: 0.8,
+  bands: 0,
+  glowColor: '#FF5A24',
+  glowRadius: 2.4,
+  glowIntensity: 0.3,
+  envelope: { size: 2.6, colors: ['#A8301A', '#FF7A44'], opacity: 0.1 }
+};
+
+const DWARF_LOOK: SystemStarLook = {
+  minRadius: 12,
+  maxRadius: 30,
+  colors: ['#6A1610', '#D8341A', '#FF7A46'],
+  brightness: 1,
+  limbDarkening: 0.55,
+  cellDetail: 6,
+  cellContrast: 0.6,
+  bands: 0,
+  glowColor: '#FF4020',
+  glowRadius: 4,
+  glowIntensity: 0.38,
+  flareChance: 0.4
+};
+
+const STAR_LOOKS: Record<SystemStarType, SystemStarLook> = {
+  // The biggest of all: golden, with huge cells, a thick cloud of gas and spikes of light
+  hypergiant: {
+    minRadius: 140,
+    maxRadius: 240,
+    colors: ['#6A3A08', '#F0A030', '#FFE59A'],
+    brightness: 0.95,
+    limbDarkening: 0.8,
+    cellDetail: 1.8,
+    cellContrast: 1.8,
+    bands: 0,
+    glowColor: '#FFB840',
+    glowRadius: 2.2,
+    glowIntensity: 0.42,
+    envelope: { size: 3.4, colors: ['#C07A20', '#FFD070'], opacity: 0.3 },
+    spikes: { count: 4, length: 2.2, intensity: 0.22 }
+  },
+  // Enormous, with a few huge boiling cells on its surface and a cloud of the gas it keeps throwing off
+  'red-supergiant': {
+    minRadius: 95,
+    maxRadius: 150,
+    colors: ['#500A05', '#C42A14', '#FF9A50'],
+    brightness: 0.92,
+    limbDarkening: 0.78,
+    cellDetail: 2.2,
+    cellContrast: 1.7,
+    bands: 0,
+    glowColor: '#FF4A1E',
+    glowRadius: 1.9,
+    glowIntensity: 0.3,
+    envelope: { size: 3.6, colors: ['#A8200F', '#FF5A2E'], opacity: 0.34 }
+  },
+  // Large and orange, with finer cells and a fainter haze
+  'red-giant': GIANT_LOOK,
+  // The same, but hot and blue, and not as big
+  'blue-giant': {
+    ...GIANT_LOOK,
+    minRadius: 40,
+    maxRadius: 60,
+    colors: ['#14307A', '#4F8CFF', '#D2E8FF'],
+    limbDarkening: 0.6,
+    glowColor: '#5A9CFF',
+    glowIntensity: 0.36,
+    envelope: { size: 2.6, colors: ['#2A4FB8', '#7FB6FF'], opacity: 0.1 }
+  },
+  // Small and golden, like the Sun
+  'yellow-dwarf': {
+    ...DWARF_LOOK,
+    minRadius: 20,
+    maxRadius: 35,
+    colors: ['#8A5A0C', '#FFC030', '#FFF0A8'],
+    glowColor: '#FFD040',
+    glowRadius: 3.6,
+    flareChance: 0.15
+  },
+  'orange-dwarf': {
+    ...DWARF_LOOK,
+    minRadius: 16,
+    maxRadius: 32,
+    colors: ['#7A3210', '#F07A24', '#FFC27A'],
+    glowColor: '#FF8A30',
+    glowRadius: 3.8,
+    flareChance: 0.25
+  },
+  // Small, deep red and compact. Now and then it throws out a flare.
+  'red-dwarf': DWARF_LOOK,
+  // The tiny, dense core of a dead star: white-hot, smooth, and so bright that it throws small spikes of light
+  'white-dwarf': {
+    minRadius: 10,
+    maxRadius: 16,
+    colors: ['#7090DC', '#D8E6FF', '#FFFFFF'],
+    brightness: 1,
+    limbDarkening: 0.1,
+    cellDetail: 3,
+    cellContrast: 0.1,
+    bands: 0,
+    glowColor: '#BFD4FF',
+    glowRadius: 6,
+    glowIntensity: 0.5,
+    spikes: { count: 4, length: 5, intensity: 0.32 }
+  },
+  // Hardly a star: a dim, dusky ball with stripes and storms, glowing faintly with its own heat
+  'brown-dwarf': {
+    minRadius: 16,
+    maxRadius: 26,
+    colors: ['#1E0A0E', '#6E3040', '#B0646C'],
+    brightness: 0.75,
+    limbDarkening: 0.8,
+    cellDetail: 5,
+    cellContrast: 0.5,
+    bands: 7,
+    glowColor: '#8E3C50',
+    glowRadius: 3.2,
+    glowIntensity: 0.16
+  }
+};
+
+/**
+ * Draws a star as a background feature. There are nine kinds:
+ *   hypergiant       the biggest of all, golden, with a thick cloud of gas and spikes of light
+ *   red supergiant   enormous, with a few huge boiling cells, and a cloud of the gas it throws off
+ *   red giant        large and orange, with finer cells
+ *   blue giant       the same, but hot and blue, and not as big
+ *   yellow dwarf     small and golden, like the Sun, rarely with a flare
+ *   orange dwarf     a little smaller and orange, sometimes with a flare
+ *   red dwarf        small, deep red and compact, often with a flare
+ *   white dwarf      tiny, white-hot and smooth, with small spikes of light
+ *   brown dwarf      a dim, dusky, striped ball with storms, glowing faintly
+ */
+function drawSystemStar(ctx: CanvasRenderingContext2D): void {
+  const type = chooseByChance(SYSTEM_STAR_TYPE_CHANCES);
+  const look = STAR_LOOKS[type];
+  const radius = between(look.minRadius, look.maxRadius, { floor: false });
+  const x = between(GAME_WIDTH * SYSTEM_STAR_X_PADDING, GAME_WIDTH * (1 - SYSTEM_STAR_X_PADDING));
+  const y = between(GAME_HEIGHT * SYSTEM_STAR_Y_PADDING, GAME_HEIGHT * (1 - SYSTEM_STAR_Y_PADDING));
+  // Stripes stay roughly level; the rest can be turned any way
+  const rotation = look.bands > 0 ? between(-0.35, 0.35, { floor: false }) : randomAngle();
+
+  // The gas the star has thrown off, around and behind it
+  if (look.envelope) {
+    drawCloud(ctx, {
+      x,
+      y,
+      width: radius * look.envelope.size,
+      height: radius * look.envelope.size * 0.9,
+      rotation: between(0, Math.PI, { floor: false }),
+      colors: look.envelope.colors,
+      opacity: look.envelope.opacity,
+      detail: 3,
+      threshold: 0.45
+    });
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalCompositeOperation = 'screen';
+
+  // Its light spreading out into space, wide and soft, and a tighter halo close to the edge
+  drawGlow(ctx, 0, 0, radius * look.glowRadius, look.glowColor, look.glowIntensity);
+  drawGlow(ctx, 0, 0, radius * SYSTEM_STAR_CLOSE_HALO_RADIUS, look.colors[1], look.glowIntensity * 0.8);
+
+  if (look.spikes) {
+    drawStarSpikes(ctx, radius, look.colors[2], look.spikes, between(0, Math.PI / 2, { floor: false }));
+  }
+
+  ctx.save();
+  ctx.rotate(rotation);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(renderStarSurface(look, radius), -radius, -radius, radius * 2, radius * 2);
+  ctx.restore();
+
+  // A flare: a bright, stretched burst of light rising from the edge
+  if (look.flareChance && Math.random() < look.flareChance) {
+    const angle = randomAngle();
+    ctx.translate(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    ctx.rotate(angle);
+    drawGlow(ctx, 0, 0, radius * 1.6, look.colors[2], 0.55, 0.4);
+    drawGlow(ctx, 0, 0, radius * 0.6, '#FFFFFF', 0.4, 0.6);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Thin spikes of light crossing at the star's centre, fading out toward their tips. Each is drawn twice, a wide
+ * faint one and a narrow bright one on top. They are drawn before the star itself, so they seem to come from behind it.
+ */
+function drawStarSpikes(
+  ctx: CanvasRenderingContext2D,
+  radius: number,
+  color: string,
+  spikes: NonNullable<SystemStarLook['spikes']>,
+  rotation: number
+): void {
+  const length = radius * spikes.length;
+
+  for (let i = 0; i < spikes.count; i++) {
+    ctx.save();
+    ctx.rotate(rotation + (i * Math.PI * 2) / spikes.count);
+
+    const gradient = ctx.createLinearGradient(0, 0, length, 0);
+    gradient.addColorStop(0, withAlpha(color, spikes.intensity));
+    gradient.addColorStop(0.35, withAlpha(color, spikes.intensity * 0.35));
+    gradient.addColorStop(1, withAlpha(color, 0));
+    ctx.fillStyle = gradient;
+
+    for (const width of [0.16, 0.14, 0.12, 0.1, 0.08, 0.06, 0.04]) {
+      ctx.beginPath();
+      ctx.moveTo(0, -radius * width);
+      ctx.lineTo(length, 0);
+      ctx.lineTo(0, radius * width);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+/**
+ * The surface of the star as a picture, made pixel by pixel: noise gives it boiling cells (or stripes, for a brown
+ * dwarf), the edge is darkened the way the edge of a real star looks, and the color comes from the star's palette.
+ * It is drawn once at a modest size and stretched, which keeps the surface soft.
+ */
+function renderStarSurface(look: SystemStarLook, radius: number): HTMLCanvasElement {
+  const size = Math.min(
+    SYSTEM_STAR_MAX_SPRITE_SIZE,
+    Math.max(SYSTEM_STAR_MIN_SPRITE_SIZE, Math.round(radius * SYSTEM_STAR_SPRITE_PIXELS_PER_UNIT))
+  );
+  const palette = look.colors.map(hexToRgb);
+  const noise = createNoise();
+  const warpNoise = createNoise();
+  const offsetX = between(0, 200);
+  const offsetY = between(0, 200);
+
+  // Storms on a striped star: a few oval patches, brighter than the stripe they are in
+  const storms =
+    look.bands > 0
+      ? Array.from({ length: Math.floor(between(1, 3)) }, () => ({
+          u: between(-0.5, 0.5, { floor: false }),
+          v: between(-0.55, 0.55, { floor: false }),
+          a: between(0.1, 0.22, { floor: false }),
+          b: between(0.05, 0.1, { floor: false })
+        }))
+      : [];
+
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const spriteCtx = sprite.getContext('2d')!;
+  const image = spriteCtx.createImageData(size, size);
+
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      const u = ((px + 0.5) / size) * 2 - 1;
+      const v = ((py + 0.5) / size) * 2 - 1;
+      const distance = Math.hypot(u, v);
+      const edge = 1 - smoothstep(1 - SYSTEM_STAR_EDGE_SOFTNESS, 1, distance);
+      if (edge <= 0.002) continue;
+
+      // 1 in the middle of the disc, 0 at its edge. The edge is darker, and cells look squeezed there.
+      const facing = Math.sqrt(Math.max(0, 1 - Math.min(1, distance) ** 2));
+      const limb = 1 - look.limbDarkening * (1 - facing);
+      const squeeze = 0.45 + 0.55 * facing;
+
+      const nx = (u / squeeze) * look.cellDetail * 0.5 + offsetX;
+      const ny = v * look.cellDetail * 0.5 + offsetY;
+      const warp = fractalNoise(warpNoise, nx * 0.6 + 9.1, ny * 0.6 + 4.7, 3);
+      let surface = fractalNoise(noise, nx + warp * 1.5, ny + warp * 1.5, 4);
+
+      if (look.bands > 0) {
+        // Stripes, wobbled by the noise so they aren't ruler-straight
+        const stripe = 0.5 + 0.5 * Math.sin((v + (warp - 0.5) * 0.35) * Math.PI * look.bands);
+        surface = stripe * 0.65 + surface * 0.35;
+
+        for (const storm of storms) {
+          const dx = (u - storm.u) / storm.a;
+          const dy = (v - storm.v) / storm.b;
+          surface += 0.45 * Math.max(0, 1 - (dx * dx + dy * dy));
+        }
+      }
+
+      const brightness = limb * (0.62 + look.cellContrast * (surface - 0.5));
+      const [r, g, b] = samplePalette(palette, brightness);
+
+      const index = (py * size + px) * 4;
+      image.data[index] = r * look.brightness;
+      image.data[index + 1] = g * look.brightness;
+      image.data[index + 2] = b * look.brightness;
+      image.data[index + 3] = edge * 255;
+    }
+  }
+
+  spriteCtx.putImageData(image, 0, 0);
+  return sprite;
+}
+
+function samplePalette(palette: readonly [number, number, number][], t: number): [number, number, number] {
+  const scaled = clamp01(t) * (palette.length - 1);
+  const index = Math.min(palette.length - 2, Math.floor(scaled));
+  const mix = scaled - index;
+  const from = palette[index];
+  const to = palette[index + 1];
+
+  return [from[0] + (to[0] - from[0]) * mix, from[1] + (to[1] - from[1]) * mix, from[2] + (to[2] - from[2]) * mix];
 }

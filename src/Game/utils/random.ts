@@ -38,6 +38,10 @@ export function between(min: number, max: number, config: Partial<BetweenConfig>
 }
 
 export function choose<T>(array: T[], seed?: number): T {
+  if (array.length === 0) {
+    throw new Error('Cannot choose randomly from an empty array.');
+  }
+
   if (array.length === 1) {
     return array[0];
   }
@@ -56,6 +60,22 @@ export function chooseMultiple<T>(array: T[], amount: number): T[] {
   }
 
   return ret;
+}
+
+export function chooseByChance<T extends string>(map: Record<T, number>): T {
+  let chance = Math.random();
+
+  for (const entry of Object.entries(map)) {
+    const item = entry[0] as T;
+    const itemChance = entry[1] as number;
+
+    if (chance < itemChance) {
+      return item;
+    }
+    chance -= itemChance;
+  }
+
+  return choose(Object.keys(map) as T[]);
 }
 
 export function chance(chance = 0.5): boolean {

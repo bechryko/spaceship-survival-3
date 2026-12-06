@@ -49,11 +49,12 @@ export interface GameBackgroundStarsConfig {
 }
 
 export interface GameBackgroundFeatureConfig {
-  nebulaChance?: number;
+  pulsarChance?: number;
+  supernovaChance?: number;
   galaxyChance?: number;
   twinGalaxiesChance?: number;
-  supernovaChance?: number;
-  pulsarChance?: number;
+  systemStarChance?: number;
+  nebulaChance?: number;
   cosmicDustChance?: number;
   cosmicDustMinAmount?: number;
   cosmicDustMaxAmount?: number;
@@ -69,12 +70,13 @@ export const normalGameConfig: GameConfig = {
       tints: ['#ffffff', '#cfe3ff', '#fff1c9', '#ffecf6']
     },
     feature: {
-      nebulaChance: 0.35,
-      galaxyChance: 0.15,
-      twinGalaxiesChance: 0.075,
-      supernovaChance: 0.025,
       pulsarChance: 0.01,
-      cosmicDustChance: 1,
+      supernovaChance: 0.025,
+      galaxyChance: 0.125,
+      twinGalaxiesChance: 0.075,
+      systemStarChance: 0.2,
+      nebulaChance: 0.28,
+      cosmicDustChance: 0.36, // so the sum is 1
       cosmicDustMinAmount: 2,
       cosmicDustMaxAmount: 4
     }
@@ -137,7 +139,13 @@ export const asteroidDiscoveryGameConfig: GameConfig = {
     magneticAsteroidBlueprint,
     opalAsteroidBlueprint,
     platinumAsteroidBlueprint
-  ]
+  ],
+  background: {
+    ...normalGameConfig.background,
+    feature: {
+      systemStarChance: 1
+    }
+  }
 };
 
 export const cosmicGiftsChristmasGameConfig: GameConfig = {
@@ -152,16 +160,7 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
       count: 180,
       tints: ['#ffffff', '#cfe3ff', '#a8ccfd']
     },
-    feature: {
-      nebulaChance: 0.35,
-      galaxyChance: 0.15,
-      twinGalaxiesChance: 0.075,
-      supernovaChance: 0.025,
-      pulsarChance: 0.01,
-      cosmicDustChance: 1,
-      cosmicDustMinAmount: 2,
-      cosmicDustMaxAmount: 4
-    }
+    feature: normalGameConfig.background.feature
   },
   level1AsteroidBlueprints: [regularChristmasAsteroidBlueprint],
   level2AsteroidBlueprints: [iceAsteroidBlueprint],

@@ -5,19 +5,21 @@ import { withAlpha } from '../utils';
 import { Star } from './background';
 import { backgroundGlobalConstants } from './background-global-constants';
 
-const BACKGROUND_FEATURE_OPACITY = 0.9;
-
 export function drawBackground(ctx: CanvasRenderingContext2D, state: GameState): void {
   ctx.fillStyle = state.visual.backgroundColor;
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
+  if (state.visual.drawFeatureAfterStars) {
+    drawStars(ctx, state.visual.stars);
+  }
+
   ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = BACKGROUND_FEATURE_OPACITY;
   ctx.drawImage(state.visual.backgroundFeatureImage, 0, 0, GAME_WIDTH, GAME_HEIGHT);
   ctx.restore();
 
-  drawStars(ctx, state.visual.stars);
+  if (!state.visual.drawFeatureAfterStars) {
+    drawStars(ctx, state.visual.stars);
+  }
 
   if (state.globalEffects.snowfall) {
     drawSnowfall(ctx, state.globalEffects.snowfall, 'back');

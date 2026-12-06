@@ -1,7 +1,7 @@
 import { Settings } from 'spaceship-survival-3/context';
 import { loadHighscores } from 'spaceship-survival-3/localstorage';
 import { createStars, initBackgroundFeatures, Star } from '../background';
-import { GameBackgroundConfig, GameBackgroundFeatureConfig, GameConfig } from '../game-config';
+import { GameBackgroundConfig, GameConfig } from '../game-config';
 import { createGlobalEffectsState } from '../global-effects';
 import { AbilityClass, createSpaceships, SpecialAbilityId } from '../spaceships';
 import { between, choose, darken, initCanvas } from '../utils';
@@ -43,7 +43,7 @@ export function createGameState(
     asteroidBlueprints: {
       level1: choose(gameConfig.level1AsteroidBlueprints),
       level2: choose(gameConfig.level2AsteroidBlueprints),
-      level3: choose(gameConfig.level3AsteroidBlueprints)
+      level3: gameConfig.level3AsteroidBlueprints.length > 0 ? choose(gameConfig.level3AsteroidBlueprints) : undefined
     },
     asteroidSpawnChances: gameConfig.asteroidSpawnChances,
     asteroidWaveLevels: gameConfig.asteroidWaveLevels,
@@ -52,11 +52,7 @@ export function createGameState(
     asteroids: [],
     entities: [],
     globalEffects: createGlobalEffectsState(gameConfig, playerLoadoutConfig, settings),
-    visual: {
-      backgroundColor: getRandomBackgroundColor(gameConfig.background),
-      backgroundFeatureImage: createUtilityCanvas(gameConfig.background.feature, settings, stars),
-      stars
-    },
+    visual: initVisuals(gameConfig.background, settings, stars),
     spawnTimer: {
       spawnTime: 0,
       timer: 0,
@@ -70,6 +66,19 @@ export function createGameState(
   };
 }
 
+function initVisuals(config: GameBackgroundConfig, settings: Settings, stars: Star[]): GameState['visual'] {
+  const canvas = document.createElement('canvas');
+  initCanvas(canvas, settings);
+  const drawBeforeStars = initBackgroundFeatures(canvas, config.feature, stars);
+
+  return {
+    backgroundColor: getRandomBackgroundColor(config),
+    drawFeatureAfterStars: !drawBeforeStars,
+    backgroundFeatureImage: canvas,
+    stars
+  };
+}
+
 function getRandomBackgroundColor(config: GameBackgroundConfig): string {
   const baseColor = choose(config.baseColors);
   if (!config.maxBaseColorDarkenRate) {
@@ -79,19 +88,6 @@ function getRandomBackgroundColor(config: GameBackgroundConfig): string {
   const darkenRate = between(0, config.maxBaseColorDarkenRate, { floor: false });
   const color = darken(baseColor, darkenRate);
   return color;
-}
-
-function createUtilityCanvas(
-  config: GameBackgroundFeatureConfig | undefined,
-  settings: Settings,
-  stars: Star[]
-): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-
-  initCanvas(canvas, settings);
-  initBackgroundFeatures(canvas, config, stars);
-
-  return canvas;
 }
 
 export interface FpsCounter {
