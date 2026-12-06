@@ -61,6 +61,10 @@ export function createGameState(
       spawnTime: 0,
       timer: 0,
       asteroidWaveSpawn: -1
+    },
+    debug: {
+      hudVisible: settings.debugMode,
+      keysVisible: false
     }
   };
 }

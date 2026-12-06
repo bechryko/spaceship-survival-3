@@ -28,6 +28,10 @@ export interface GameState {
     backgroundFeatureImage: HTMLCanvasElement;
     stars: Star[];
   };
+  debug: {
+    hudVisible: boolean;
+    keysVisible: boolean;
+  };
 }
 
 export enum GameStatus {

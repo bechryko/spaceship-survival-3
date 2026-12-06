@@ -5,6 +5,7 @@ import { NavLink, useSearchParams } from 'react-router';
 import { OptionStepper, ToggleSwitch } from 'spaceship-survival-3/components';
 import { Settings, useSettings } from 'spaceship-survival-3/context';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
+import { isDevMode } from 'spaceship-survival-3/is-dev-mode';
 import { menuKeybinds } from '../menu-keybinds';
 import ControlsTab from './ControlsTab/ControlsTab';
 
@@ -140,16 +141,13 @@ export default function Settings() {
               checked={settings.showFps}
               onChange={checked => updateSetting('showFps', checked)}
             />
-            <ToggleSwitch
-              label="Debug statistics"
-              checked={settings.debugStatistics}
-              onChange={checked => updateSetting('debugStatistics', checked)}
-            />
-            <ToggleSwitch
-              label="Debug controls"
-              checked={settings.debugControls}
-              onChange={checked => updateSetting('debugControls', checked)}
-            />
+            {isDevMode && (
+              <ToggleSwitch
+                label="Debug Mode"
+                checked={settings.debugMode}
+                onChange={checked => updateSetting('debugMode', checked)}
+              />
+            )}
           </>
         )}
 

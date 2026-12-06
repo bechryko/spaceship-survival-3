@@ -23,8 +23,7 @@ const settingsSchema: Schema = {
   resolutionMultiplier: [1, 2, 4],
   difficultyMilestoneNoticeDuration: [0, 2, 3, 4, 5],
   showFps: 'boolean',
-  debugControls: 'boolean',
-  debugStatistics: 'boolean',
+  debugMode: 'boolean',
 
   controls: {
     pauseResume: 'string',
@@ -50,6 +49,9 @@ const settingsSchema: Schema = {
     },
 
     debug: {
+      toggleHud: 'string',
+      toggleKeys: 'string',
+      extraExtraSlowGameSpeed: 'string',
       extraSlowGameSpeed: 'string',
       slowGameSpeed: 'string',
       normalGameSpeed: 'string',

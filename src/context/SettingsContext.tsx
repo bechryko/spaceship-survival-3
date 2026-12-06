@@ -6,8 +6,7 @@ export interface Settings {
   resolutionMultiplier: number;
   difficultyMilestoneNoticeDuration: number;
   showFps: boolean;
-  debugControls: boolean;
-  debugStatistics: boolean;
+  debugMode: boolean;
   controls: ControlsSettings;
 }
 
@@ -18,6 +17,9 @@ export interface ControlsSettings {
   player1: PlayerControlsSettings;
   player2: PlayerControlsSettings;
   debug: {
+    toggleHud: string;
+    toggleKeys: string;
+    extraExtraSlowGameSpeed: string;
     extraSlowGameSpeed: string;
     slowGameSpeed: string;
     normalGameSpeed: string;
@@ -64,6 +66,9 @@ export const defaultControls: ControlsSettings = {
     specialAbility: 'Numpad0'
   },
   debug: {
+    toggleHud: 'KeyJ',
+    toggleKeys: 'KeyK',
+    extraExtraSlowGameSpeed: 'KeyB',
     extraSlowGameSpeed: 'KeyN',
     slowGameSpeed: 'KeyM',
     normalGameSpeed: 'Comma',
@@ -76,8 +81,7 @@ export const defaultSettings: Settings = {
   resolutionMultiplier: 2,
   difficultyMilestoneNoticeDuration: 3,
   showFps: false,
-  debugControls: false,
-  debugStatistics: false,
+  debugMode: false,
   controls: defaultControls
 };
 

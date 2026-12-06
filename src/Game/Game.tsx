@@ -57,8 +57,9 @@ function checkGameConfigAndLoadout(gameConfig?: GameConfig, navigationState?: an
 
 const DEBUG_EXTRA_FAST_GAME_SPEED = 5;
 const DEBUG_FAST_GAME_SPEED = 2;
-const DEBUG_SLOW_GAME_SPEED = 0.1;
-const DEBUG_EXTRA_SLOW_GAME_SPEED = 0.04;
+const DEBUG_SLOW_GAME_SPEED = 0.25;
+const DEBUG_EXTRA_SLOW_GAME_SPEED = 0.1;
+const DEBUG_EXTRA_EXTRA_SLOW_GAME_SPEED = 0.04;
 
 export default function Game() {
   const navigationState = useLocation().state;
@@ -179,8 +180,14 @@ export default function Game() {
         });
       }
 
-      if (settings.debugControls) {
+      if (settings.debugMode) {
         switch (event.code) {
+          case settings.controls.debug.toggleHud:
+            state.debug.hudVisible = !state.debug.hudVisible;
+            break;
+          case settings.controls.debug.toggleKeys:
+            state.debug.keysVisible = !state.debug.keysVisible;
+            break;
           case settings.controls.debug.extraFastGameSpeed:
             state.speed = DEBUG_EXTRA_FAST_GAME_SPEED;
             break;
@@ -195,6 +202,9 @@ export default function Game() {
             break;
           case settings.controls.debug.extraSlowGameSpeed:
             state.speed = DEBUG_EXTRA_SLOW_GAME_SPEED;
+            break;
+          case settings.controls.debug.extraExtraSlowGameSpeed:
+            state.speed = DEBUG_EXTRA_EXTRA_SLOW_GAME_SPEED;
             break;
         }
       }

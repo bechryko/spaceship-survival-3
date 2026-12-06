@@ -67,7 +67,7 @@ export default function ControlsTab({ controls, onChange }: Props) {
   const isControlGroupVisible = (groupId: SettingsControlGroup) => {
     switch (groupId) {
       case SettingsControlGroup.DEBUG:
-        return settings.debugControls;
+        return settings.debugMode;
       default:
         return true;
     }
