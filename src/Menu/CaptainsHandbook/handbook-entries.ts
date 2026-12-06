@@ -10,7 +10,8 @@ import {
   AbilityAlmanac,
   AbilityClass,
   spaceshipGlobalConstants,
-  specialAbilityDataMap
+  specialAbilityDataMap,
+  SpecialAbilityId
 } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';
@@ -284,7 +285,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'The most common rock: brown and steady. But in a group, very deadly.',
       stats: [
         { label: 'Level', value: '1' },
-        { label: 'Size', value: 'normal' },
+        { label: 'Size', value: 'Normal' },
         { label: 'Special behavior', value: 'None' }
       ],
       sections: [
@@ -304,7 +305,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'A pale blue rock that sheds pieces as it falls and shatters when destroyed.',
       stats: [
         { label: 'Level', value: '2' },
-        { label: 'Size', value: 'normal - larger' },
+        { label: 'Size', value: 'Normal - Larger' },
         { label: 'Special behavior', value: 'Sheds ice, splits when destroyed' }
       ],
       sections: [
@@ -332,7 +333,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       summary: 'A rock consisting overwhelmingly of an iron-nickel alloy that cannot be destroyed by any weapon.',
       stats: [
         { label: 'Level', value: '2' },
-        { label: 'Size', value: 'smaller' },
+        { label: 'Size', value: 'Smaller' },
         { label: 'Special behavior', value: 'Indestructible, blocks laser beam' }
       ],
       sections: [
@@ -348,6 +349,150 @@ function getAsteroidEntries(): HandbookEntry[] {
           paragraphs: [
             'The only thing that is good against an Iron asteroid is a push. Blasts from a bomb and the stream of the plasma jet can shove them aside, and the shockwave can slow them down. Otherwise, the answer is simply to steer around them.',
             'Because they cannot be removed, an Iron asteroid that you let fall past the ship is gone for good, so patience and positioning are better than trying to out-fight one.'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.STARGRAZING,
+      group,
+      name: 'Stargrazing asteroid',
+      iconId: 'stargrazing',
+      summary: 'An asteroid that flew so close to a star, that it built up speed. A lot of speed.',
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Small' },
+        { label: 'Special behavior', value: 'Very fast, has a warning glow' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            `Stargrazing asteroids are so fast that they are impossible to dodge. They can be shot with a perfectly timed projectile, but the only real opportunity to survive such an asteroid is its warning glow. ${asteroidGlobalConstants.stargrazingAsteroid.delay} seconds before its arrival you can see a bright glow at the top, which signals its approach, to move out of the way or prepare your reflexes.`
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            "Stargrazing asteroids are very hard to hit with projectiles, but a laser or a shield can be very efficient against them. If you don't have any of them, prepare to move sideways any moment you see a glow above you!"
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.ACTIVE,
+      group,
+      name: 'Active asteroid',
+      iconId: 'active',
+      summary: 'An asteroid full of gas ready to blow out at any moment.',
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Normal' },
+        { label: 'Special behavior', value: 'Blows gas' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Active asteroids look very similar to regular asteroids, only their color is slightly more greenish. Their main danger however becomes apparent the moment gas bursts out of its surface.',
+            'The gas blows away nearby asteroids, projectiles and spaceships sideways, making it very dangerous when flying in thin corridors between asteroids. It also blows itself back, creating actual clusters of moving asteroids around your ship.'
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            "The best solution is of course to stay away from Active asteroids, but most of the time it's not feasible. But the farther your ship is from the asteroid the weaker the blow is, so if you have to stay in its range, stay as far away from it as possible. And if it blows you away, you can still fly backwards to mitigate the blow's speed.",
+            `The ${specialAbilityDataMap[SpecialAbilityId.SHIELD_GENERATOR].name} protects you from the blow, however ${specialAbilityDataMap[SpecialAbilityId.SHIELD_TUNNEL].name}s have no such protection.`,
+            'Sometimes even Active asteroids can create paths for you to navigate, as they blow away other asteroids in the way as well.'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.MAGNETIC,
+      group,
+      name: 'Magnetic asteroid',
+      iconId: 'magnetic',
+      summary: 'A huge magnet that can redirect asteroids or even your weapons.',
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Normal - Smaller' },
+        { label: 'Special behavior', value: 'Attracts metals and magnets, disrupts probes' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Magnetic asteroids are close to normal sized asteroids with a bit of orange color. They are strong magnets, which mean they attract each other, Iron asteroids or projectiles made with metal, like rockets or probes. They can even mess up the work and signal of the latter.',
+            "Fortunately, your spaceship is protected from magnetic fields, so a Magnetic asteroids can't mess with that.",
+            'After being gone at the bottom of the screen they still attract metals for a short time as their magnetic properties are very strong.'
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            'Be mindful of their trajectory! They are moving towards each other, so get out of their way if you see more of them appear!',
+            'With multiple Magnetic asteroids they are moving towards a common cluster which usually happen to be in the center, so staying on the sides while having Magnetic asteroids can be a good strategy.'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.OPAL,
+      group,
+      name: 'Opal asteroid',
+      iconId: 'opal',
+      summary: "A huge rock with twinkling rainbow veins - that's opal crystal.",
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Larger' },
+        { label: 'Special behavior', value: 'Reflects light on the screen' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            'Opal asteroids are large and black rocks with little opal veins that twinkle with the colors of a rainbow. But the veins have to good reflective abilities that it shines light directly on the screen, blinding certain parts of it as the asteroids moves.'
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            "Destroying or pushing an Opal asteroid out of the screen is a top priority if you feel the reflected light is blinding you and you can't see what's coming for you. Pushing a bit sideways can help too, as it can move the reflection out of the way too.",
+            'The light reflection can cover the ability HUD with your cooldowns too, so keep them roughly in your mind!'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.PLATINUM,
+      group,
+      name: 'Platinum asteroid',
+      iconId: 'platinum',
+      summary: "A huge rock with twinkling rainbow veins - that's opal crystal.",
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Normal' },
+        { label: 'Special behavior', value: 'Breaks into pieces when destroyed' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            `Platinum asteroids are just normal asteroids with a lighter, slightly blueish color. However, when destroyed, it shatters into small platinum pieces that can be collected and stored in your spaceship's cargo storage. A piece weighs between ${asteroidGlobalConstants.platinum.pieceMinWeight} and ${asteroidGlobalConstants.platinum.pieceMaxWeight} kgs.`,
+            `Having platinum pieces in your cargo is continuously giving bonus score, but the weight is slowing down the spaceship's movement - 1% for each ${1 / spaceshipGlobalConstants.cargoScoring.platinumKgBonusScore} kgs.`
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            'Avoiding platinum pieces can be tricky in crowded situations, but it is not always necessary: collecting a few hundred kgs of platinum is not slowing much, and gives you score. It is not the end of the world to collect a few pieces.',
+            'As the platinum is giving bonus score, it can be a strategy to try to achieve high scores with collecting many platinum pieces and trying to deal with asteroids with the reduced movement speed. But prepare with a loadout that can handle the slower movement!'
           ],
           isList: true
         }

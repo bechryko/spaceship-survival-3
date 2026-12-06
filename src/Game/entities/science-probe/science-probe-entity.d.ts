@@ -20,6 +20,7 @@ export interface ScienceProbe {
   attach: Point;
   analysisTime: number;
   analysisProgress: number;
+  analysisFreezeTime: number;
   lostTime: number;
 }
 

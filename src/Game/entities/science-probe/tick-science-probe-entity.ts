@@ -3,14 +3,21 @@ import { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
 import { Point } from 'spaceship-survival-3/Game/models';
 import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
-import { clamp01 } from 'spaceship-survival-3/Game/utils';
+import { between, chance, clamp01 } from 'spaceship-survival-3/Game/utils';
 import { EntityType } from '../entity-type';
 import { findFirstContact, getDistanceToAsteroid } from '../hit-tests';
 import type { ScienceProbe } from './science-probe-entity';
 
 const PROBE_ATTACH_RADIUS = 15;
 const PROBE_ACCELERATION = 200;
-const PROBE_KNOWLEDGE_GIVER_ASTEROIDS = new Set([AsteroidType.REGULAR, AsteroidType.ICE, AsteroidType.IRON]);
+const PROBE_KNOWLEDGE_NOT_GIVER_ASTEROIDS = new Set([AsteroidType.ICE_SHARD, AsteroidType.CHRISTMAS_BULB]);
+
+const PROBE_ANALYSIS_FREEZE_INTERVAL = 0.25;
+const PROBE_ANALYSIS_FREEZE_CHANCE = 0.5;
+const PROBE_ANALYSIS_FREEZE_MIN_TIME = 0.2;
+const PROBE_ANALYSIS_FREEZE_MAX_TIME = 0.5;
+
+const MAGNETIC_ASTEROID_SIGNAL_INTERFERENCE_CHANCE = 0.5;
 
 export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTime: number): void {
   const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
@@ -80,13 +87,37 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
       }
 
       [probe.x, probe.y] = fromAsteroidSpace(target, probe.attach); // ride along with the asteroid
-      probe.analysisProgress += deltaTime;
+
+      const previousAnalysisProgress = probe.analysisProgress;
+      if (probe.analysisFreezeTime === 0) {
+        probe.analysisProgress += deltaTime;
+      } else {
+        const remainingTime = deltaTime - probe.analysisFreezeTime;
+        probe.analysisFreezeTime = Math.max(0, probe.analysisFreezeTime - deltaTime);
+        if (remainingTime > 0) {
+          probe.analysisProgress += remainingTime;
+        }
+      }
+
+      if (
+        target.type === AsteroidType.MAGNETIC &&
+        Math.floor(previousAnalysisProgress / PROBE_ANALYSIS_FREEZE_INTERVAL) !==
+          Math.floor(probe.analysisProgress / PROBE_ANALYSIS_FREEZE_INTERVAL) &&
+        chance(PROBE_ANALYSIS_FREEZE_CHANCE)
+      ) {
+        probe.analysisFreezeTime = between(PROBE_ANALYSIS_FREEZE_MIN_TIME, PROBE_ANALYSIS_FREEZE_MAX_TIME, {
+          floor: false
+        });
+      }
 
       if (probe.analysisProgress >= probe.analysisTime) {
         target.data.isAnalyzed = true;
         destroyAsteroid(target, state);
 
-        if (PROBE_KNOWLEDGE_GIVER_ASTEROIDS.has(target.type)) {
+        if (
+          !PROBE_KNOWLEDGE_NOT_GIVER_ASTEROIDS.has(target.type) &&
+          (target.type !== AsteroidType.MAGNETIC || !chance(MAGNETIC_ASTEROID_SIGNAL_INTERFERENCE_CHANCE))
+        ) {
           probe.owner.asteroidKnowledge++;
         }
 

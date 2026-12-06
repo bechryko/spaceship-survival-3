@@ -7,5 +7,8 @@ export const entityGlobalConstants = {
     height: 100,
     shatterDuration: 1,
     cornerRadius: 10
+  },
+  platinumPiece: {
+    weightSizeMultiplier: 0.03
   }
 } as const;

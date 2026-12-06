@@ -13,7 +13,7 @@ export function getAsteroidPolygon(asteroid: Asteroid): Point[] {
 }
 
 /** Where a ray from the middle of the asteroid, at `angle`, leaves its outline. Both are in unit space. */
-export function getOutlinePoint(shape: readonly Point[], angle: number): Point {
+export function getOutlinePoint(shape: readonly Point[], angle: number): { point: Point; distance: number } {
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
   let nearest = Infinity;
@@ -33,5 +33,37 @@ export function getOutlinePoint(shape: readonly Point[], angle: number): Point {
   }
 
   const distance = Number.isFinite(nearest) ? nearest : 1;
-  return [dx * distance, dy * distance];
+  return { point: [dx * distance, dy * distance], distance };
+}
+
+/**
+ * How far a ray from (originX, originY) in the direction (directionX, directionY) goes before it leaves the rock,
+ * or Infinity if it doesn't hit the outline.
+ */
+export function distanceToOutline(
+  shape: readonly Point[],
+  originX: number,
+  originY: number,
+  directionX: number,
+  directionY: number
+): number {
+  let nearest = Infinity;
+
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const [ax, ay] = shape[j];
+    const edgeX = shape[i][0] - ax;
+    const edgeY = shape[i][1] - ay;
+    const denominator = directionX * edgeY - directionY * edgeX;
+    if (Math.abs(denominator) < 1e-9) continue;
+
+    const toEdgeX = ax - originX;
+    const toEdgeY = ay - originY;
+    const distance = (toEdgeX * edgeY - toEdgeY * edgeX) / denominator; // along the ray
+    const position = (toEdgeX * directionY - toEdgeY * directionX) / denominator; // along the edge, 0 to 1
+    if (distance > 1e-6 && position >= 0 && position <= 1) {
+      nearest = Math.min(nearest, distance);
+    }
+  }
+
+  return nearest;
 }

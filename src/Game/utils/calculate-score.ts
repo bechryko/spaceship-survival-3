@@ -20,11 +20,12 @@ export function calculateScore(state: GameState): number {
     scoreFromKnowledge += Math.floor(player.asteroidKnowledge / KNOWLEDGE_SCORE_BULK) * KNOWLEDGE_SCORE_AMOUNT;
   });
 
-  return (
-    scoreFromAsteroidSpawning +
-    scoreFromAsteroidsDestroyed +
-    scoreFromAbilitiesUsed +
-    scoreFromGiftsCollected +
-    scoreFromKnowledge
+  return Math.floor(
+    statistics.bonusScore +
+      scoreFromAsteroidSpawning +
+      scoreFromAsteroidsDestroyed +
+      scoreFromAbilitiesUsed +
+      scoreFromGiftsCollected +
+      scoreFromKnowledge
   );
 }

@@ -6,6 +6,7 @@ import { tickChristmasGift } from './christmas-gift/tick-christmas-gift-entity';
 import { tickExplosion } from './explosion/tick-explosion-entity';
 import { tickLaser } from './laser/tick-laser-entity';
 import { tickPlasmaJet } from './plasma-jet/tick-plasma-jet';
+import { tickPlatinumPiece } from './platinum-piece/tick-platinum-piece';
 import { tickRocket } from './rocket/tick-rocket-entity';
 import { tickScienceProbe } from './science-probe/tick-science-probe-entity';
 import { tickShieldTunnel } from './shield-tunnel/tick-shield-tunnel';
@@ -42,6 +43,11 @@ export function tickEntities(state: GameState, deltaTime: number): void {
       case EntityType.SHIELD_TUNNEL:
         tickShieldTunnel(entity, state, deltaTime);
         break;
+      case EntityType.PLATINUM_PIECE:
+        tickPlatinumPiece(entity, state, deltaTime);
+        break;
+
+      // Christmas event
       case EntityType.CHRISTMAS_GIFT:
         tickChristmasGift(entity, state, deltaTime);
         break;

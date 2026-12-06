@@ -6,7 +6,7 @@ import { useSettings } from 'spaceship-survival-3/context';
 import { forceRedirect, Page, useCustomNavigation } from 'spaceship-survival-3/hooks';
 import { Highscores, loadHighscores, saveHighscores } from 'spaceship-survival-3/localstorage';
 import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
-import { drawAsteroid, tickAsteroids } from './asteroids';
+import { drawAsteroids, tickAsteroids } from './asteroids';
 import { drawBackground, tickStars } from './background';
 import { createFpsCounter, createGameState, drawHUD, GameStatus, PlayerLoadoutConfig, tickFps } from './core';
 import { drawEntities, tickEntities } from './entities';
@@ -256,13 +256,7 @@ export default function Game() {
       const { time } = state.statistics;
 
       drawBackground(ctx, state);
-      for (const asteroid of state.asteroids) {
-        if (!asteroid.active) {
-          continue;
-        }
-
-        drawAsteroid(ctx, asteroid);
-      }
+      drawAsteroids(ctx, state);
       drawEntities(ctx, state.entities, time);
       drawSpaceships(ctx, state.players, time);
       drawGlobalEffects(ctx, state);

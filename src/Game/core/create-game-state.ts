@@ -34,6 +34,7 @@ export function createGameState(
     speed: 1,
     statistics: {
       time: 0,
+      bonusScore: 0,
       asteroidsSpawned: 0,
       asteroidsDestroyed: 0,
       abilitiesUsed: 0,

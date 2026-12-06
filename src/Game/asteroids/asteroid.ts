@@ -2,10 +2,20 @@ import { Circle, HSLColor, Point } from '../models';
 import { AsteroidShape } from './asteroid-hitbox';
 
 export enum AsteroidType {
+  // Level 1
   REGULAR = 'regular',
+
+  // Level 2
   ICE = 'ice',
-  ICE_SHARD = 'ice-shard',
   IRON = 'iron',
+  STARGRAZING = 'stargrazing',
+  ACTIVE = 'active',
+  MAGNETIC = 'magnetic',
+  OPAL = 'opal',
+  PLATINUM = 'platinum',
+
+  // Non-primary
+  ICE_SHARD = 'ice-shard',
 
   // Christmas event
   CHRISTMAS_SNOWBALL = 'christmas:snowball',
@@ -19,10 +29,17 @@ export interface Asteroid {
   r: number;
   velocity: number;
   velocityHorizontal: number;
+  animationClock: number;
   angle: number;
   shape: AsteroidShape;
   craters: readonly Circle[];
   color: HSLColor<number>;
+  glow?: {
+    innerRadiusMultiplier: number;
+    radiusMultiplier: number;
+    color: HSLColor<number>;
+  };
+  verticalCullRadiusMultiplier: number;
   active: boolean;
   data: AsteroidData;
 }
@@ -30,8 +47,38 @@ export interface Asteroid {
 export interface AsteroidData {
   iceShardBreakOffTimer?: number;
   isAnalyzed?: boolean;
+  activity?: ActiveAsteroidActivity;
+  opalState?: OpalState;
   christmasLights?: ChristmasLights[];
   snowballLook?: SnowballLook;
+}
+
+export interface ActiveAsteroidActivity {
+  isVenting: boolean;
+  age: number;
+  duration: number;
+  angle: number;
+  seed: number;
+}
+
+export type OpalPhase = 'quiet' | 'glinting' | 'shining';
+
+export interface OpalState {
+  veins?: OpalVeinSegment[];
+  phase: OpalPhase;
+  timer: number;
+  seed: number;
+}
+
+export interface OpalVeinSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  distance: number;
+  hueOffset: number;
+  phase: number;
+  width: number;
 }
 
 // =====================================================================================

@@ -1,24 +1,52 @@
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
-import { forEachAbility } from '../utils';
+import { clamp, forEachAbility } from '../utils';
 import { SpecialAbilityId } from './abilities';
 import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
+  const isBonusScoring =
+    Math.floor(state.statistics.time / spaceshipGlobalConstants.cargoScoring.scoringInterval) !==
+    Math.floor((state.statistics.time - deltaTime) / spaceshipGlobalConstants.cargoScoring.scoringInterval);
+
   for (const player of state.players) {
     tickSpaceship(player, deltaTime);
+
+    if (isBonusScoring) {
+      state.statistics.bonusScore += calculateSpaceshipBonusScoring(player);
+    }
   }
 }
+
+function calculateSpaceshipBonusScoring(spaceship: Spaceship): number {
+  if (!spaceship.cargo) {
+    return 0;
+  }
+
+  return spaceship.cargo.platinum * spaceshipGlobalConstants.cargoScoring.platinumKgBonusScore;
+}
+
+const SPACESHIP_HORIZONTAL_VELOCITY_DECREASE = 500;
 
 function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
   if (spaceship.alive) {
     const dir = Number(spaceship.controls.right) - Number(spaceship.controls.left);
-    const halfWidth = spaceship.shape.width / 2;
-
     spaceship.x += dir * calculateSpaceshipSpeed(spaceship) * deltaTime;
-    spaceship.x = Math.max(halfWidth, Math.min(GAME_WIDTH - halfWidth, spaceship.x));
+
+    const horizontalDir = Math.sign(spaceship.velocityHorizontal);
+    if (horizontalDir !== 0) {
+      spaceship.x += spaceship.velocityHorizontal * deltaTime;
+      spaceship.velocityHorizontal -= horizontalDir * SPACESHIP_HORIZONTAL_VELOCITY_DECREASE * deltaTime;
+
+      if (Math.sign(spaceship.velocityHorizontal) !== horizontalDir) {
+        spaceship.velocityHorizontal = 0;
+      }
+    }
+
+    const halfWidth = spaceship.shape.width / 2;
+    spaceship.x = clamp(spaceship.x, halfWidth, GAME_WIDTH - halfWidth);
 
     maintainPermanentEffects(spaceship);
 
@@ -56,6 +84,10 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
 
   if (findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)) {
     speed *= spaceshipGlobalConstants.strongerEngines.movementSpeedMultiplier;
+  }
+
+  if (spaceship.cargo) {
+    speed *= 1 - (spaceship.cargo.platinum / spaceshipGlobalConstants.cargoSpeedPercentDecreasePerKilos) * 0.01;
   }
 
   return speed;

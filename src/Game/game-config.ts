@@ -1,10 +1,15 @@
 import {
+  activeAsteroidBlueprint,
   AsteroidBlueprint,
   iceAsteroidBlueprint,
   ironAsteroidBlueprint,
+  magneticAsteroidBlueprint,
+  opalAsteroidBlueprint,
+  platinumAsteroidBlueprint,
   regularAsteroidBlueprint,
   regularChristmasAsteroidBlueprint,
-  snowballChristmasAsteroidBlueprint
+  snowballChristmasAsteroidBlueprint,
+  stargrazingAsteroidBlueprint
 } from './asteroids';
 import { AsteroidSpawnChance, AsteroidWaveLevel } from './core';
 
@@ -75,7 +80,15 @@ export const normalGameConfig: GameConfig = {
     }
   },
   level1AsteroidBlueprints: [regularAsteroidBlueprint],
-  level2AsteroidBlueprints: [iceAsteroidBlueprint, ironAsteroidBlueprint],
+  level2AsteroidBlueprints: [
+    iceAsteroidBlueprint,
+    ironAsteroidBlueprint,
+    stargrazingAsteroidBlueprint,
+    activeAsteroidBlueprint,
+    magneticAsteroidBlueprint,
+    opalAsteroidBlueprint,
+    platinumAsteroidBlueprint
+  ],
   level3AsteroidBlueprints: [],
   asteroidSpawnChances: [
     {
@@ -114,6 +127,17 @@ export const normalGameConfig: GameConfig = {
     175: 'Bigger rocks detected!',
     200: 'Even larger waves approaching!'
   }
+};
+
+export const asteroidDiscoveryGameConfig: GameConfig = {
+  ...normalGameConfig,
+  level2AsteroidBlueprints: [
+    stargrazingAsteroidBlueprint,
+    activeAsteroidBlueprint,
+    magneticAsteroidBlueprint,
+    opalAsteroidBlueprint,
+    platinumAsteroidBlueprint
+  ]
 };
 
 export const cosmicGiftsChristmasGameConfig: GameConfig = {

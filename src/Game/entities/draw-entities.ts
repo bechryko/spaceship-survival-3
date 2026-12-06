@@ -6,6 +6,7 @@ import { drawChristmasGift } from './christmas-gift/draw-christmas-gift-entity';
 import { drawExplosion } from './explosion/draw-explosion-entity';
 import { drawLaser } from './laser/draw-laser-entity';
 import { drawPlasmaJet } from './plasma-jet/draw-plasma-jet';
+import { drawPlatinumPiece } from './platinum-piece/draw-platinum-piece';
 import { drawRocket } from './rocket/draw-rocket-entity';
 import { drawScienceProbe } from './science-probe/draw-science-probe-entity';
 import { drawShieldTunnel } from './shield-tunnel/draw-shield-tunnel';
@@ -17,6 +18,7 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
   [EntityType.LASER]: 0,
   [EntityType.BOMB]: 0,
   [EntityType.SCIENCE_PROBE]: 0,
+  [EntityType.PLATINUM_PIECE]: 0,
 
   // Layer 1: Large player-effects
   [EntityType.PLASMA_JET]: 1,
@@ -63,6 +65,11 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
         case EntityType.SHIELD_TUNNEL:
           drawShieldTunnel(ctx, entity);
           break;
+        case EntityType.PLATINUM_PIECE:
+          drawPlatinumPiece(ctx, entity);
+          break;
+
+        // Christmas event
         case EntityType.CHRISTMAS_GIFT:
           drawChristmasGift(ctx, entity);
           break;
