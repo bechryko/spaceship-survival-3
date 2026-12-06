@@ -43,6 +43,7 @@ const PLAYER_CONTROLS: readonly (readonly [keyof PlayerControlsSettings, string]
 const DEBUG_CONTROLS: readonly (readonly [keyof DebugControlsSettings, string])[] = [
   ['toggleHud', 'Toggle HUD'],
   ['toggleKeys', 'Toggle HUD keys'],
+  ['toggleAsteroidDebug', 'Toggle asteroid debug'],
   ['extraExtraSlowGameSpeed', 'Extra-extra slow game speed'],
   ['extraSlowGameSpeed', 'Extra slow game speed'],
   ['slowGameSpeed', 'Slow game speed'],

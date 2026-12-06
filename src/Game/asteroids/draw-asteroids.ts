@@ -1,4 +1,6 @@
 import { GameState } from '../core';
+import { setHUDFont } from '../core/hud/hud-drawing-utils';
+import { EntityType, ScienceProbe } from '../entities';
 import { between, drawGlow, hslToHex } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
@@ -13,7 +15,7 @@ export function drawAsteroids(ctx: CanvasRenderingContext2D, state: GameState): 
       continue;
     }
 
-    drawAsteroid(ctx, asteroid, state.statistics.time);
+    drawAsteroid(ctx, asteroid, state);
   }
 
   drawAsteroidEffects(ctx, state.asteroids, state.statistics.time);
@@ -28,7 +30,9 @@ const STARGRAZING_ASTEROID_TAIL_FLICKER = 0.1;
 const STARGRAZING_ASTEROID_WARNING_GLOW_COLOR = '#d6d6d6';
 const STARGRAZING_ASTEROID_WARNING_GLOW_FLICKER = 0.075;
 
-function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, time: number): void {
+function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: GameState): void {
+  const time = state.statistics.time;
+
   switch (asteroid.type) {
     case AsteroidType.STARGRAZING:
       {
@@ -118,6 +122,10 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, time: n
   if (asteroid.data.activity) {
     drawActiveAsteroidActivity(ctx, asteroid);
   }
+
+  if (state.debug.asteroidDebug) {
+    drawAsteroidDebug(ctx, asteroid, state);
+  }
 }
 
 function drawAsteroidEffects(ctx: CanvasRenderingContext2D, asteroids: Asteroid[], time: number): void {
@@ -173,6 +181,77 @@ function drawTail(
   body.addColorStop(1, endColor);
   ctx.fillStyle = body;
   ctx.fill();
+
+  ctx.restore();
+}
+
+const ASTEROID_DEBUG_FONT_SIZE = 12;
+const ASTEROID_DEBUG_FONT_WEIGHT = 600;
+const ASTEROID_DEBUG_LINE_GAP = 14;
+const ASTEROID_DEBUG_COLOR = '#ffffff';
+const ASTEROID_DEBUG_OUTLINE_COLOR = 'rgba(255, 255, 255, 0.2)';
+const ASTEROID_DEBUG_INDICATOR_COLOR = '#ffffff';
+const ASTEROID_DEBUG_MOVEMENT_DIRECTION_INDICATOR_R = 30;
+const ASTEROID_DEBUG_INDICATOR_LINE_WIDTH = 1;
+
+function drawAsteroidDebug(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: GameState): void {
+  const { data } = asteroid;
+  const targetingProbes = state.entities.filter(
+    e => e.active && e.type === EntityType.SCIENCE_PROBE && e.target === asteroid
+  ) as ScienceProbe[];
+  const debugLines = [
+    asteroid.type,
+    `${asteroid.velocity.toFixed(1)} / ${asteroid.velocityHorizontal.toFixed(1)}`,
+    data.iceShardBreakOffTimer && `iceShardBreakOffTimer: ${data.iceShardBreakOffTimer.toFixed(1)} s`,
+    data.isAnalyzed && `isAnalyzed: ${String(data.isAnalyzed)}`,
+    data.activity && `next activity toggle: ${(data.activity.duration - data.activity.age).toFixed(1)} s`,
+    targetingProbes.length && `targeted by ${targetingProbes.length} science probes`
+  ].filter(Boolean) as string[];
+
+  const x = asteroid.x;
+  const y = asteroid.y - (debugLines.length / 2) * ASTEROID_DEBUG_LINE_GAP;
+
+  ctx.save();
+
+  setHUDFont(ctx, ASTEROID_DEBUG_FONT_WEIGHT, ASTEROID_DEBUG_FONT_SIZE);
+  ctx.fillStyle = ASTEROID_DEBUG_COLOR;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  debugLines.forEach((line, index) => {
+    ctx.fillText(line, x, y + ASTEROID_DEBUG_LINE_GAP * index);
+  });
+
+  // Outline
+  ctx.beginPath();
+  ctx.strokeStyle = ASTEROID_DEBUG_OUTLINE_COLOR;
+  ctx.arc(asteroid.x, asteroid.y, asteroid.r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Direction indicator
+  const magnitude = Math.sqrt(asteroid.velocityHorizontal ** 2 + asteroid.velocity ** 2);
+  const cos = asteroid.velocityHorizontal / magnitude;
+  const sin = asteroid.velocity / magnitude;
+
+  ctx.beginPath();
+  ctx.strokeStyle = ASTEROID_DEBUG_INDICATOR_COLOR;
+  ctx.lineWidth = ASTEROID_DEBUG_INDICATOR_LINE_WIDTH;
+  ctx.moveTo(asteroid.x + asteroid.r * cos, asteroid.y + asteroid.r * sin);
+  ctx.lineTo(
+    asteroid.x + (asteroid.r + ASTEROID_DEBUG_MOVEMENT_DIRECTION_INDICATOR_R) * cos,
+    asteroid.y + (asteroid.r + ASTEROID_DEBUG_MOVEMENT_DIRECTION_INDICATOR_R) * sin
+  );
+  ctx.stroke();
+
+  // Probe targeting
+  targetingProbes.forEach(probe => {
+    ctx.beginPath();
+    ctx.strokeStyle = ASTEROID_DEBUG_INDICATOR_COLOR;
+    ctx.lineWidth = ASTEROID_DEBUG_INDICATOR_LINE_WIDTH;
+    ctx.moveTo(probe.x, probe.y);
+    ctx.lineTo(asteroid.x, asteroid.y);
+    ctx.stroke();
+  });
 
   ctx.restore();
 }

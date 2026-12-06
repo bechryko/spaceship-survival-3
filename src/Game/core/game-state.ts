@@ -31,6 +31,7 @@ export interface GameState {
   debug: {
     hudVisible: boolean;
     keysVisible: boolean;
+    asteroidDebug: boolean;
   };
 }
 

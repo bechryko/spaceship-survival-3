@@ -64,7 +64,8 @@ export function createGameState(
     },
     debug: {
       hudVisible: settings.debugMode,
-      keysVisible: false
+      keysVisible: false,
+      asteroidDebug: false
     }
   };
 }

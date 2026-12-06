@@ -19,6 +19,7 @@ export interface ControlsSettings {
   debug: {
     toggleHud: string;
     toggleKeys: string;
+    toggleAsteroidDebug: string;
     extraExtraSlowGameSpeed: string;
     extraSlowGameSpeed: string;
     slowGameSpeed: string;
@@ -68,6 +69,7 @@ export const defaultControls: ControlsSettings = {
   debug: {
     toggleHud: 'KeyJ',
     toggleKeys: 'KeyK',
+    toggleAsteroidDebug: 'KeyL',
     extraExtraSlowGameSpeed: 'KeyB',
     extraSlowGameSpeed: 'KeyN',
     slowGameSpeed: 'KeyM',

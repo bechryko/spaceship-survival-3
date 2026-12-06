@@ -188,6 +188,9 @@ export default function Game() {
           case settings.controls.debug.toggleKeys:
             state.debug.keysVisible = !state.debug.keysVisible;
             break;
+          case settings.controls.debug.toggleAsteroidDebug:
+            state.debug.asteroidDebug = !state.debug.asteroidDebug;
+            break;
           case settings.controls.debug.extraFastGameSpeed:
             state.speed = DEBUG_EXTRA_FAST_GAME_SPEED;
             break;

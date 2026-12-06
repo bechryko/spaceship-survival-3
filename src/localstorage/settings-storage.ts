@@ -51,6 +51,7 @@ const settingsSchema: Schema = {
     debug: {
       toggleHud: 'string',
       toggleKeys: 'string',
+      toggleAsteroidDebug: 'string',
       extraExtraSlowGameSpeed: 'string',
       extraSlowGameSpeed: 'string',
       slowGameSpeed: 'string',

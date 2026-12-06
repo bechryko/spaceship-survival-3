@@ -136,6 +136,7 @@ const HUD_SLOT_VERTICAL_MARGIN = 30;
 export function drawDebugControlKeys(ctx: CanvasRenderingContext2D, state: GameState, settings: Settings): void {
   const debugControlKeyLines: ControlKey[][] = [
     [
+      { key: displayKeyCode(settings.controls.debug.toggleAsteroidDebug), label: 'Toggle asteroid debug' },
       { key: displayKeyCode(settings.controls.debug.toggleKeys), label: 'Toggle Debug keys' },
       { key: displayKeyCode(settings.controls.debug.toggleHud), label: 'Toggle Debug HUD' }
     ]
