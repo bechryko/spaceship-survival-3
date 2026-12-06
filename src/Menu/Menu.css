@@ -55,8 +55,8 @@ aside.news-panel {
   grid-template-rows: auto auto 1fr auto;
   grid-column-start: 3;
   place-self: center;
-  width: 70%;
-  height: 50%;
+  width: 80%;
+  height: 60%;
   font-style: italic;
   text-align: center;
   padding: 1.5rem;
@@ -72,32 +72,16 @@ aside.news-panel {
     }
   }
 
-  .container {
-    position: relative;
-    color: white;
+  blockquote {
+    font-size: 0.8889rem;
+    line-height: 1.2;
+    text-align: justify;
+  }
 
-    span {
-      --size: 6rem;
-
-      position: absolute;
-      width: var(--size);
-      height: var(--size);
-
-      &:nth-child(1) {
-        top: 2rem;
-        left: 2rem;
-      }
-
-      &:nth-child(2) {
-        bottom: 2rem;
-        right: 2rem;
-      }
-
-      svg {
-        width: 100%;
-        height: 100%;
-      }
-    }
+  svg {
+    justify-self: center;
+    height: 100%;
+    aspect-ratio: 1;
   }
 
   p {

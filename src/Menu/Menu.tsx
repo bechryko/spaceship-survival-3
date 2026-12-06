@@ -25,6 +25,37 @@ import PlaySelect from './PlaySelect/PlaySelect';
 import Settings from './Settings/Settings';
 import StarBackground from './StarBackground';
 
+function NewsPanel() {
+  return (
+    <aside className="news-panel main-panel">
+      <h2>Space got more dangerous!</h2>
+      <blockquote>
+        "&ndash; Alert, Captain, alert! An asteroid is heading towards our ship! <br /> &ndash; What kind? <br />{' '}
+        &ndash; I don't know! I haven't seen such rock before! It's... shining with all the colors of a rainb..."
+      </blockquote>
+      <svg viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">
+        <polygon
+          points="17.85,0 16.1,7.7 4.8,17 -4.89,16.97 -10.7,14.3 -17.4,2.8 -17.72,-2.13 -12.49,-11.46 -2,-16.14 9.06,-15.38 15.97,-7.96"
+          fill="black"
+        ></polygon>
+        <path
+          style={{
+            translate: '-27% -24%',
+            transform: 'scale(70%)'
+          }}
+          fill="white"
+          d="M15.255,0c5.424,0,10.764,2.498,10.764,8.473c0,5.51-6.314,7.629-7.67,9.62c-1.018,1.481-0.678,3.562-3.475,3.562
+		c-1.822,0-2.712-1.482-2.712-2.838c0-5.046,7.414-6.188,7.414-10.343c0-2.287-1.522-3.643-4.066-3.643
+		c-5.424,0-3.306,5.592-7.414,5.592c-1.483,0-2.756-0.89-2.756-2.584C5.339,3.683,10.084,0,15.255,0z M15.044,24.406
+		c1.904,0,3.475,1.566,3.475,3.476c0,1.91-1.568,3.476-3.475,3.476c-1.907,0-3.476-1.564-3.476-3.476
+		C11.568,25.973,13.137,24.406,15.044,24.406z"
+        />
+      </svg>
+      <p>Try the new asteroids of Beta v0.7 in the special Asteroid Discovery game mode!</p>
+    </aside>
+  );
+}
+
 export default function Menu() {
   const { pathname } = useLocation();
 
@@ -177,6 +208,8 @@ export default function Menu() {
               </NavLink>
             </section>
           </main>
+
+          <NewsPanel></NewsPanel>
         </>
       );
       break;
