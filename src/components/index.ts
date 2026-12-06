@@ -1,3 +1,4 @@
+export * from './Carousel/Carousel';
 export * from './Dialog/Dialog';
 export * from './DifficultyLevel/DifficultyLevel';
 export * from './EnginePower/EnginePower';

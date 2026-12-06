@@ -1,11 +1,12 @@
 .menu-screen {
   display: grid;
   grid-template-columns: 1fr 50rem 1fr;
+  grid-template-areas: 'carousel main news';
   place-items: center;
   height: 100dvh;
 
   main {
-    grid-column-start: 2;
+    grid-area: main;
     align-self: stretch;
 
     &.menu {
@@ -50,16 +51,90 @@
   }
 }
 
-aside.news-panel {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  grid-column-start: 3;
+.main-panel {
+  position: relative;
+  z-index: 1;
   place-self: center;
   width: 80%;
   height: 60%;
-  font-style: italic;
   text-align: center;
   padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background-color: var(--darker-background-overlay);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+
+  h2 {
+    font-size: 2rem;
+    line-height: 1;
+    margin-top: 0;
+  }
+}
+
+.carousel {
+  --highlight-color: rgb(146, 242, 255);
+
+  grid-area: carousel;
+  color: var(--color);
+
+  .highscores {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+
+    h3 {
+      text-align: start;
+      margin: 0;
+    }
+
+    ul {
+      text-align: start;
+      padding-left: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .score {
+      font-size: 1.5rem;
+      color: var(--highlight-color);
+      font-weight: bold;
+    }
+  }
+
+  .galactic-tick-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+
+    h2,
+    p {
+      margin: 0;
+    }
+
+    .until-time {
+      font-size: 2.5rem;
+      color: var(--highlight-color);
+      line-height: 0.9;
+    }
+
+    .date {
+      font-size: 1.5rem;
+      color: var(--highlight-color);
+    }
+
+    a {
+      color: var(--highlight-color);
+    }
+  }
+}
+
+aside.news-panel {
+  grid-area: news;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  font-style: italic;
   user-select: none;
 
   h2 {

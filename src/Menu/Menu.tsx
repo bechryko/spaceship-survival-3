@@ -2,6 +2,7 @@ import './Menu.css';
 
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
+import { Carousel } from 'spaceship-survival-3/components';
 import { getCurrentEvent, getEventDates, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import {
   asteroidDiscoveryGameConfig,
@@ -19,6 +20,8 @@ import {
 } from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
 import { appVersion, didUpdateThroughBreakingVersion } from 'spaceship-survival-3/version';
+import CarouselGalacticTickDay from './carousel-components/CarouselGalacticTickDay';
+import CarouselHighscores from './carousel-components/CarouselHighscores';
 import Development from './Development/Development';
 import { ChristmasEventDialog, HighscoreResetDialog, WelcomeMessageDialog } from './menu-dialogs';
 import PlaySelect from './PlaySelect/PlaySelect';
@@ -208,6 +211,11 @@ export default function Menu() {
               </NavLink>
             </section>
           </main>
+
+          <Carousel className="main-panel" intervalMs={10_000} resumeDelayMs={10_000}>
+            <CarouselHighscores />
+            <CarouselGalacticTickDay />
+          </Carousel>
 
           <NewsPanel></NewsPanel>
         </>

@@ -56,16 +56,6 @@ main {
   box-sizing: border-box;
 }
 
-.main-panel {
-  position: relative;
-  z-index: 1;
-  border: 1px solid var(--border-color);
-  border-radius: 1rem;
-  background-color: var(--darker-background-overlay);
-  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.35);
-  box-sizing: border-box;
-}
-
 .button {
   position: relative;
   isolation: isolate;
