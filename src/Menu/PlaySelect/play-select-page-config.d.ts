@@ -16,4 +16,5 @@ interface PlayModeEntry {
   navigationTo: Page;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   navigationState?: any;
+  isHighlighted?: boolean;
 }

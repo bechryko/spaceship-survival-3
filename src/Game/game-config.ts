@@ -129,6 +129,17 @@ export const normalGameConfig: GameConfig = {
   }
 };
 
+export const asteroidDiscoveryGameConfig: GameConfig = {
+  ...normalGameConfig,
+  level2AsteroidBlueprints: [
+    stargrazingAsteroidBlueprint,
+    activeAsteroidBlueprint,
+    magneticAsteroidBlueprint,
+    opalAsteroidBlueprint,
+    platinumAsteroidBlueprint
+  ]
+};
+
 export const cosmicGiftsChristmasGameConfig: GameConfig = {
   gameMode: GameMode.COSMIC_GIFTS,
   loadoutSelection: {

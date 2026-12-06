@@ -3,7 +3,11 @@ import './Menu.css';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { getCurrentEvent, getEventDates, printEventDate, SS3Event } from 'spaceship-survival-3/events';
-import { cosmicGiftsChristmasGameConfig, normalGameConfig } from 'spaceship-survival-3/Game/game-config';
+import {
+  asteroidDiscoveryGameConfig,
+  cosmicGiftsChristmasGameConfig,
+  normalGameConfig
+} from 'spaceship-survival-3/Game/game-config';
 import { Page } from 'spaceship-survival-3/hooks';
 import { isDevMode } from 'spaceship-survival-3/is-dev-mode';
 import {
@@ -114,6 +118,15 @@ export default function Menu() {
                 description: 'Survive alone or together with your chosen loadout as long as you can!',
                 navigationTo: Page.SPACESHIP_SELECTION,
                 navigationState: { gameConfig: normalGameConfig }
+              },
+              {
+                name: 'Asteroid Discovery',
+                imgName: 'asteroid-discovery-icon',
+                imgAlt: 'Asteroid Discovery Game Mode',
+                description: 'Discover the five new asteroid types added with update Beta 0.7!',
+                navigationTo: Page.SPACESHIP_SELECTION,
+                navigationState: { gameConfig: asteroidDiscoveryGameConfig },
+                isHighlighted: true
               }
             ]
           }}
@@ -145,7 +158,7 @@ export default function Menu() {
               <NavLink className="button blur-background" to={Page.QUICK_PLAY_SELECT}>
                 Quick Play
               </NavLink>
-              <NavLink className="button blur-background" to={Page.PLAY_SELECT}>
+              <NavLink className="button blur-background highlighted" to={Page.PLAY_SELECT}>
                 Play
               </NavLink>
               <NavLink className="button blur-background" to={Page.HANDBOOK}>

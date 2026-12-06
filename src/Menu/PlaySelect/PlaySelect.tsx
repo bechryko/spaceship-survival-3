@@ -35,7 +35,15 @@ export default function PlaySelect({ config }: Props) {
               <h3>{entry.name}</h3>
               <img className="play-mode-icon" src={getPlayIconSrc(entry.imgName)} alt={entry.imgAlt} />
               <p>{entry.description}</p>
-              <NavLink className="button blur-background" to={entry.navigationTo} state={entry.navigationState}>
+              <NavLink
+                className={classNames({
+                  button: true,
+                  'blur-background': true,
+                  highlighted: entry.isHighlighted
+                })}
+                to={entry.navigationTo}
+                state={entry.navigationState}
+              >
                 Play
               </NavLink>
               {entry.event && (
