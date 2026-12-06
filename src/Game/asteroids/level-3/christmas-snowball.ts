@@ -1,6 +1,54 @@
+import type { GameState } from 'spaceship-survival-3/Game/core';
+import { between, randomAngle } from 'spaceship-survival-3/Game/utils';
 import type { Asteroid } from '../asteroid';
+import { iceAsteroidBlueprint } from '../asteroid-blueprints';
 import { asteroidGlobalConstants } from '../asteroid-global-constants';
 import { drawAsteroidChristmasLights } from '../decoration';
+import { pushAsteroid, spawnAsteroid } from '../modify-asteroid';
+
+// =====================================================================================
+// Destroyed
+// =====================================================================================
+
+const SNOWBALL_MAX_ICE_ASTEROID_DISTANCE_MULTIPLIER = 0.5;
+const SNOWBALL_MIN_ICE_ASTEROID_SPEED = 75;
+const SNOWBALL_MAX_ICE_ASTEROID_SPEED = 175;
+
+export function onSnowballAsteroidDestroyed(asteroid: Asteroid, state: GameState): void {
+  for (
+    let i = 0;
+    i <
+    between(
+      asteroidGlobalConstants.christmasSnowball.minDestructionIceRelease,
+      asteroidGlobalConstants.christmasSnowball.maxDestructionIceRelease
+    );
+    i++
+  ) {
+    const angle = randomAngle();
+    const distanceMultiplier = Math.min(
+      between(0, 1, { squaredDistribution: true, floor: false }),
+      SNOWBALL_MAX_ICE_ASTEROID_DISTANCE_MULTIPLIER
+    );
+    const distance = asteroid.r * distanceMultiplier;
+
+    const iceAsteroid = spawnAsteroid(state, false, {
+      blueprint: iceAsteroidBlueprint,
+      x: asteroid.x + Math.cos(angle) * distance,
+      y: asteroid.y + Math.sin(angle) * distance,
+      velocity: asteroid.velocity
+    });
+    pushAsteroid(
+      iceAsteroid,
+      state,
+      between(SNOWBALL_MIN_ICE_ASTEROID_SPEED, SNOWBALL_MAX_ICE_ASTEROID_SPEED) * distanceMultiplier,
+      angle
+    );
+  }
+}
+
+// =====================================================================================
+// Draw
+// =====================================================================================
 
 const SNOWBALL_LIGHT_X = -0.32; // where the light spot is, relative to the ball's centre and radius
 const SNOWBALL_LIGHT_Y = -0.36;

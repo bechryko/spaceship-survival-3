@@ -10,7 +10,7 @@ import type { ScienceProbe } from './science-probe-entity';
 
 const PROBE_ATTACH_RADIUS = 15;
 const PROBE_ACCELERATION = 200;
-const PROBE_KNOWLEDGE_GIVER_ASTEROIDS = new Set([AsteroidType.REGULAR, AsteroidType.ICE, AsteroidType.IRON]);
+const PROBE_KNOWLEDGE_NOT_GIVER_ASTEROIDS = new Set([AsteroidType.ICE_SHARD, AsteroidType.CHRISTMAS_BULB]);
 
 const PROBE_ANALYSIS_FREEZE_INTERVAL = 0.25;
 const PROBE_ANALYSIS_FREEZE_CHANCE = 0.5;
@@ -115,7 +115,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
         destroyAsteroid(target, state);
 
         if (
-          PROBE_KNOWLEDGE_GIVER_ASTEROIDS.has(target.type) &&
+          !PROBE_KNOWLEDGE_NOT_GIVER_ASTEROIDS.has(target.type) &&
           (target.type !== AsteroidType.MAGNETIC || !chance(MAGNETIC_ASTEROID_SIGNAL_INTERFERENCE_CHANCE))
         ) {
           probe.owner.asteroidKnowledge++;

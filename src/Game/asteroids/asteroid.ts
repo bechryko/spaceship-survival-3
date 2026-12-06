@@ -12,6 +12,7 @@ export enum AsteroidType {
   ACTIVE = 'active',
   MAGNETIC = 'magnetic',
   OPAL = 'opal',
+  PLATINUM = 'platinum',
 
   // Non-primary
   ICE_SHARD = 'ice-shard',

@@ -17,6 +17,10 @@ export const asteroidGlobalConstants = {
     minStartingQuietTime: 2,
     maxStartingQuietTime: 3.5
   },
+  platinum: {
+    pieceMinWeight: 50,
+    pieceMaxWeight: 200
+  },
   christmasSnowball: {
     haloRadiusMultiplier: 1.35,
     minDestructionIceRelease: 3,

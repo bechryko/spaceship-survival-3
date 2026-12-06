@@ -274,6 +274,29 @@ const ASTEROID_ICONS: Record<string, AsteroidLook> = {
     )
   },
 
+  platinum: {
+    body: [
+      [14.24, 0],
+      [8.36, 13.04],
+      [0.29, 17.79],
+      [-10.47, 15.73],
+      [-16.06, -0.27],
+      [-12.04, -8.04],
+      [0.56, -18.89],
+      [11.38, -8.23]
+    ],
+    craters: [
+      [9.32, 0, 1.6],
+      [0, 8.25, 2.6],
+      [-8.72, 0, 1.63],
+      [0, -6.59, 2.54]
+    ],
+    backgroundGradient: { r: 18.9, fx: -6.61, fy: -6.61, fr: 1.89, light: 'hsl(209 8% 76%)', dark: 'hsl(209 8% 56%)' },
+    outlineColor: 'hsl(209 8% 46%)',
+    craterColor: 'hsl(209 8% 50%)',
+    rimColor: 'hsl(209 8% 80%)'
+  },
+
   'christmas:snowball': {
     body: { x: 0, y: 0, r: 31 },
     craters: [],

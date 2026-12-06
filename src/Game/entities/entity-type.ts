@@ -7,6 +7,7 @@ export enum EntityType {
   SHOCKWAVE,
   PLASMA_JET,
   SHIELD_TUNNEL,
+  PLATINUM_PIECE,
 
   // Christmas event
   CHRISTMAS_GIFT

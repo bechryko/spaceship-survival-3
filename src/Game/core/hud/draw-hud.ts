@@ -1,15 +1,27 @@
 import { Settings } from 'spaceship-survival-3/context';
+import { AsteroidType, calculateSizeIncrease, regularAsteroidBlueprint } from 'spaceship-survival-3/Game/asteroids';
+import { drawOpalShine } from 'spaceship-survival-3/Game/asteroids/level-2';
+import { backgroundGlobalConstants } from 'spaceship-survival-3/Game/background';
+import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
+import {
+  Spaceship,
+  SpaceshipAbilityType,
+  SpecialAbilityAlmanac,
+  specialAbilityDataMap
+} from 'spaceship-survival-3/Game/spaceships';
+import {
+  calculateScore,
+  countIf,
+  fillMultilineText,
+  getAlmanacForAbilities,
+  splitIntoLines
+} from 'spaceship-survival-3/Game/utils';
 import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
-import { AsteroidType, calculateSizeIncrease, regularAsteroidBlueprint } from '../asteroids';
-import { drawOpalShine } from '../asteroids/level-2';
-import { backgroundGlobalConstants } from '../background';
-import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { Spaceship, SpaceshipAbilityType, SpecialAbilityAlmanac, specialAbilityDataMap } from '../spaceships';
-import { calculateScore, countIf, fillMultilineText, getAlmanacForAbilities, splitIntoLines } from '../utils';
-import { coreGlobalConstants } from './core-global-constants';
-import { FpsCounter } from './create-game-state';
-import { GameState, GameStatus } from './game-state';
+import { coreGlobalConstants } from '../core-global-constants';
+import { FpsCounter } from '../create-game-state';
+import { GameState, GameStatus } from '../game-state';
+import { drawKnowledgeBookHUDIcon, drawStorageHUDIcon } from './draw-hud-icons';
 
 const HUD_TEXT_COLOR = '#e8f1f2';
 const HUD_FONT_SIZE = 18;
@@ -96,14 +108,12 @@ const ABILITY_HUD_MISSING_ICON_MARGIN = 8;
 const ABILITY_HUD_MISSING_ICON_COLOR = '#914848';
 const ABILITY_HUD_MISSING_ICON_WIDTH = 3;
 
-const ABILITY_HUD_KNOWLEDGE_TOP_MARGIN = 8;
-const ABILITY_HUD_KNOWLEDGE_ICON_WIDTH = 24;
-const ABILITY_HUD_KNOWLEDGE_ICON_HEIGHT = 17;
-const ABILITY_HUD_KNOWLEDGE_ICON_TEXT_GAP = 6;
-const ABILITY_HUD_KNOWLEDGE_TEXT_WEIGHT = 700;
-const ABILITY_HUD_KNOWLEDGE_TEXT_SIZE = 15;
-const ABILITY_HUD_KNOWLEDGE_OUTLINE_COLOR = 'rgba(0, 0, 0, 0.4)';
-const ABILITY_HUD_KNOWLEDGE_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
+const ABILITY_HUD_ICONS_TOP_MARGIN = 8;
+const ABILITY_HUD_ICONS_WIDTH = 24;
+const ABILITY_HUD_ICONS_HEIGHT = 17;
+const ABILITY_HUD_ICONS_TEXT_GAP = 4;
+const ABILITY_HUD_ICONS_TEXT_WEIGHT = 700;
+const ABILITY_HUD_ICONS_TEXT_SIZE = 14;
 
 function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: GameState): void {
   const { index, abilities } = player;
@@ -270,31 +280,61 @@ function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: 
     }
   });
 
+  const nameLines = Math.max(...slots.map(slot => (slot ? slot.label.split(' ').length : 0)));
+  const namesBottom =
+    totalTopMargin +
+    ABILITY_HUD_SLOT_SIZE +
+    ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN +
+    (nameLines - 1) * ABILITY_HUD_SLOT_NAME_LINE_HEIGHT +
+    ABILITY_HUD_SLOT_NAME_TEXT_SIZE / 2;
+  const iconLineCy = namesBottom + ABILITY_HUD_ICONS_TOP_MARGIN + ABILITY_HUD_ICONS_HEIGHT / 2;
+
   if (player.asteroidKnowledge > 0) {
-    const nameLines = Math.max(...slots.map(slot => (slot ? slot.label.split(' ').length : 0)));
-    const namesBottom =
-      totalTopMargin +
-      ABILITY_HUD_SLOT_SIZE +
-      ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN +
-      (nameLines - 1) * ABILITY_HUD_SLOT_NAME_LINE_HEIGHT +
-      ABILITY_HUD_SLOT_NAME_TEXT_SIZE / 2;
-    const bookCy = namesBottom + ABILITY_HUD_KNOWLEDGE_TOP_MARGIN + ABILITY_HUD_KNOWLEDGE_ICON_HEIGHT / 2;
+    ctx.save();
 
     const countText = String(player.asteroidKnowledge);
-    setFont(ctx, ABILITY_HUD_KNOWLEDGE_TEXT_WEIGHT, ABILITY_HUD_KNOWLEDGE_TEXT_SIZE);
-    const groupWidth =
-      ABILITY_HUD_KNOWLEDGE_ICON_WIDTH + ABILITY_HUD_KNOWLEDGE_ICON_TEXT_GAP + ctx.measureText(countText).width;
+    setFont(ctx, ABILITY_HUD_ICONS_TEXT_WEIGHT, ABILITY_HUD_ICONS_TEXT_SIZE);
+    const groupWidth = ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP + ctx.measureText(countText).width;
     const groupLeft = hudX + totalWidth / 2 - groupWidth / 2;
 
-    drawKnowledgeBook(ctx, groupLeft + ABILITY_HUD_KNOWLEDGE_ICON_WIDTH / 2, bookCy, player.color);
+    drawKnowledgeBookHUDIcon(
+      ctx,
+      groupLeft + ABILITY_HUD_ICONS_WIDTH / 2,
+      iconLineCy,
+      ABILITY_HUD_ICONS_WIDTH,
+      ABILITY_HUD_ICONS_HEIGHT,
+      player.color
+    );
 
     ctx.textAlign = 'left';
     ctx.fillStyle = ABILITY_HUD_SLOT_READY_TEXT_COLOR;
-    ctx.fillText(
-      countText,
-      groupLeft + ABILITY_HUD_KNOWLEDGE_ICON_WIDTH + ABILITY_HUD_KNOWLEDGE_ICON_TEXT_GAP,
-      bookCy + 1
+    ctx.fillText(countText, groupLeft + ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP, iconLineCy + 1);
+
+    ctx.restore();
+  }
+
+  if (player.cargo) {
+    const countText = `${player.cargo.platinum} kg`;
+    setFont(ctx, ABILITY_HUD_ICONS_TEXT_WEIGHT, ABILITY_HUD_ICONS_TEXT_SIZE);
+    const groupWidth = ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP + ctx.measureText(countText).width;
+    const groupLeft = hudX + totalWidth - groupWidth;
+
+    ctx.save();
+
+    drawStorageHUDIcon(
+      ctx,
+      groupLeft + ABILITY_HUD_ICONS_WIDTH / 2,
+      iconLineCy,
+      ABILITY_HUD_ICONS_WIDTH,
+      ABILITY_HUD_ICONS_HEIGHT,
+      player.color
     );
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ABILITY_HUD_SLOT_READY_TEXT_COLOR;
+    ctx.fillText(countText, groupLeft + ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP, iconLineCy + 1);
+
+    ctx.restore();
   }
 
   ctx.restore();
@@ -728,46 +768,4 @@ function setFont(ctx: CanvasRenderingContext2D, weight: number, size: number): v
   if (ctx.font !== font) {
     ctx.font = `${weight} ${size}px ${coreGlobalConstants.hud.fontFamily}`;
   }
-}
-
-function drawKnowledgeBook(ctx: CanvasRenderingContext2D, cx: number, cy: number, color: string): void {
-  const width = ABILITY_HUD_KNOWLEDGE_ICON_WIDTH;
-  const top = cy - ABILITY_HUD_KNOWLEDGE_ICON_HEIGHT / 2;
-  const bottom = cy + ABILITY_HUD_KNOWLEDGE_ICON_HEIGHT / 2;
-
-  ctx.save();
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 1;
-
-  // The two pages, mirrored around the spine. The outer edges curve a little, like a book lying open.
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(cx, top + 2);
-    ctx.quadraticCurveTo(cx + side * width * 0.28, top - 1, cx + side * (width / 2), top + 1.5);
-    ctx.lineTo(cx + side * (width / 2), bottom - 2);
-    ctx.quadraticCurveTo(cx + side * width * 0.28, bottom - 5, cx, bottom - 1);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.strokeStyle = ABILITY_HUD_KNOWLEDGE_OUTLINE_COLOR;
-    ctx.stroke();
-
-    // Two short lines of text on the page
-    ctx.beginPath();
-    for (const y of [top + 4.5, top + 8]) {
-      ctx.moveTo(cx + side * 3, y);
-      ctx.lineTo(cx + side * (width / 2 - 2.5), y);
-    }
-    ctx.strokeStyle = ABILITY_HUD_KNOWLEDGE_DETAIL_COLOR;
-    ctx.stroke();
-  }
-
-  // Spine
-  ctx.beginPath();
-  ctx.moveTo(cx, top + 2);
-  ctx.lineTo(cx, bottom - 1);
-  ctx.strokeStyle = ABILITY_HUD_KNOWLEDGE_OUTLINE_COLOR;
-  ctx.stroke();
-
-  ctx.restore();
 }

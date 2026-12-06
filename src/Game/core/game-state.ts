@@ -38,6 +38,7 @@ export enum GameStatus {
 
 export interface GameStatistics {
   time: number;
+  bonusScore: number;
   asteroidsSpawned: number;
   asteroidsDestroyed: number;
   abilitiesUsed: number;

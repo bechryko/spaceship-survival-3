@@ -7,9 +7,25 @@ import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from '.
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
+  const isBonusScoring =
+    Math.floor(state.statistics.time / spaceshipGlobalConstants.cargoScoring.scoringInterval) !==
+    Math.floor((state.statistics.time - deltaTime) / spaceshipGlobalConstants.cargoScoring.scoringInterval);
+
   for (const player of state.players) {
     tickSpaceship(player, deltaTime);
+
+    if (isBonusScoring) {
+      state.statistics.bonusScore += calculateSpaceshipBonusScoring(player);
+    }
   }
+}
+
+function calculateSpaceshipBonusScoring(spaceship: Spaceship): number {
+  if (!spaceship.cargo) {
+    return 0;
+  }
+
+  return spaceship.cargo.platinum * spaceshipGlobalConstants.cargoScoring.platinumKgBonusScore;
 }
 
 const SPACESHIP_HORIZONTAL_VELOCITY_DECREASE = 500;
@@ -68,6 +84,10 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
 
   if (findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)) {
     speed *= spaceshipGlobalConstants.strongerEngines.movementSpeedMultiplier;
+  }
+
+  if (spaceship.cargo) {
+    speed *= 1 - (spaceship.cargo.platinum / spaceshipGlobalConstants.cargoSpeedPercentDecreasePerKilos) * 0.01;
   }
 
   return speed;

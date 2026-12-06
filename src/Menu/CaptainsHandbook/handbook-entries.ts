@@ -420,7 +420,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Normal - Smaller' },
-        { label: 'Special behavior', value: 'attracts metals and magnets, disrupts probes' }
+        { label: 'Special behavior', value: 'Attracts metals and magnets, disrupts probes' }
       ],
       sections: [
         {
@@ -450,7 +450,7 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Larger' },
-        { label: 'Special behavior', value: 'reflects light on the screen' }
+        { label: 'Special behavior', value: 'Reflects light on the screen' }
       ],
       sections: [
         {
@@ -464,6 +464,35 @@ function getAsteroidEntries(): HandbookEntry[] {
           paragraphs: [
             "Destroying or pushing an Opal asteroid out of the screen is a top priority if you feel the reflected light is blinding you and you can't see what's coming for you. Pushing a bit sideways can help too, as it can move the reflection out of the way too.",
             'The light reflection can cover the ability HUD with your cooldowns too, so keep them roughly in your mind!'
+          ],
+          isList: true
+        }
+      ]
+    },
+    {
+      id: group + '_' + AsteroidType.PLATINUM,
+      group,
+      name: 'Platinum asteroid',
+      iconId: 'platinum',
+      summary: "A huge rock with twinkling rainbow veins - that's opal crystal.",
+      stats: [
+        { label: 'Level', value: '2' },
+        { label: 'Size', value: 'Normal' },
+        { label: 'Special behavior', value: 'Breaks into pieces when destroyed' }
+      ],
+      sections: [
+        {
+          heading: 'Description',
+          paragraphs: [
+            `Platinum asteroids are just normal asteroids with a lighter, slightly blueish color. However, when destroyed, it shatters into small platinum pieces that can be collected and stored in your spaceship's cargo storage. A piece weighs between ${asteroidGlobalConstants.platinum.pieceMinWeight} and ${asteroidGlobalConstants.platinum.pieceMaxWeight} kgs.`,
+            `Having platinum pieces in your cargo is continuously giving bonus score, but the weight is slowing down the spaceship's movement - 1% for each ${1 / spaceshipGlobalConstants.cargoScoring.platinumKgBonusScore} kgs.`
+          ]
+        },
+        {
+          heading: 'How to deal with them',
+          paragraphs: [
+            'Avoiding platinum pieces can be tricky in crowded situations, but it is not always necessary: collecting a few hundred kgs of platinum is not slowing much, and gives you score. It is not the end of the world to collect a few pieces.',
+            'As the platinum is giving bonus score, it can be a strategy to try to achieve high scores with collecting many platinum pieces and trying to deal with asteroids with the reduced movement speed. But prepare with a loadout that can handle the slower movement!'
           ],
           isList: true
         }

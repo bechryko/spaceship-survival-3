@@ -2,6 +2,7 @@ export * from './abilities';
 export * from './create-spaceships';
 export * from './destroy-spaceship';
 export * from './draw-spaceships';
+export * from './modify-spaceship';
 export * from './spaceship-effects';
 export * from './spaceship-global-constants';
 export * from './spaceship-hitbox';

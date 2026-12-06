@@ -405,6 +405,57 @@ export const opalAsteroidBlueprint: AsteroidBlueprint = {
   }
 };
 
+export const platinumAsteroidBlueprint: AsteroidBlueprint = {
+  type: AsteroidType.PLATINUM,
+  velocity: DEFAULT_ASTEROID_VELOCITY,
+  minSize: 80,
+  maxSize: 155,
+  sizeIncreases: [
+    {
+      start: 0,
+      increase: 1,
+      max: 50,
+      type: 'both'
+    },
+    {
+      start: COMMON_SIZE_INCREASE_THRESHOLD,
+      increase: 0.5,
+      max: 75,
+      type: 'both'
+    }
+  ],
+  vertexCount: {
+    min: 7,
+    max: 11
+  },
+  maxReachIn: 0.3,
+  minFullRadiusVertices: 1,
+  color: {
+    hue: {
+      min: 195,
+      max: 215
+    },
+    saturation: {
+      min: 5,
+      max: 15
+    },
+    lightness: {
+      min: 60,
+      max: 80
+    }
+  },
+  craters: {
+    count: {
+      min: 4,
+      max: 7
+    },
+    size: {
+      min: 0.075,
+      max: 0.175
+    }
+  }
+};
+
 // =====================================================================================
 // Non-primary
 // =====================================================================================
