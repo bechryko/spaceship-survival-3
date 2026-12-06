@@ -128,6 +128,12 @@
       color: var(--highlight-color);
     }
   }
+
+  .cosmic-gifts {
+    img {
+      width: 100%;
+    }
+  }
 }
 
 aside.news-panel {

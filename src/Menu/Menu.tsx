@@ -20,6 +20,7 @@ import {
 } from 'spaceship-survival-3/localstorage';
 import { classNames } from 'spaceship-survival-3/utility';
 import { appVersion, didUpdateThroughBreakingVersion } from 'spaceship-survival-3/version';
+import CarouselCosmicGifts from './carousel-components/CarouselCosmicGifts';
 import CarouselGalacticTickDay from './carousel-components/CarouselGalacticTickDay';
 import CarouselHighscores from './carousel-components/CarouselHighscores';
 import Development from './Development/Development';
@@ -215,6 +216,7 @@ export default function Menu() {
           <Carousel className="main-panel" intervalMs={10_000} resumeDelayMs={10_000}>
             <CarouselHighscores />
             <CarouselGalacticTickDay />
+            {activeEvent?.id === SS3Event.CHRISTMAS && <CarouselCosmicGifts />}
           </Carousel>
 
           <NewsPanel></NewsPanel>

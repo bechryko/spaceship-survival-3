@@ -41,3 +41,7 @@ main.development {
     width: 100%;
   }
 }
+
+#example-images {
+  border: 1px solid white;
+}
