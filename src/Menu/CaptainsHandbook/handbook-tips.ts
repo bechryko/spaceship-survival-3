@@ -3,8 +3,8 @@ import { AbilityAlmanac, AbilityClass, SpecialAbilityId } from 'spaceship-surviv
 export const HANDBOOK_TIPS: Record<string, string[]> = {
   ['spaceship_' + AbilityClass.GUNSHIP]: [
     'Both of its weapons are mounted on the wings: the rocket launcher on the left and the laser emitter on the right. That means the two sides of the ship are not equal when you line up a shot, and learning which side to put over an asteroid is a big part of mastering it.',
-    `The ${AbilityAlmanac[AbilityClass.GUNSHIP].w.name}'s cooldown is the longest of the ship's abilities, so it is worth saving for the moments that count.`,
-    `Be careful with Iron asteroids! The Destroyer's power relies on its weapons, but the ${AbilityAlmanac[AbilityClass.GUNSHIP].q.name} and the ${AbilityAlmanac[AbilityClass.GUNSHIP].e.name} are useless against them. Iron asteroids also block the ${AbilityAlmanac[AbilityClass.GUNSHIP].e.name}, so any asteroid behind them is safe.`
+    `The ${AbilityAlmanac[AbilityClass.GUNSHIP].w.name}'s cooldown is much longer than a regular rocket's, so it is worth saving for the moments that count.`,
+    `Be careful with Iron asteroids! The Destroyer's power relies on its weapons, but the ${AbilityAlmanac[AbilityClass.GUNSHIP].q.name} and the ${AbilityAlmanac[AbilityClass.GUNSHIP].e.name} are inefficient against them. Iron asteroids also block the ${AbilityAlmanac[AbilityClass.GUNSHIP].e.name}, so any asteroid behind them is safe. However, directing ${AbilityAlmanac[AbilityClass.GUNSHIP].e.name} at an Iron asteroid slowly pushes it, so it is possible to alter its trajectory with this kit.`
   ],
   ['spaceship_' + AbilityClass.SCIENTIST]: [
     `The ship's abilities work together very well: the ${AbilityAlmanac[AbilityClass.SCIENTIST].q.name} takes asteroids apart one after another and builds up knowledge, and the ${AbilityAlmanac[AbilityClass.SCIENTIST].w.name} buys time when the screen gets crowded, so the ${AbilityAlmanac[AbilityClass.SCIENTIST].q.name} can finish its work in time. And when you find yourself in a tight situation, the ${AbilityAlmanac[AbilityClass.SCIENTIST].e.name} can clean the way for you.`,

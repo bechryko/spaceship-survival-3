@@ -87,7 +87,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
     case 'analyzing': {
       const target = probe.target;
       if (!target || !target.active) {
-        chainProbe(probe, state);
+        chainProbe(probe, state, target?.r ?? 0);
         break;
       }
 

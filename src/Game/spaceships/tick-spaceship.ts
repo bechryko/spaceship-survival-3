@@ -15,12 +15,12 @@ export function tickSpaceships(state: GameState, deltaTime: number): void {
     tickSpaceship(player, deltaTime);
 
     if (isBonusScoring) {
-      state.statistics.bonusScore += calculateSpaceshipBonusScoring(player);
+      state.statistics.bonusScore.cargo += calculateSpaceshipCargoScoring(player);
     }
   }
 }
 
-function calculateSpaceshipBonusScoring(spaceship: Spaceship): number {
+function calculateSpaceshipCargoScoring(spaceship: Spaceship): number {
   if (!spaceship.cargo) {
     return 0;
   }

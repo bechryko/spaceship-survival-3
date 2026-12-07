@@ -1,12 +1,10 @@
-import { GameState } from 'spaceship-survival-3/Game/core';
+import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { addToCargo } from 'spaceship-survival-3/Game/spaceships';
 import { transformPolygon } from 'spaceship-survival-3/Game/utils';
 import { entityGlobalConstants } from '../entity-global-constants';
 import { isPolygonTouchingCircle } from '../hit-tests';
-import { PlatinumPiece } from './platinum-piece-entity';
-
-const PLATINUM_PIECE_CULL_MARGIN = 15;
+import type { PlatinumPiece } from './platinum-piece-entity';
 
 export function tickPlatinumPiece(piece: PlatinumPiece, state: GameState, deltaTime: number): void {
   piece.x += piece.horizontalSpeed * deltaTime;
@@ -31,10 +29,10 @@ export function tickPlatinumPiece(piece: PlatinumPiece, state: GameState, deltaT
   }
 
   if (
-    piece.x < -PLATINUM_PIECE_CULL_MARGIN ||
-    piece.x > GAME_WIDTH + PLATINUM_PIECE_CULL_MARGIN ||
-    piece.y < -PLATINUM_PIECE_CULL_MARGIN ||
-    piece.y > GAME_HEIGHT + PLATINUM_PIECE_CULL_MARGIN
+    piece.x < -piece.asteroidRadius ||
+    piece.x > GAME_WIDTH + piece.asteroidRadius ||
+    piece.y < -piece.asteroidRadius ||
+    piece.y > GAME_HEIGHT + piece.asteroidRadius
   ) {
     piece.active = false;
   }

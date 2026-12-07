@@ -10,7 +10,7 @@ import {
   SpecialAbilityIcon
 } from 'spaceship-survival-3/components';
 import { getCurrentEvent, getEventDescription } from 'spaceship-survival-3/events';
-import { SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
+import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { classNames } from 'spaceship-survival-3/utility';
 import { menuKeybinds } from '../menu-keybinds';
@@ -190,6 +190,14 @@ export default function CaptainsHandbook() {
                     <li key={index}>{paragraph}</li>
                   ))}
                 </ul>
+              ) : section.isSpecialAbilityArray ? (
+                <div className="icons-container">
+                  {section.paragraphs.map(paragraph => (
+                    <div title={specialAbilityDataMap[paragraph as SpecialAbilityId].name}>
+                      <SpecialAbilityIcon id={paragraph as SpecialAbilityId} />
+                    </div>
+                  ))}
+                </div>
               ) : (
                 section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
               )}

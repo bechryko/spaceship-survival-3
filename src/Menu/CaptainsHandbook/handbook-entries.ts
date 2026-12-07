@@ -1,5 +1,6 @@
 import { getEventDescription, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import {
+  ASTEROID_SCORE_VALUE,
   ASTEROID_SPAWN_FAST_INTERVAL,
   ASTEROID_SPAWN_SLOW_INTERVAL,
   asteroidGlobalConstants,
@@ -31,6 +32,7 @@ export interface HandbookSection {
   heading: string;
   paragraphs: string[];
   isList?: boolean;
+  isSpecialAbilityArray?: boolean;
 }
 
 export interface HandbookEntry {
@@ -72,10 +74,10 @@ function getGeneralEntries(): HandbookEntry[] {
         { label: 'From the start', value: 'Level 1 asteroid growth' },
         { label: 'After 25 asteroids', value: 'Level 2 asteroids' },
         { label: 'From 50 to 75 asteroids', value: 'More frequent asteroids' },
-        { label: 'After 75 asteroids', value: 'More Level 2 asteroids' },
+        { label: 'After 100 asteroids', value: 'More Level 2 asteroids' },
         { label: 'After 125 asteroids', value: 'Double asteroid waves' },
-        { label: 'After 175 asteroids', value: 'Bigger asteroids' },
-        { label: 'After 200 asteroids', value: 'Triple asteroid waves' }
+        { label: 'After 150 asteroids', value: 'Bigger asteroids' },
+        { label: 'After 250 asteroids', value: 'Triple asteroid waves' }
       ],
       sections: [
         {
@@ -236,7 +238,8 @@ function getSpaceshipEntries(): HandbookEntry[] {
         },
         {
           heading: 'Suggested Special Abilities',
-          paragraphs: [spaceshipDefinition.suggestedSpecialAbilities.join(', ')]
+          paragraphs: spaceshipDefinition.suggestedSpecialAbilities,
+          isSpecialAbilityArray: true
         },
         {
           heading: 'Tips',
@@ -286,6 +289,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '1' },
         { label: 'Size', value: 'Normal' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.REGULAR]) },
         { label: 'Special behavior', value: 'None' }
       ],
       sections: [
@@ -306,6 +311,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Normal - Larger' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.ICE]) },
         { label: 'Special behavior', value: 'Sheds ice, splits when destroyed' }
       ],
       sections: [
@@ -334,21 +341,23 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Smaller' },
-        { label: 'Special behavior', value: 'Indestructible, blocks laser beam' }
+        { label: 'Speed', value: 'Slower' },
+        { label: 'Destruction score', value: `(${ASTEROID_SCORE_VALUE[AsteroidType.IRON]})` },
+        { label: 'Special behavior', value: 'Indestructible' }
       ],
       sections: [
         {
           heading: 'Description',
           paragraphs: [
             'Iron asteroids cannot be destroyed by anything in the game. Rockets and bombs explode on contact and leave them untouched, probes can analyze them but never break them, and a laser stops dead against them.',
-            'The laser is blocked at the lowest point of the Iron asteroid. Anything behind it is shielded from the beam, so a regular rock hiding behind an iron one cannot be reached from below.'
+            'The laser is blocked at the lowest point of the Iron asteroid. Anything behind it is shielded from the beam, so a regular rock hiding behind an iron one cannot be reached from below. But the laser is able to push an Iron asteroid back, if the beam is directed at it for enough time.'
           ]
         },
         {
           heading: 'How to deal with them',
           paragraphs: [
-            'The only thing that is good against an Iron asteroid is a push. Blasts from a bomb and the stream of the plasma jet can shove them aside, and the shockwave can slow them down. Otherwise, the answer is simply to steer around them.',
-            'Because they cannot be removed, an Iron asteroid that you let fall past the ship is gone for good, so patience and positioning are better than trying to out-fight one.'
+            'The only thing that is good against an Iron asteroid is a push. Blasts from a bomb, a long laser treatment or the stream of the plasma jet can shove them aside, and the shockwave can slow them down. Otherwise, the answer is simply to steer around them.',
+            'Because of their slower speed it is wise to destroy asteroids around them if you can, because letting an Iron asteroid team up with a regular one from behind it can be devastating.'
           ],
           isList: true
         }
@@ -363,6 +372,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Small' },
+        { label: 'Speed', value: 'Extremely high' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.STARGRAZING]) },
         { label: 'Special behavior', value: 'Very fast, has a warning glow' }
       ],
       sections: [
@@ -390,6 +401,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Normal' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.ACTIVE]) },
         { label: 'Special behavior', value: 'Blows gas' }
       ],
       sections: [
@@ -420,6 +433,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Normal - Smaller' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.MAGNETIC]) },
         { label: 'Special behavior', value: 'Attracts metals and magnets, disrupts probes' }
       ],
       sections: [
@@ -450,6 +465,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Larger' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.OPAL]) },
         { label: 'Special behavior', value: 'Reflects light on the screen' }
       ],
       sections: [
@@ -478,6 +495,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '2' },
         { label: 'Size', value: 'Normal' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.PLATINUM]) },
         { label: 'Special behavior', value: 'Breaks into pieces when destroyed' }
       ],
       sections: [
@@ -485,7 +504,7 @@ function getAsteroidEntries(): HandbookEntry[] {
           heading: 'Description',
           paragraphs: [
             `Platinum asteroids are just normal asteroids with a lighter, slightly blueish color. However, when destroyed, it shatters into small platinum pieces that can be collected and stored in your spaceship's cargo storage. A piece weighs between ${asteroidGlobalConstants.platinum.pieceMinWeight} and ${asteroidGlobalConstants.platinum.pieceMaxWeight} kgs.`,
-            `Having platinum pieces in your cargo is continuously giving bonus score, but the weight is slowing down the spaceship's movement - 1% for each ${1 / spaceshipGlobalConstants.cargoScoring.platinumKgBonusScore} kgs.`
+            `Having platinum pieces in your cargo gives bonus score from time to time, but the weight is slowing down the spaceship's movement - 1% for each ${1 / spaceshipGlobalConstants.cargoScoring.platinumKgBonusScore} kgs.`
           ]
         },
         {
@@ -507,6 +526,8 @@ function getAsteroidEntries(): HandbookEntry[] {
       stats: [
         { label: 'Level', value: '3' },
         { label: 'Size', value: 'very large' },
+        { label: 'Speed', value: 'Normal' },
+        { label: 'Destruction score', value: String(ASTEROID_SCORE_VALUE[AsteroidType.CHRISTMAS_SNOWBALL]) },
         { label: 'Special behavior', value: 'Has a cheeky ice chunk in its core' }
       ],
       sections: [

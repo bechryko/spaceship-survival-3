@@ -23,14 +23,14 @@ const SCIENTIST_PLASMA_JET_ANGLE_DEGREES = 45;
 
 export const AbilityAlmanac = {
   [AbilityClass.GUNSHIP]: {
-    speedLevel: 2,
+    speedLevel: 3,
     q: {
       name: 'Rocket',
       shortDescription: 'Fires a rocket from the left wing that destroys the first asteroid it hits.',
       longDescription: [
         `Fires a rocket from the left wing that flies straight up at high speed. It explodes on the first asteroid it touches and destroys it, however big it is. The cooldown starts in the moment of fire, not when the rocket hits.`
       ] as string[],
-      cooldown: 6,
+      cooldown: 5.5,
       sideXOffset: GUNSHIP_CANNON_X_OFFSET,
       launchYOffset: 8,
       rocketSpeed: 800
@@ -41,7 +41,7 @@ export const AbilityAlmanac = {
       longDescription: [
         "Instantly resets the cooldown of the rocket, so you can fire another one straight away. The ability is disabled when the rocket is ready to use, so you can't waste it on nothing."
       ] as string[],
-      cooldown: 20
+      cooldown: 17.5
     },
     e: {
       name: 'Laser Beam',
@@ -58,7 +58,7 @@ export const AbilityAlmanac = {
     }
   },
   [AbilityClass.SCIENTIST]: {
-    speedLevel: 3,
+    speedLevel: 2,
     q: {
       name: 'Science Probe',
       shortDescription: `Launches a probe forward that can attach to an asteroid within ${SCIENTIST_PROBE_MAX_FLIGHT_TIME} seconds, then analyze it, destroying the asteroid and looking for a new one. For each analysis the spaceship gets a knowledge point, that gives ${spaceshipGlobalConstants.surviveChancePerKnowledge * 100}% chance to survive an asteroid hit (max: ${spaceshipGlobalConstants.maxSurviveChance * 100}%).`,

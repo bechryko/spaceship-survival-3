@@ -1,7 +1,6 @@
 import { GameState } from '../core';
 
-const ASTEROID_DESTROY_SCORE = 2;
-const ABILITY_USE_SCORE = -1;
+const ABILITY_USE_SCORE = -0.75;
 const GIFT_COLLECT_SCORE = 5;
 
 const KNOWLEDGE_SCORE_BULK = 15;
@@ -11,7 +10,6 @@ export function calculateScore(state: GameState): number {
   const { statistics, players } = state;
 
   const scoreFromAsteroidSpawning = statistics.asteroidsSpawned;
-  const scoreFromAsteroidsDestroyed = statistics.asteroidsDestroyed * ASTEROID_DESTROY_SCORE;
   const scoreFromAbilitiesUsed = statistics.abilitiesUsed * ABILITY_USE_SCORE;
   const scoreFromGiftsCollected = statistics.giftsCollected * GIFT_COLLECT_SCORE;
 
@@ -21,9 +19,9 @@ export function calculateScore(state: GameState): number {
   });
 
   return Math.floor(
-    statistics.bonusScore +
+    statistics.bonusScore.asteroidsDestroyed +
+      statistics.bonusScore.cargo +
       scoreFromAsteroidSpawning +
-      scoreFromAsteroidsDestroyed +
       scoreFromAbilitiesUsed +
       scoreFromGiftsCollected +
       scoreFromKnowledge

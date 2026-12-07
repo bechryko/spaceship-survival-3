@@ -99,7 +99,7 @@ export const normalGameConfig: GameConfig = {
       level3Chance: 0
     },
     {
-      threshold: 75,
+      threshold: 100,
       level2Chance: 0.25,
       level3Chance: 0
     }
@@ -112,7 +112,7 @@ export const normalGameConfig: GameConfig = {
       biggerWaveChances: {}
     },
     {
-      threshold: 200,
+      threshold: 250,
       minSpawnTimer: 4,
       maxSpawnTimer: 6,
       biggerWaveChances: {
@@ -123,11 +123,11 @@ export const normalGameConfig: GameConfig = {
   difficultyMilestoneMessages: {
     25: 'Level 2 asteroids incoming!',
     50: 'Asteroid activity is increasing!',
-    75: 'More Level 2 asteroids approaching!',
-    100: 'Space is quiet... for now.',
-    125: 'Larger asteroid waves incoming!',
-    175: 'Bigger rocks detected!',
-    200: 'Even larger waves approaching!'
+    100: 'More Level 2 asteroids approaching!',
+    125: 'Asteroid waves incoming!',
+    150: 'Bigger rocks detected!',
+    200: 'Space is quiet... for now.',
+    250: 'Larger waves approaching!'
   }
 };
 
@@ -142,6 +142,8 @@ export const asteroidDiscoveryGameConfig: GameConfig = {
   ],
   background: {
     ...normalGameConfig.background,
+    baseColors: ['#080d25', '#0f092a', '#05131f', '#0f0c1a'],
+    maxBaseColorDarkenRate: 0.2,
     feature: {
       systemStarChance: 1
     }
@@ -181,9 +183,7 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
   difficultyMilestoneMessages: {
     24: 'Merry Christmas!',
     50: 'Asteroid activity is increasing!',
-    125: 'Larger asteroid waves incoming!',
-    175: "It's getting colder out here...",
-    200: 'Even larger waves approaching!'
+    175: "It's getting colder out here..."
   },
   additionalConfig: {
     snowfall: true,

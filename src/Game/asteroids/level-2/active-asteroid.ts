@@ -11,7 +11,7 @@ import { pushAsteroid } from '../modify-asteroid';
 // Constants
 // =====================================================================================
 
-const MIN_QUIET_TIME = 0.5;
+const MIN_QUIET_TIME = 0.75;
 const MAX_QUIET_TIME = 2;
 
 const ASTEROID_PUSH_ACCELERATION = 100;

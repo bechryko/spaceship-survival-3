@@ -14,12 +14,12 @@ export const asteroidGlobalConstants = {
     tailLength: 7
   },
   active: {
-    minStartingQuietTime: 2,
-    maxStartingQuietTime: 3.5
+    minStartingQuietTime: 1.5,
+    maxStartingQuietTime: 2.5
   },
   platinum: {
-    pieceMinWeight: 50,
-    pieceMaxWeight: 200
+    pieceMinWeight: 25,
+    pieceMaxWeight: 150
   },
   christmasSnowball: {
     haloRadiusMultiplier: 1.35,

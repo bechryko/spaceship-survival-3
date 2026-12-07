@@ -252,9 +252,10 @@
 }
 
 .handbook-summary {
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.5rem;
   font-size: 1.05rem;
   line-height: 1.5;
+  min-height: 3.5rem;
   opacity: 0.85;
 }
 
@@ -305,6 +306,20 @@
 
   ul {
     padding-left: 1rem;
+  }
+
+  .icons-container {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+
+    div {
+      height: 4rem;
+
+      svg {
+        height: 100%;
+      }
+    }
   }
 
   li:not(:last-child) {

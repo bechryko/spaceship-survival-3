@@ -9,6 +9,6 @@ export const entityGlobalConstants = {
     cornerRadius: 10
   },
   platinumPiece: {
-    weightSizeMultiplier: 0.03
+    weightSizeMultiplier: 0.04
   }
 } as const;

@@ -8,7 +8,21 @@ const EXPLOSION_COLOR_MAP: Partial<Record<AsteroidType, string>> = {
   [AsteroidType.ACTIVE]: '#b3f386'
 };
 
-const ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS = [AsteroidType.ICE_SHARD];
+export const ASTEROID_SCORE_VALUE: Record<AsteroidType, number> = {
+  [AsteroidType.REGULAR]: 1,
+  [AsteroidType.ICE]: 3,
+  [AsteroidType.IRON]: 30,
+  [AsteroidType.STARGRAZING]: 10,
+  [AsteroidType.ACTIVE]: 4,
+  [AsteroidType.MAGNETIC]: 4,
+  [AsteroidType.OPAL]: 3,
+  [AsteroidType.PLATINUM]: 3,
+  [AsteroidType.ICE_SHARD]: 0,
+  [AsteroidType.CHRISTMAS_SNOWBALL]: 15,
+  [AsteroidType.CHRISTMAS_BULB]: 0
+};
+
+const ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS = [AsteroidType.ICE_SHARD, AsteroidType.CHRISTMAS_BULB];
 
 export function destroyAsteroid(
   asteroid: Asteroid,
@@ -31,6 +45,7 @@ export function destroyAsteroid(
   if (!ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS.includes(asteroid.type)) {
     state.statistics.asteroidsDestroyed++;
   }
+  state.statistics.bonusScore.asteroidsDestroyed += ASTEROID_SCORE_VALUE[asteroid.type];
 
   if (asteroid.type === AsteroidType.ICE) {
     onIceAsteroidDestroyed(asteroid, state);

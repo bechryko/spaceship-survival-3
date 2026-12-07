@@ -3,6 +3,12 @@ import { GAME_HEIGHT } from '../game-size';
 import type { Point } from '../models';
 
 /**
+ * Quick rejection before an exact test: the outline always lies inside a circle of about `r` around the
+ * asteroid's centre, so anything clearly farther away than that can't touch it.
+ */
+export const BOUNDING_MARGIN = 1.05;
+
+/**
  * Swept test along a rocket's or bomb's path this frame, against each asteroid's real outline, so a fast
  * projectile can't skip an asteroid on a long frame. Returns the first asteroid it meets travelling up
  * (not just the first in the list) and the y where they touched, or null.
@@ -33,12 +39,6 @@ export function findFirstContact(
 
   return best;
 }
-
-/**
- * Quick rejection before the exact test: the outline always lies inside a circle of about `r` around the
- * asteroid's centre, so anything clearly farther away than that can't touch it.
- */
-const BOUNDING_MARGIN = 1.05;
 
 // ---------- Geometry ----------
 /** Ray-cast test: is (px, py) inside the polygon? Works for concave shapes. */
@@ -94,7 +94,7 @@ function distanceToPolygon(px: number, py: number, polygon: readonly Point[]): n
 }
 
 /** Does the polygon overlap the axis-aligned rectangle? Concave polygons are fine. */
-function polygonIntersectsRect(
+export function polygonIntersectsRect(
   polygon: readonly Point[],
   left: number,
   top: number,
@@ -125,75 +125,6 @@ function polygonIntersectsRect(
 
   // 3. The rectangle sits entirely inside the outline
   return isPointInPolygon(left, top, polygon);
-}
-
-// ---------- Laser ----------
-export interface LaserBeam {
-  x: number;
-  width: number;
-  bottomY: number;
-}
-
-/** A beam that only just touches the edge of an asteroid doesn't count as a hit. */
-const LASER_TOUCH_TOLERANCE = 0.01;
-
-/**
- * True if the asteroid's real outline overlaps the beam: the rectangle as wide as the beam, from `topY`
- * (where an iron asteroid cuts it off, or 0) down to the emitter.
- */
-export function isAsteroidHitByLaser(asteroid: Asteroid, beam: LaserBeam, topY: number): boolean {
-  const half = beam.width / 2;
-  const bound = asteroid.r * BOUNDING_MARGIN;
-  if (Math.abs(asteroid.x - beam.x) > bound + half || asteroid.y + bound < topY || asteroid.y - bound > beam.bottomY) {
-    return false;
-  }
-
-  const top = topY + LASER_TOUCH_TOLERANCE;
-  if (top >= beam.bottomY) {
-    return false;
-  }
-
-  return polygonIntersectsRect(getAsteroidPolygon(asteroid), beam.x - half, top, beam.x + half, beam.bottomY);
-}
-
-/**
- * The highest and lowest points (smallest and largest y) of the asteroid's outline inside the beam's column,
- * or null if it doesn't reach into it. The lowest point is where the beam is stopped by an iron asteroid.
- */
-export function getAsteroidSpanInBeam(asteroid: Asteroid, beam: LaserBeam): { minY: number; maxY: number } | null {
-  const left = beam.x - beam.width / 2;
-  const right = beam.x + beam.width / 2;
-  const bound = asteroid.r * BOUNDING_MARGIN;
-  if (asteroid.x + bound < left || asteroid.x - bound > right) {
-    return null;
-  }
-
-  const polygon = getAsteroidPolygon(asteroid);
-  let minY = Infinity;
-  let maxY = -Infinity;
-  const include = (y: number) => {
-    minY = Math.min(minY, y);
-    maxY = Math.max(maxY, y);
-  };
-
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i];
-    const [xj, yj] = polygon[j];
-
-    // Corners inside the column
-    if (xi >= left && xi <= right) {
-      include(yi);
-    }
-
-    // Where this edge crosses the column's left and right sides
-    for (const side of [left, right]) {
-      if (xi < side !== xj < side) {
-        include(yi + ((side - xi) / (xj - xi)) * (yj - yi));
-      }
-    }
-  }
-
-  return minY <= maxY ? { minY, maxY } : null;
 }
 
 // ---------- Rocket and bomb ----------

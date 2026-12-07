@@ -34,7 +34,7 @@ export const SPACESHIPS: readonly SpaceshipDefinition[] = [
     description:
       'A spaceship equipped with the best weapons available: a rocket launcher on one wing, a long-range laser on the other.',
     speedLevel: AbilityAlmanac[AbilityClass.GUNSHIP].speedLevel,
-    difficultyLevel: 1,
+    difficultyLevel: 2,
     abilities: [
       {
         type: abilities[AbilityClass.GUNSHIP].q.type,
@@ -58,7 +58,7 @@ export const SPACESHIPS: readonly SpaceshipDefinition[] = [
         cooldown: AbilityAlmanac[AbilityClass.GUNSHIP].e.cooldown
       }
     ],
-    suggestedSpecialAbilities: [SpecialAbilityId.BOMB],
+    suggestedSpecialAbilities: [SpecialAbilityId.BOMB, SpecialAbilityId.SHIELD_GENERATOR],
     shape: spaceshipAbilityClassShipShapeMap[AbilityClass.GUNSHIP]
   },
   {

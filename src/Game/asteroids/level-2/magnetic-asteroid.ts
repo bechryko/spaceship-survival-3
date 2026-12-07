@@ -3,7 +3,7 @@ import { EntityType } from 'spaceship-survival-3/Game/entities';
 import { AsteroidType, type Asteroid } from '../asteroid';
 
 const PULLABLE_ASTEROID_TYPES = new Set([AsteroidType.MAGNETIC, AsteroidType.IRON]);
-const ASTEROID_PULL_MOVEMENT = 25;
+const ASTEROID_PULL_MOVEMENT = 20;
 
 const ENTITY_PULL_MOVEMENT = 70;
 

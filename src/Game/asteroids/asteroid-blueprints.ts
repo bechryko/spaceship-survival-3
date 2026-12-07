@@ -33,7 +33,7 @@ interface AsteroidSizeIncrease {
 }
 
 const DEFAULT_ASTEROID_VELOCITY = 140;
-const COMMON_SIZE_INCREASE_THRESHOLD = 175;
+const COMMON_SIZE_INCREASE_THRESHOLD = 150;
 
 export const regularAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.REGULAR,
@@ -100,7 +100,7 @@ export const iceAsteroidBlueprint: AsteroidBlueprint = {
     },
     {
       start: COMMON_SIZE_INCREASE_THRESHOLD,
-      increase: 0.5,
+      increase: 0.4,
       max: 100,
       type: 'both'
     }
@@ -194,7 +194,7 @@ export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
     {
       start: 25,
       increase: 0.5,
-      max: 35,
+      max: 30,
       type: 'both'
     },
     {
@@ -361,14 +361,14 @@ export const opalAsteroidBlueprint: AsteroidBlueprint = {
   maxSize: 175,
   sizeIncreases: [
     {
-      start: 0,
+      start: 25,
       increase: 1,
       max: 60,
       type: 'max'
     },
     {
       start: COMMON_SIZE_INCREASE_THRESHOLD,
-      increase: 0.5,
+      increase: 0.4,
       max: 100,
       type: 'both'
     }
@@ -412,9 +412,9 @@ export const platinumAsteroidBlueprint: AsteroidBlueprint = {
   maxSize: 155,
   sizeIncreases: [
     {
-      start: 0,
-      increase: 1,
-      max: 50,
+      start: 25,
+      increase: 0.75,
+      max: 60,
       type: 'both'
     },
     {
