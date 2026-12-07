@@ -71,7 +71,7 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
   const leftDebugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
     `Entities: ${state.entities.length} (${countIf(state.entities, e => e.active)} active)`,
-    `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} big)`,
+    `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} large)`,
     divider,
     `Asteroid spawn timer: ${state.spawnTimer.timer.toFixed(1)}s / ${state.spawnTimer.spawnTime.toFixed(3)}s`,
     `Level 1 asteroid: ${state.asteroidBlueprints.level1.type} (${Math.round(level1AsteroidChance * 100)}% chance)`,

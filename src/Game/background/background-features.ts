@@ -18,7 +18,7 @@ import {
 import { Star } from './background';
 import { backgroundGlobalConstants } from './background-global-constants';
 
-type BackgroundFeature = 'pulsar' | 'supernova' | 'galaxy' | 'system-star' | 'nebula' | 'cosmic-dust';
+type BackgroundFeature = 'pulsar' | 'supernova' | 'black-hole' | 'galaxy' | 'system-star' | 'nebula' | 'cosmic-dust';
 
 /** Returns whether the feature should be drawn before the stars. */
 export function initBackgroundFeatures(
@@ -29,6 +29,7 @@ export function initBackgroundFeatures(
   const feature = chooseByChance<BackgroundFeature>({
     pulsar: config?.pulsarChance ?? 0,
     supernova: config?.supernovaChance ?? 0,
+    'black-hole': config?.blackHoleChance ?? 0,
     galaxy: config?.galaxyChance ?? 0,
     'system-star': config?.systemStarChance ?? 0,
     nebula: config?.nebulaChance ?? 0,
@@ -61,6 +62,9 @@ export function initBackgroundFeatures(
       return true;
     case 'system-star':
       drawSystemStar(ctx);
+      return false;
+    case 'black-hole':
+      drawBlackHole(ctx, stars);
       return false;
   }
 }
@@ -1061,4 +1065,224 @@ function samplePalette(palette: readonly [number, number, number][], t: number):
   const to = palette[index + 1];
 
   return [from[0] + (to[0] - from[0]) * mix, from[1] + (to[1] - from[1]) * mix, from[2] + (to[2] - from[2]) * mix];
+}
+
+// =====================================================================================
+// Black hole
+// =====================================================================================
+// The radius of the dark shadow in the middle, in game units. Everything else is relative to it.
+const BLACK_HOLE_MIN_RADIUS = 34;
+const BLACK_HOLE_MAX_RADIUS = 86;
+const BLACK_HOLE_X_PADDING = 0.22;
+const BLACK_HOLE_Y_PADDING = 0.25;
+const BLACK_HOLE_MAX_TILT = 0.8; // how far the disk can lean from level, in radians
+
+// The disk of glowing gas around it
+const BLACK_HOLE_DISK_INNER_RADIUS = 1.55;
+const BLACK_HOLE_DISK_OUTER_RADIUS = 4.6;
+const BLACK_HOLE_DISK_MIN_SQUASH = 0.17; // how flat the disk looks, height divided by width
+const BLACK_HOLE_DISK_MAX_SQUASH = 0.3;
+const BLACK_HOLE_DISK_COLORS = ['#FFF4DC', '#FFA640', '#6E1A06']; // hottest on the inside to coolest on the outside
+const BLACK_HOLE_DISK_BRIGHTNESS = 1.5;
+const BLACK_HOLE_DISK_BASE_LIGHT = 0.06; // the faint light even the outer edge of the disk has
+const BLACK_HOLE_DISK_FALLOFF = 1.45; // how quickly the disk dims toward its outer edge
+const BLACK_HOLE_DISK_EDGE_SOFTNESS = 0.08; // how much the inner edge of the disk is blurred over
+const BLACK_HOLE_DOPPLER = 0.6; // how much brighter the side of the disk that is moving toward us is
+const BLACK_HOLE_STREAK_SWIRL = 0.55; // how much the streaks of gas curl as they go inward
+const BLACK_HOLE_STREAK_AZIMUTH_DETAIL = 1.8; // how many streaks fit around the disk
+const BLACK_HOLE_STREAK_RADIAL_DETAIL = 3.2; // how quickly the streaks change from one distance to the next
+const BLACK_HOLE_STREAK_OCTAVES = 2; // more octaves add finer, harsher detail to the streaks
+const BLACK_HOLE_STREAK_CONTRAST = 0.7;
+
+// The ring of light from the far side of the disk, bent around the black hole by its gravity: it shows above and below the shadow
+const BLACK_HOLE_LENS_RING_RADIUS = 1.14;
+const BLACK_HOLE_LENS_RING_WIDTH = 0.17;
+const BLACK_HOLE_LENS_RING_STRENGTH = 0.85;
+const BLACK_HOLE_LENS_RING_SIDE_LIGHT = 0.35; // how bright the ring is at the sides, compared with above and below
+
+// A faint glow just outside the shadow, and the thin bright line right at its edge
+const BLACK_HOLE_HALO_STRENGTH = 0.16;
+const BLACK_HOLE_HALO_FALLOFF = 1.3;
+const BLACK_HOLE_PHOTON_RING_RADIUS = 1.03;
+const BLACK_HOLE_PHOTON_RING_WIDTH = 0.035;
+const BLACK_HOLE_PHOTON_RING_COLOR = '#FFE2B8';
+const BLACK_HOLE_PHOTON_RING_DIM_SIDE = 0.55; // how bright the ring is on the side moving away from us
+
+const BLACK_HOLE_SPRITE_MARGIN = 1.1; // the picture of the light reaches this far past the outer edge of the disk
+const BLACK_HOLE_SPRITE_MAX_SIZE = 896;
+const BLACK_HOLE_SPRITE_PIXELS_PER_UNIT = 3;
+
+/**
+ * Draws a black hole as a background feature: a dark shadow with a tilted disk of glowing gas around it, one side
+ * brighter than the other, a ring of bent light over and under the shadow, and a thin bright line at its edge.
+ * Removes stars in the middle so they don't shine through.
+ */
+function drawBlackHole(ctx: CanvasRenderingContext2D, stars: Star[]): void {
+  const radius = between(BLACK_HOLE_MIN_RADIUS, BLACK_HOLE_MAX_RADIUS, { floor: false });
+  const x = between(GAME_WIDTH * BLACK_HOLE_X_PADDING, GAME_WIDTH * (1 - BLACK_HOLE_X_PADDING));
+  const y = between(GAME_HEIGHT * BLACK_HOLE_Y_PADDING, GAME_HEIGHT * (1 - BLACK_HOLE_Y_PADDING));
+  const tilt = between(-BLACK_HOLE_MAX_TILT, BLACK_HOLE_MAX_TILT, { floor: false });
+  const squash = between(BLACK_HOLE_DISK_MIN_SQUASH, BLACK_HOLE_DISK_MAX_SQUASH, { floor: false });
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const extent = radius * BLACK_HOLE_DISK_OUTER_RADIUS * BLACK_HOLE_SPRITE_MARGIN;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.globalCompositeOperation = 'screen';
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(renderBlackHoleLight(radius, squash, side), -extent, -extent, extent * 2, extent * 2);
+
+  // The thin bright line at the edge of the shadow, drawn as a line so it stays sharp. Brighter on the side coming toward us.
+  const lineGradient = ctx.createLinearGradient(-radius, 0, radius, 0);
+  const towardUs = 1;
+  const awayFromUs = BLACK_HOLE_PHOTON_RING_DIM_SIDE;
+  lineGradient.addColorStop(0, withAlpha(BLACK_HOLE_PHOTON_RING_COLOR, side < 0 ? towardUs : awayFromUs));
+  lineGradient.addColorStop(1, withAlpha(BLACK_HOLE_PHOTON_RING_COLOR, side < 0 ? awayFromUs : towardUs));
+
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * BLACK_HOLE_PHOTON_RING_RADIUS, 0, Math.PI * 2);
+  ctx.strokeStyle = lineGradient;
+  ctx.globalAlpha = 0.22;
+  ctx.lineWidth = radius * BLACK_HOLE_PHOTON_RING_WIDTH * 4;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = Math.max(1, radius * BLACK_HOLE_PHOTON_RING_WIDTH);
+  ctx.stroke();
+
+  ctx.restore();
+
+  for (let i = stars.length - 1; i >= 0; i--) {
+    const star = stars[i];
+
+    if ((star.x - x) ** 2 + (star.y - y) ** 2 <= radius ** 2) {
+      stars.splice(i, 1);
+    }
+  }
+}
+
+/**
+ * The light of the black hole as a picture, made pixel by pixel, with the disk lying level and the black hole in its
+ * middle. It is transparent where there is no light.
+ *   disk        a flat ring of gas, white-hot inside and red outside, in streaks that curl inward. Its far half is
+ *               hidden behind the black hole, and its near half crosses in front of it.
+ *   lens ring   the far side of the disk, bent over and under the black hole
+ *   halo        a faint glow around the shadow
+ * `side` is 1 or -1: which end of the disk is moving toward us and so looks brighter.
+ */
+function renderBlackHoleLight(radius: number, squash: number, side: number): HTMLCanvasElement {
+  const extent = radius * BLACK_HOLE_DISK_OUTER_RADIUS * BLACK_HOLE_SPRITE_MARGIN;
+  const size = Math.min(BLACK_HOLE_SPRITE_MAX_SIZE, Math.round(extent * 2 * BLACK_HOLE_SPRITE_PIXELS_PER_UNIT));
+  const palette = BLACK_HOLE_DISK_COLORS.map(hexToRgb);
+  const ringColor = samplePalette(palette, 0.12);
+  const haloColor = samplePalette(palette, 0.3);
+  const noise = createNoise();
+  const noiseOffset = between(0, 100);
+
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const spriteCtx = sprite.getContext('2d')!;
+  const image = spriteCtx.createImageData(size, size);
+  const inner = BLACK_HOLE_DISK_INNER_RADIUS;
+  const outer = BLACK_HOLE_DISK_OUTER_RADIUS;
+
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      // Where this pixel is, in radii of the shadow, from the centre
+      const x = (((px + 0.5) / size) * 2 - 1) * (extent / radius);
+      const y = (((py + 0.5) / size) * 2 - 1) * (extent / radius);
+      const distance = Math.hypot(x, y);
+      let red = 0;
+      let green = 0;
+      let blue = 0;
+
+      // The disk: the pixel's place on the disk itself, which is lying flat and seen at a slant
+      const diskX = x;
+      const diskY = y / squash;
+      const rho = Math.hypot(diskX, diskY);
+      let diskMask =
+        smoothstep(inner - BLACK_HOLE_DISK_EDGE_SOFTNESS, inner + BLACK_HOLE_DISK_EDGE_SOFTNESS, rho) *
+        (1 - smoothstep(outer - 0.9, outer, rho));
+
+      // The half of the disk above the middle is the far half: the black hole hides what is behind it
+      if (y < 0) {
+        diskMask *= smoothstep(0.97, 1.05, distance);
+      }
+
+      if (diskMask > 0.001) {
+        const t = clamp01((rho - inner) / (outer - inner));
+        const angle = Math.atan2(diskY, diskX);
+        const beam = Math.max(0.2, 1 + BLACK_HOLE_DOPPLER * side * Math.cos(angle));
+
+        // Streaks of gas, curling inward. The noise is read round a circle so there is no seam where the angle wraps.
+        const swirl = angle + rho * BLACK_HOLE_STREAK_SWIRL;
+        const streak =
+          1 -
+          BLACK_HOLE_STREAK_CONTRAST * 0.5 +
+          BLACK_HOLE_STREAK_CONTRAST *
+            fractalNoise(
+              noise,
+              Math.cos(swirl) * BLACK_HOLE_STREAK_AZIMUTH_DETAIL + rho * BLACK_HOLE_STREAK_RADIAL_DETAIL + noiseOffset,
+              Math.sin(swirl) * BLACK_HOLE_STREAK_AZIMUTH_DETAIL +
+                rho * BLACK_HOLE_STREAK_RADIAL_DETAIL * 0.7 +
+                noiseOffset,
+              BLACK_HOLE_STREAK_OCTAVES
+            );
+
+        const intensity =
+          diskMask *
+          (BLACK_HOLE_DISK_BRIGHTNESS * (1 - t) ** BLACK_HOLE_DISK_FALLOFF + BLACK_HOLE_DISK_BASE_LIGHT) *
+          beam *
+          streak;
+        const [diskRed, diskGreen, diskBlue] = samplePalette(palette, t);
+        red += diskRed * intensity;
+        green += diskGreen * intensity;
+        blue += diskBlue * intensity;
+      }
+
+      if (distance > 0.98) {
+        // The lens ring: brightest above and below the shadow, and on the side coming toward us
+        const ringOffset = (distance - BLACK_HOLE_LENS_RING_RADIUS) / BLACK_HOLE_LENS_RING_WIDTH;
+        const aboveOrBelow = (y / distance) ** 2;
+        const ring =
+          Math.exp(-ringOffset * ringOffset) *
+          BLACK_HOLE_LENS_RING_STRENGTH *
+          (BLACK_HOLE_LENS_RING_SIDE_LIGHT + (1 - BLACK_HOLE_LENS_RING_SIDE_LIGHT) * aboveOrBelow) *
+          Math.max(0.2, 1 + BLACK_HOLE_DOPPLER * side * (x / distance) * 0.8);
+        red += ringColor[0] * ring;
+        green += ringColor[1] * ring;
+        blue += ringColor[2] * ring;
+
+        // The halo, which fades out before the edge of the picture
+        const halo =
+          BLACK_HOLE_HALO_STRENGTH *
+          Math.exp(-(distance - 1) * BLACK_HOLE_HALO_FALLOFF) *
+          smoothstep(0.97, 1.05, distance) *
+          (1 - smoothstep(0.8, 1, (distance * radius) / extent));
+        red += haloColor[0] * halo;
+        green += haloColor[1] * halo;
+        blue += haloColor[2] * halo;
+      }
+
+      // Where there is no light the picture is transparent, not black, so it can be drawn over the background in any way.
+      // The color is the light at full strength, and how bright the light is becomes the opacity.
+      red = Math.min(255, red);
+      green = Math.min(255, green);
+      blue = Math.min(255, blue);
+      const opacity = Math.max(red, green, blue);
+      if (opacity < 1) continue;
+
+      const index = (py * size + px) * 4;
+      image.data[index] = (red * 255) / opacity;
+      image.data[index + 1] = (green * 255) / opacity;
+      image.data[index + 2] = (blue * 255) / opacity;
+      image.data[index + 3] = opacity;
+    }
+  }
+
+  spriteCtx.putImageData(image, 0, 0);
+  return sprite;
 }

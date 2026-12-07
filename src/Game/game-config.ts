@@ -51,6 +51,7 @@ export interface GameBackgroundStarsConfig {
 export interface GameBackgroundFeatureConfig {
   pulsarChance?: number;
   supernovaChance?: number;
+  blackHoleChance?: number;
   galaxyChance?: number;
   twinGalaxiesChance?: number;
   systemStarChance?: number;
@@ -72,11 +73,12 @@ export const normalGameConfig: GameConfig = {
     feature: {
       pulsarChance: 0.01,
       supernovaChance: 0.025,
-      galaxyChance: 0.125,
-      twinGalaxiesChance: 0.075,
+      blackHoleChance: 0.05,
+      galaxyChance: 0.1,
+      twinGalaxiesChance: 0.09,
       systemStarChance: 0.2,
-      nebulaChance: 0.28,
-      cosmicDustChance: 0.36, // so the sum is 1
+      nebulaChance: 0.27,
+      cosmicDustChance: 0.345, // so the sum is 1
       cosmicDustMinAmount: 2,
       cosmicDustMaxAmount: 4
     }
@@ -145,7 +147,8 @@ export const asteroidDiscoveryGameConfig: GameConfig = {
     baseColors: ['#080d25', '#0f092a', '#05131f', '#0f0c1a'],
     maxBaseColorDarkenRate: 0.2,
     feature: {
-      systemStarChance: 1
+      systemStarChance: 0.9,
+      blackHoleChance: 0.1
     }
   }
 };
