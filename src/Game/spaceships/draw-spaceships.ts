@@ -1,3 +1,4 @@
+import { GAME_HEIGHT } from '../game-size';
 import { between, boundingRadius, clamp01, easeOutBack, hash, teardropPath, withAlpha } from '../utils';
 import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
@@ -5,6 +6,7 @@ import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-ef
 export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaceship[], time: number): void {
   for (const spaceship of spaceships) {
     if (!spaceship.alive) {
+      drawDestroyedSpaceshipIndicator(ctx, spaceship);
       continue;
     }
 
@@ -76,6 +78,33 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
       drawShield(ctx, spaceship, shieldEffect);
     }
   }
+}
+
+const DESTROYED_SPACESHIP_INDICATOR_MARGIN = 5;
+const DESTROYED_SPACESHIP_INDICATOR_SIZE = 15;
+const DESTROYED_SPACESHIP_INDICATOR_OUTLINE_COLOR = '#000000';
+const DESTROYED_SPACESHIP_INDICATOR_OUTLINE_WIDTH = 2;
+
+function drawDestroyedSpaceshipIndicator(ctx: CanvasRenderingContext2D, destroyedSpaceship: Spaceship): void {
+  const host = destroyedSpaceship.host;
+  if (!host) {
+    return;
+  }
+
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.moveTo(host.x, GAME_HEIGHT - DESTROYED_SPACESHIP_INDICATOR_MARGIN - DESTROYED_SPACESHIP_INDICATOR_SIZE);
+  ctx.lineTo(host.x + DESTROYED_SPACESHIP_INDICATOR_SIZE, GAME_HEIGHT - DESTROYED_SPACESHIP_INDICATOR_MARGIN);
+  ctx.lineTo(host.x - DESTROYED_SPACESHIP_INDICATOR_SIZE, GAME_HEIGHT - DESTROYED_SPACESHIP_INDICATOR_MARGIN);
+  ctx.closePath();
+  ctx.strokeStyle = DESTROYED_SPACESHIP_INDICATOR_OUTLINE_COLOR;
+  ctx.lineWidth = DESTROYED_SPACESHIP_INDICATOR_OUTLINE_WIDTH;
+  ctx.stroke();
+  ctx.fillStyle = destroyedSpaceship.color;
+  ctx.fill();
+
+  ctx.restore();
 }
 
 const NORMAL_FLAME_COLOR = '#ffb703';
