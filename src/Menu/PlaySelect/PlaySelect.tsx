@@ -31,6 +31,7 @@ export default function PlaySelect({ config }: Props) {
           .map(entry => (
             <section
               className={classNames({ [currentEventDescription?.labelName ?? '']: Boolean(currentEventDescription) })}
+              key={entry.name}
             >
               <h3>{entry.name}</h3>
               <img className="play-mode-icon" src={getPlayIconSrc(entry.imgName)} alt={entry.imgAlt} />
