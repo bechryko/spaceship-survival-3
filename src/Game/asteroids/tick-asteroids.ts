@@ -9,16 +9,17 @@ import { tickActiveAsteroid, tickIceAsteroid, tickMagneticAsteroid, tickOpalAste
 import { spawnAsteroid } from './modify-asteroid';
 
 export function tickAsteroids(state: GameState, deltaTime: number): boolean {
-  state.spawnTimer.timer += deltaTime;
+  const asteroidSpawnTimer = state.asteroidSpawning.timer;
+  asteroidSpawnTimer.elapsed += deltaTime;
 
-  if (state.spawnTimer.timer >= state.spawnTimer.spawnTime) {
+  if (asteroidSpawnTimer.elapsed >= asteroidSpawnTimer.spawnTime) {
     spawnAsteroid(state);
-    state.spawnTimer.asteroidWaveSpawn--;
+    asteroidSpawnTimer.waveSpawn--;
 
     const { asteroidsSpawned } = state.statistics;
-    const waveLevel = state.asteroidWaveLevels.findLast(lvl => lvl.threshold <= asteroidsSpawned);
+    const waveLevel = state.asteroidSpawning.waveLevels.findLast(lvl => lvl.threshold <= asteroidsSpawned);
 
-    if (state.spawnTimer.asteroidWaveSpawn === 0) {
+    if (asteroidSpawnTimer.waveSpawn === 0) {
       spawnAsteroid(state);
 
       for (
@@ -30,8 +31,8 @@ export function tickAsteroids(state: GameState, deltaTime: number): boolean {
       }
     }
 
-    if (waveLevel && state.spawnTimer.asteroidWaveSpawn <= 0) {
-      state.spawnTimer.asteroidWaveSpawn = between(waveLevel.minSpawnTimer, waveLevel.maxSpawnTimer);
+    if (waveLevel && asteroidSpawnTimer.waveSpawn <= 0) {
+      asteroidSpawnTimer.waveSpawn = between(waveLevel.minSpawnTimer, waveLevel.maxSpawnTimer);
     }
   }
 

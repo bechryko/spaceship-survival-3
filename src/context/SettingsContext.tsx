@@ -47,7 +47,7 @@ interface SettingsContextType {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 // adjust settings-storage.ts
-export const defaultControls: ControlsSettings = {
+const defaultControls: ControlsSettings = {
   pauseResume: 'Space',
   restart: 'Space',
   menuBack: 'Backspace',

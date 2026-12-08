@@ -1,11 +1,5 @@
 import { getEventDescription, printEventDate, SS3Event } from 'spaceship-survival-3/events';
-import {
-  ASTEROID_SCORE_VALUE,
-  ASTEROID_SPAWN_FAST_INTERVAL,
-  ASTEROID_SPAWN_SLOW_INTERVAL,
-  asteroidGlobalConstants,
-  AsteroidType
-} from 'spaceship-survival-3/Game/asteroids';
+import { ASTEROID_SCORE_VALUE, asteroidGlobalConstants, AsteroidType } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import {
   AbilityAlmanac,
@@ -96,7 +90,7 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'More frequent asteroids',
           paragraphs: [
-            `At the start of the game asteroids will appear in a ${ASTEROID_SPAWN_SLOW_INTERVAL}s interval, but this will gradually decrease until it reaches a ${ASTEROID_SPAWN_FAST_INTERVAL}s interval. This will make surviving significantly harder, so prepare for this challenge!`
+            `At the start of the game asteroids will appear in a 1s interval, but this will gradually decrease until it reaches a 0.75s interval. This will make surviving significantly harder, so prepare for this challenge!`
           ]
         },
         {

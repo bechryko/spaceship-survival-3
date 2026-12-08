@@ -122,23 +122,24 @@ export function createAsteroid(
 }
 
 function getBlueprint(state: GameState, asteroidsSpawned: number): AsteroidBlueprint {
-  const spawnChanceObject = state.asteroidSpawnChances.findLast(sco => sco.threshold <= asteroidsSpawned);
+  const spawnChanceObject = state.asteroidSpawning.spawnChances.findLast(sco => sco.threshold <= asteroidsSpawned);
+  const { level1, level2, level3 } = state.asteroidSpawning.blueprints;
 
   if (!spawnChanceObject) {
-    return state.asteroidBlueprints.level1;
+    return level1;
   }
 
   let spawnNumber = Math.random();
   if (spawnNumber < spawnChanceObject.level2Chance) {
-    return state.asteroidBlueprints.level2;
+    return level2;
   }
   spawnNumber -= spawnChanceObject.level2Chance;
 
-  if (state.asteroidBlueprints.level3 && spawnNumber < spawnChanceObject.level3Chance) {
-    return state.asteroidBlueprints.level3;
+  if (level3 && spawnNumber < spawnChanceObject.level3Chance) {
+    return level3;
   }
 
-  return state.asteroidBlueprints.level1;
+  return level1;
 }
 
 export function calculateSizeIncrease(

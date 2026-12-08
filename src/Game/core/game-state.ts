@@ -10,16 +10,33 @@ export interface GameState {
   mode: GameMode;
   highscore: number;
   speed: number;
-  statistics: GameStatistics;
-  asteroidBlueprints: {
-    level1: AsteroidBlueprint;
-    level2: AsteroidBlueprint;
-    level3?: AsteroidBlueprint;
+  statistics: {
+    time: number;
+    bonusScore: {
+      asteroidsDestroyed: number;
+      cargo: number;
+    };
+    asteroidsSpawned: number;
+    asteroidsDestroyed: number;
+    abilitiesUsed: number;
+    giftsCollected: number;
   };
-  asteroidSpawnChances: AsteroidSpawnChance[];
-  asteroidWaveLevels: AsteroidWaveLevel[];
   asteroids: Asteroid[];
-  spawnTimer: AsteroidSpawnTimer;
+  asteroidSpawning: {
+    timer: {
+      spawnTime: number;
+      elapsed: number;
+      waveSpawn: number;
+    };
+    interval: AsteroidSpawnInterval;
+    blueprints: {
+      level1: AsteroidBlueprint;
+      level2: AsteroidBlueprint;
+      level3?: AsteroidBlueprint;
+    };
+    spawnChances: AsteroidSpawnChance[];
+    waveLevels: AsteroidWaveLevel[];
+  };
   players: Spaceship[];
   entities: Entity[];
   globalEffects: GlobalEffectsState;
@@ -42,16 +59,11 @@ export enum GameStatus {
   OVER = 'over'
 }
 
-export interface GameStatistics {
-  time: number;
-  bonusScore: {
-    asteroidsDestroyed: number;
-    cargo: number;
-  };
-  asteroidsSpawned: number;
-  asteroidsDestroyed: number;
-  abilitiesUsed: number;
-  giftsCollected: number;
+export interface AsteroidSpawnInterval {
+  slow: number;
+  fast: number;
+  slowThreshold: number;
+  fastThreshold: number;
 }
 
 export interface AsteroidSpawnChance {
@@ -65,10 +77,4 @@ export interface AsteroidWaveLevel {
   minSpawnTimer: number;
   maxSpawnTimer: number;
   biggerWaveChances: Record<number, number>;
-}
-
-export interface AsteroidSpawnTimer {
-  spawnTime: number;
-  timer: number;
-  asteroidWaveSpawn: number;
 }

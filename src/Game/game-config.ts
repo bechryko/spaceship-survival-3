@@ -11,7 +11,7 @@ import {
   snowballChristmasAsteroidBlueprint,
   stargrazingAsteroidBlueprint
 } from './asteroids';
-import { AsteroidSpawnChance, AsteroidWaveLevel } from './core';
+import { AsteroidSpawnChance, AsteroidSpawnInterval, AsteroidWaveLevel } from './core';
 
 export enum GameMode {
   NORMAL = 'normal',
@@ -27,6 +27,7 @@ export interface GameConfig {
   level1AsteroidBlueprints: AsteroidBlueprint[];
   level2AsteroidBlueprints: AsteroidBlueprint[];
   level3AsteroidBlueprints: AsteroidBlueprint[];
+  asteroidSpawnInterval: AsteroidSpawnInterval;
   asteroidSpawnChances: AsteroidSpawnChance[];
   asteroidWaveLevels: AsteroidWaveLevel[];
   difficultyMilestoneMessages: Record<number, string>;
@@ -94,6 +95,12 @@ export const normalGameConfig: GameConfig = {
     platinumAsteroidBlueprint
   ],
   level3AsteroidBlueprints: [],
+  asteroidSpawnInterval: {
+    slow: 1,
+    fast: 0.75,
+    slowThreshold: 50,
+    fastThreshold: 75
+  },
   asteroidSpawnChances: [
     {
       threshold: 25,
@@ -170,6 +177,12 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
   level1AsteroidBlueprints: [regularChristmasAsteroidBlueprint],
   level2AsteroidBlueprints: [iceAsteroidBlueprint],
   level3AsteroidBlueprints: [snowballChristmasAsteroidBlueprint],
+  asteroidSpawnInterval: {
+    slow: 1,
+    fast: 1,
+    slowThreshold: 0,
+    fastThreshold: 0
+  },
   asteroidSpawnChances: [
     {
       threshold: 24,

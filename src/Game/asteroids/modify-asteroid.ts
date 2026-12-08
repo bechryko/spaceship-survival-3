@@ -58,26 +58,18 @@ export function spawnAsteroid(
 
   if (didSpawnNaturally) {
     state.statistics.asteroidsSpawned++;
-    state.spawnTimer.spawnTime = getAsteroidSpawnTimer(state.statistics.asteroidsSpawned);
-    state.spawnTimer.timer = 0;
+    state.asteroidSpawning.timer.spawnTime = getAsteroidSpawnTimer(state);
+    state.asteroidSpawning.timer.elapsed = 0;
   }
 
   return asteroid;
 }
 
-// Difficulty milestone constants
-const ASTEROID_SPAWN_SLOW_THRESHOLD = 50;
-const ASTEROID_SPAWN_FAST_THRESHOLD = 75;
-export const ASTEROID_SPAWN_SLOW_INTERVAL = 1;
-export const ASTEROID_SPAWN_FAST_INTERVAL = 0.75;
+function getAsteroidSpawnTimer(state: GameState): number {
+  const { slow, fast, slowThreshold, fastThreshold } = state.asteroidSpawning.interval;
 
-function getAsteroidSpawnTimer(asteroidsSpawned: number): number {
-  const progress =
-    (asteroidsSpawned - ASTEROID_SPAWN_SLOW_THRESHOLD) /
-    (ASTEROID_SPAWN_FAST_THRESHOLD - ASTEROID_SPAWN_SLOW_THRESHOLD);
-  return (
-    ASTEROID_SPAWN_SLOW_INTERVAL + (ASTEROID_SPAWN_FAST_INTERVAL - ASTEROID_SPAWN_SLOW_INTERVAL) * clamp01(progress)
-  );
+  const progress = (state.statistics.asteroidsSpawned - slowThreshold) / (fastThreshold - slowThreshold);
+  return slow + (fast - slow) * clamp01(progress);
 }
 
 const IRON_ASTEROID_PUSH_FORCE_MULTIPLIER = 0.25;

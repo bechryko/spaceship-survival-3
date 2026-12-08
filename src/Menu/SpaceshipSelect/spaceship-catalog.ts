@@ -99,8 +99,6 @@ export const SPACESHIPS: readonly SpaceshipDefinition[] = [
 export const SPACESHIP_GRID_COLUMNS = 5;
 export const SPACESHIP_GRID_ROWS = 2;
 
-export const DEFAULT_SPACESHIP_ID = SPACESHIPS[0].id;
-
 export function getSpaceshipDefinition(id?: string | null): SpaceshipDefinition {
   return SPACESHIPS.find(spaceship => spaceship.id === id) ?? SPACESHIPS[0];
 }

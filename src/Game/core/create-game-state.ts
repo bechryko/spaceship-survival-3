@@ -43,24 +43,27 @@ export function createGameState(
       abilitiesUsed: 0,
       giftsCollected: 0
     },
-    asteroidBlueprints: {
-      level1: choose(gameConfig.level1AsteroidBlueprints),
-      level2: choose(gameConfig.level2AsteroidBlueprints),
-      level3: gameConfig.level3AsteroidBlueprints.length > 0 ? choose(gameConfig.level3AsteroidBlueprints) : undefined
+    asteroids: [],
+    asteroidSpawning: {
+      timer: {
+        spawnTime: 0,
+        elapsed: 0,
+        waveSpawn: -1
+      },
+      interval: gameConfig.asteroidSpawnInterval,
+      blueprints: {
+        level1: choose(gameConfig.level1AsteroidBlueprints),
+        level2: choose(gameConfig.level2AsteroidBlueprints),
+        level3: gameConfig.level3AsteroidBlueprints.length > 0 ? choose(gameConfig.level3AsteroidBlueprints) : undefined
+      },
+      spawnChances: gameConfig.asteroidSpawnChances,
+      waveLevels: gameConfig.asteroidWaveLevels
     },
-    asteroidSpawnChances: gameConfig.asteroidSpawnChances,
-    asteroidWaveLevels: gameConfig.asteroidWaveLevels,
     highscore: playerLoadoutConfig.players === 1 ? highscores.single : highscores.multi,
     players: createSpaceships(playerLoadoutConfig, settings),
-    asteroids: [],
     entities: [],
     globalEffects: createGlobalEffectsState(gameConfig, playerLoadoutConfig, settings),
     visual: initVisuals(gameConfig.background, settings, stars),
-    spawnTimer: {
-      spawnTime: 0,
-      timer: 0,
-      asteroidWaveSpawn: -1
-    },
     debug: {
       hudVisible: settings.debugMode,
       keysVisible: false,
