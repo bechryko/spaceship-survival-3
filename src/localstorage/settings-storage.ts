@@ -22,6 +22,7 @@ export function saveSettings(settings: Settings): void {
 const settingsSchema: Schema = {
   resolutionMultiplier: [1, 2, 4],
   difficultyMilestoneNoticeDuration: [0, 2, 3, 4, 5],
+  disableBackgroundAnimations: 'boolean',
   showFps: 'boolean',
   debugMode: 'boolean',
 

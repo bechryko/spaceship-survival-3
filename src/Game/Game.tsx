@@ -245,7 +245,9 @@ export default function Game() {
       state.statistics.time += deltaTime;
 
       tickFps(fpsCounter, originalDeltaTime);
-      tickStars(state.visual.stars, deltaTime);
+      if (!settings.disableBackgroundAnimations) {
+        tickStars(state.visual.stars, deltaTime);
+      }
       tickSpaceships(state, deltaTime);
       tickEntities(state, deltaTime);
       const hit = tickAsteroids(state, deltaTime);

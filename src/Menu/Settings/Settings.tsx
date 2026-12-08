@@ -131,6 +131,11 @@ export default function Settings() {
               value={settings.difficultyMilestoneNoticeDuration}
               onChange={value => updateSetting('difficultyMilestoneNoticeDuration', value)}
             />
+            <ToggleSwitch
+              label="Disable background animations"
+              checked={settings.disableBackgroundAnimations}
+              onChange={checked => updateSetting('disableBackgroundAnimations', checked)}
+            />
           </>
         )}
 

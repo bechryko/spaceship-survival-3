@@ -5,6 +5,7 @@ import { loadSettings, saveSettings } from 'spaceship-survival-3/localstorage';
 export interface Settings {
   resolutionMultiplier: number;
   difficultyMilestoneNoticeDuration: number;
+  disableBackgroundAnimations: boolean;
   showFps: boolean;
   debugMode: boolean;
   controls: ControlsSettings;
@@ -82,6 +83,7 @@ export const defaultControls: ControlsSettings = {
 export const defaultSettings: Settings = {
   resolutionMultiplier: 2,
   difficultyMilestoneNoticeDuration: 3,
+  disableBackgroundAnimations: false,
   showFps: false,
   debugMode: false,
   controls: defaultControls
