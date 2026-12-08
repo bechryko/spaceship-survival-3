@@ -145,6 +145,12 @@ function getGeneralEntries(): HandbookEntry[] {
             `Each knowledge point acquired gives ${spaceshipGlobalConstants.surviveChancePerKnowledge * 100}% chance of surviving an asteroid impact. However, this can't save you certainly, because the maximum survive chance is ${spaceshipGlobalConstants.maxSurviveChance * 100}%.`,
             `Ice shard collisions are easier to survive, so this chance is doubled against them. (${spaceshipGlobalConstants.surviveChancePerKnowledge * 200}% chance per knowledge, ${spaceshipGlobalConstants.maxSurviveChance * 200}% maximum chance.)`
           ]
+        },
+        {
+          heading: 'Knowledge sharing',
+          paragraphs: [
+            "In multiplayer, the spaceships' crews share knowledge between each other. They can't do that in the middle of the action, but when one spaceship is destroyed, the escaping crew can help on the other player's ship survive. When there are more crews in the same spaceship, every time asteroid knowledge matters, the crew with the higher knowledge counts."
+          ]
         }
       ]
     },
@@ -165,7 +171,8 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'Destroyed players',
           paragraphs: [
-            "However, there are some differences. If one of the player's ship gets destroyed, they are unable to control it anymore, but their crew survives! They escape to the other player's ship, that becomes their host, where they can still cast abilities that are not bound to their spaceship."
+            "However, there are some differences. If one of the player's ship gets destroyed, they are unable to control it anymore, but their crew survives! They escape to the other player's ship, that becomes their host, where they can still cast abilities that are not bound to their spaceship.",
+            'The escaped crew can also share their knowledge with the other crew, you can read more about it in the Asteroid knowledge entry\'s "Knowledge sharing" section.'
           ]
         },
         {

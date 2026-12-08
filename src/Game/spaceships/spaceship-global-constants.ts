@@ -1,5 +1,5 @@
 export const spaceshipGlobalConstants = {
-  surviveChancePerKnowledge: 0.05,
+  surviveChancePerKnowledge: 0.005,
   maxSurviveChance: 0.45,
   strongerEngines: {
     movementSpeedMultiplier: 1.25

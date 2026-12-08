@@ -6,7 +6,7 @@ import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
-export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid): boolean {
+export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, state: GameState): boolean {
   if (asteroid.type === AsteroidType.IRON) {
     return false;
   }
@@ -15,13 +15,31 @@ export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid): boo
 
   const knowledgeChance = Math.min(
     spaceshipGlobalConstants.maxSurviveChance,
-    spaceship.asteroidKnowledge * spaceshipGlobalConstants.surviveChancePerKnowledge
+    getEffectiveSpaceshipKnowledge(spaceship, state.players) * spaceshipGlobalConstants.surviveChancePerKnowledge
   );
   const hasKnowledgeAndSurvive = chance(
     asteroid.type === AsteroidType.ICE_SHARD ? knowledgeChance * 2 : knowledgeChance
   );
 
   return hasShieldFromShieldGenerator || hasKnowledgeAndSurvive;
+}
+
+export function getEffectiveSpaceshipKnowledge(spaceship: Spaceship, spaceships: Spaceship[]): number {
+  const spaceshipCrews = new Set([spaceship]);
+  if (spaceship.host) {
+    spaceshipCrews.add(spaceship.host);
+  }
+
+  for (const s of spaceships) {
+    if (s === spaceship) {
+      continue;
+    }
+    if (!s.alive && s.host === spaceship) {
+      spaceshipCrews.add(s);
+    }
+  }
+
+  return Math.max(...[...spaceshipCrews].map(s => s.asteroidKnowledge));
 }
 
 interface AlmanacEntry {
