@@ -195,7 +195,7 @@ const ASTEROID_DEBUG_MOVEMENT_DIRECTION_INDICATOR_R = 30;
 const ASTEROID_DEBUG_INDICATOR_LINE_WIDTH = 1;
 
 function drawAsteroidDebug(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: GameState): void {
-  const { data } = asteroid;
+  const { data, scan } = asteroid;
   const targetingProbes = state.entities.filter(
     e => e.active && e.type === EntityType.SCIENCE_PROBE && e.target === asteroid
   ) as ScienceProbe[];
@@ -203,7 +203,7 @@ function drawAsteroidDebug(ctx: CanvasRenderingContext2D, asteroid: Asteroid, st
     asteroid.type,
     `${asteroid.velocity.toFixed(1)} / ${asteroid.velocityHorizontal.toFixed(1)}`,
     data.iceShardBreakOffTimer && `iceShardBreakOffTimer: ${data.iceShardBreakOffTimer.toFixed(1)} s`,
-    data.isAnalyzed && `isAnalyzed: ${String(data.isAnalyzed)}`,
+    scan && `scan: ${scan.toFixed(1)}`,
     data.activity && `next activity toggle: ${(data.activity.duration - data.activity.age).toFixed(1)} s`,
     targetingProbes.length && `targeted by ${targetingProbes.length} science probes`
   ].filter(Boolean) as string[];

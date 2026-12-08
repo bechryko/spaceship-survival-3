@@ -1,3 +1,4 @@
+import { entityGlobalConstants } from 'spaceship-survival-3/Game/entities';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { spaceshipGlobalConstants } from '../spaceship-global-constants';
 import { AbilityClass } from './ability-class';
@@ -14,8 +15,6 @@ const GUNSHIP_CANNON_X_OFFSET = 26;
 const GUNSHIP_LASER_DURATION = 2;
 
 const SCIENTIST_PROBE_MAX_FLIGHT_TIME = 1.25;
-const SCIENTIST_PROBE_MIN_ANALYSIS_TIME = 0.5;
-const SCIENTIST_PROBE_MAX_ANALYSIS_TIME = 1.5;
 const SCIENTIST_SHOCKWAVE_SLOW = 0.4;
 const SCIENTIST_PLASMA_JET_ACTIVE_TIME = 6;
 const SCIENTIST_PLASMA_JET_COOLDOWN_MULTIPLIER = 3.5;
@@ -63,19 +62,13 @@ export const AbilityAlmanac = {
       name: 'Science Probe',
       shortDescription: `Launches a probe forward that can attach to an asteroid within ${SCIENTIST_PROBE_MAX_FLIGHT_TIME} seconds, then analyze it, destroying the asteroid and looking for a new one. For each analysis the spaceship gets a knowledge point, that gives ${spaceshipGlobalConstants.surviveChancePerKnowledge * 100}% chance to survive an asteroid hit (max: ${spaceshipGlobalConstants.maxSurviveChance * 100}%).`,
       longDescription: [
-        `Launches a probe forward that gets destroyed in ${SCIENTIST_PROBE_MAX_FLIGHT_TIME} seconds. But if it reaches an asteroid, it attaches to its surface and analyzes it. After ${SCIENTIST_PROBE_MIN_ANALYSIS_TIME}-${SCIENTIST_PROBE_MAX_ANALYSIS_TIME} seconds (depending on the asteroid's size) the analysis is complete and the asteroid explodes, but if there is another asteroid nearby, the probe attaches to that (preferring asteroids higher on the screen), and this goes on in a chain.`,
+        `Launches a probe forward that gets destroyed in ${SCIENTIST_PROBE_MAX_FLIGHT_TIME} seconds. But if it reaches an asteroid, it attaches to its surface and analyzes it. After ${entityGlobalConstants.scienceProbe.minAnalysisTime}-${entityGlobalConstants.scienceProbe.maxAnalysisTime} seconds (depending on the asteroid's size) the analysis is complete and the asteroid explodes, but if there is another asteroid nearby, the probe attaches to that (preferring asteroids higher on the screen), and this goes on in a chain.`,
         'For each analysis of normal asteroids the spaceship gets an asteroid knowledge point.',
         "If this ability is cast from another player's spaceship, they get the knowledge point."
       ] as string[],
       cooldown: 6,
-      flySpeed: 150,
-      transferSpeed: 450,
       radius: 6,
       maxFlightTime: SCIENTIST_PROBE_MAX_FLIGHT_TIME,
-      minAnalysisTime: SCIENTIST_PROBE_MIN_ANALYSIS_TIME,
-      maxAnalysisTime: SCIENTIST_PROBE_MAX_ANALYSIS_TIME,
-      minAnalysisTimeAsteroidSize: 50,
-      maxAnalysisTimeAsteroidSize: 200,
       chainRange: 100,
       noseOffset: 32,
       lostFadeTime: 0.35

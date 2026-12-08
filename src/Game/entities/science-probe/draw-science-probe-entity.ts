@@ -82,7 +82,7 @@ export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: SciencePr
 function drawScienceProbeScan(ctx: CanvasRenderingContext2D, probe: ScienceProbe, time: number): void {
   const target = probe.target!;
   const polygon = getAsteroidPolygon(target);
-  const fraction = clamp01(probe.analysisProgress / probe.analysisTime);
+  const fraction = clamp01(target.scan);
 
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -100,7 +100,7 @@ function drawScienceProbeScan(ctx: CanvasRenderingContext2D, probe: ScienceProbe
   ctx.save();
   ctx.clip();
   const top = target.y - target.r;
-  const sweep = (probe.analysisProgress / (probe.analysisTime / 2)) % 1;
+  const sweep = (target.scan * 2) % 1;
   const lineY = top + sweep * target.r * 2;
   const glow = ctx.createLinearGradient(0, lineY - 14, 0, lineY + 2);
   glow.addColorStop(0, 'rgba(127, 232, 255, 0)');

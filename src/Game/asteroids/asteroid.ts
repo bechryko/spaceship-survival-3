@@ -41,12 +41,12 @@ export interface Asteroid {
   };
   verticalCullRadiusMultiplier: number;
   active: boolean;
+  scan: number;
   data: AsteroidData;
 }
 
 export interface AsteroidData {
   iceShardBreakOffTimer?: number;
-  isAnalyzed?: boolean;
   activity?: ActiveAsteroidActivity;
   opalState?: OpalState;
   christmasLights?: ChristmasLights[];

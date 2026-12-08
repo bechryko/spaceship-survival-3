@@ -96,7 +96,7 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
           asteroidGlobalConstants.christmasBulb.shatterExplosionRadiusMultiplier,
           hslToHex(asteroid.color)
         );
-      } else if (isSpaceshipImmune(player, asteroid)) {
+      } else if (isSpaceshipImmune(player, asteroid, state)) {
         destroyAsteroid(asteroid, state);
       } else {
         hitIndexes.push(index);

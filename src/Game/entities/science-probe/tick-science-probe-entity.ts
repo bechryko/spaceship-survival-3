@@ -1,10 +1,11 @@
-import { Asteroid, AsteroidType, destroyAsteroid } from 'spaceship-survival-3/Game/asteroids';
-import { GameState } from 'spaceship-survival-3/Game/core';
+import { type Asteroid, AsteroidType, destroyAsteroid } from 'spaceship-survival-3/Game/asteroids';
+import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
-import { Point } from 'spaceship-survival-3/Game/models';
+import type { Point } from 'spaceship-survival-3/Game/models';
 import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
 import { between, chance, clamp01 } from 'spaceship-survival-3/Game/utils';
-import { Entity } from '../entity';
+import type { Entity } from '../entity';
+import { entityGlobalConstants } from '../entity-global-constants';
 import { EntityType } from '../entity-type';
 import { findFirstContact, getDistanceToAsteroid } from '../hit-tests';
 import type { ScienceProbe } from './science-probe-entity';
@@ -13,10 +14,11 @@ const PROBE_ATTACH_RADIUS = 15;
 const PROBE_ACCELERATION = 200;
 const PROBE_KNOWLEDGE_NOT_GIVER_ASTEROIDS = new Set([AsteroidType.ICE_SHARD, AsteroidType.CHRISTMAS_BULB]);
 
-const PROBE_ANALYSIS_FREEZE_INTERVAL = 0.25;
-const PROBE_ANALYSIS_FREEZE_CHANCE = 0.5;
+const PROBE_ANALYSIS_FREEZE_INTERVAL = 0.1;
+const PROBE_ANALYSIS_FREEZE_CHANCE = 0.33;
 const PROBE_ANALYSIS_FREEZE_MIN_TIME = 0.2;
 const PROBE_ANALYSIS_FREEZE_MAX_TIME = 0.5;
+const PROBE_ANALYSIS_MAX_SCAN = 1;
 
 const MAGNETIC_ASTEROID_SIGNAL_INTERFERENCE_CHANCE = 0.5;
 
@@ -38,10 +40,10 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 
   switch (probe.phase) {
     case 'flying': {
-      probe.targetSpeed = probe.flySpeed;
+      probe.targetSpeed = entityGlobalConstants.scienceProbe.flySpeed;
 
       const fromY = probe.y;
-      probe.y -= probe.flySpeed * deltaTime;
+      probe.y -= entityGlobalConstants.scienceProbe.flySpeed * deltaTime;
       probe.currentSpeed += deltaTime;
       probe.flightTime += deltaTime;
 
@@ -61,7 +63,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
     }
 
     case 'transfer': {
-      probe.targetSpeed = probe.transferSpeed;
+      probe.targetSpeed = entityGlobalConstants.scienceProbe.transferSpeed;
 
       const target = probe.target;
       if (!target || !target.active) {
@@ -93,21 +95,21 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 
       [probe.x, probe.y] = fromAsteroidSpace(target, probe.attach); // ride along with the asteroid
 
-      const previousAnalysisProgress = probe.analysisProgress;
+      const previousProgress = target.scan;
       if (probe.analysisFreezeTime === 0) {
-        probe.analysisProgress += deltaTime;
+        scanAsteroid(probe, target, deltaTime);
       } else {
         const remainingTime = deltaTime - probe.analysisFreezeTime;
         probe.analysisFreezeTime = Math.max(0, probe.analysisFreezeTime - deltaTime);
         if (remainingTime > 0) {
-          probe.analysisProgress += remainingTime;
+          scanAsteroid(probe, target, remainingTime);
         }
       }
 
       if (
         target.type === AsteroidType.MAGNETIC &&
-        Math.floor(previousAnalysisProgress / PROBE_ANALYSIS_FREEZE_INTERVAL) !==
-          Math.floor(probe.analysisProgress / PROBE_ANALYSIS_FREEZE_INTERVAL) &&
+        Math.floor(previousProgress / PROBE_ANALYSIS_FREEZE_INTERVAL) !==
+          Math.floor(target.scan / PROBE_ANALYSIS_FREEZE_INTERVAL) &&
         chance(PROBE_ANALYSIS_FREEZE_CHANCE)
       ) {
         probe.analysisFreezeTime = between(PROBE_ANALYSIS_FREEZE_MIN_TIME, PROBE_ANALYSIS_FREEZE_MAX_TIME, {
@@ -115,8 +117,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
         });
       }
 
-      if (probe.analysisProgress >= probe.analysisTime) {
-        target.data.isAnalyzed = true;
+      if (target.scan >= PROBE_ANALYSIS_MAX_SCAN) {
         destroyAsteroid(target, state);
 
         if (
@@ -147,18 +148,16 @@ function attachProbe(probe: ScienceProbe, asteroid: Asteroid, state: GameState):
     return;
   }
 
-  const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
-
   probe.phase = 'analyzing';
   probe.target = asteroid;
-  probe.analysisProgress = 0;
   probe.analysisTime =
-    probeStats.minAnalysisTime +
+    entityGlobalConstants.scienceProbe.minAnalysisTime +
     clamp01(
-      (asteroid.r - probeStats.minAnalysisTimeAsteroidSize) /
-        (probeStats.maxAnalysisTimeAsteroidSize - probeStats.minAnalysisTimeAsteroidSize)
+      (asteroid.r - entityGlobalConstants.scienceProbe.minAnalysisTimeAsteroidSize) /
+        (entityGlobalConstants.scienceProbe.maxAnalysisTimeAsteroidSize -
+          entityGlobalConstants.scienceProbe.minAnalysisTimeAsteroidSize)
     ) *
-      (probeStats.maxAnalysisTime - probeStats.minAnalysisTime);
+      (entityGlobalConstants.scienceProbe.maxAnalysisTime - entityGlobalConstants.scienceProbe.minAnalysisTime);
   probe.attach = toAsteroidSpace(asteroid, [probe.x, probe.y]);
 }
 
@@ -215,7 +214,11 @@ function toAsteroidSpace(asteroid: Asteroid, [x, y]: Point): Point {
 function canAsteroidBeTargeted(probe: ScienceProbe, asteroid: Asteroid, entities: Entity[]): boolean {
   return (
     asteroid.active &&
-    !asteroid.data.isAnalyzed &&
+    asteroid.scan < PROBE_ANALYSIS_MAX_SCAN &&
     !entities.some(e => e.active && e.type === EntityType.SCIENCE_PROBE && e !== probe && e.target === asteroid)
   );
+}
+
+function scanAsteroid(probe: ScienceProbe, asteroid: Asteroid, deltaTime: number): void {
+  asteroid.scan = Math.min(PROBE_ANALYSIS_MAX_SCAN, asteroid.scan + deltaTime / probe.analysisTime);
 }

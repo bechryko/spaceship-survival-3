@@ -81,6 +81,7 @@ export function createAsteroid(
     angle: randomAngle(),
     color: getColorValue(blueprint.color),
     verticalCullRadiusMultiplier: blueprint.verticalCullRadiusMultiplier ?? DEFAULT_VERTICAL_CULL_RADIUS_MULTIPLIER,
+    scan: 0,
     active: true,
     data
   });

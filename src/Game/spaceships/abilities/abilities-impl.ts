@@ -1,6 +1,7 @@
 import { Asteroid } from 'spaceship-survival-3/Game/asteroids';
 import { GameState } from 'spaceship-survival-3/Game/core';
 import {
+  entityGlobalConstants,
   EntityType,
   Laser,
   PlasmaJet,
@@ -62,7 +63,7 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
     q: {
       type: SpaceshipAbilityType.DEVICE,
       callback: (spaceship: Spaceship, state: GameState) => {
-        const flySpeed = AbilityAlmanac[AbilityClass.SCIENTIST].q.flySpeed;
+        const { flySpeed } = entityGlobalConstants.scienceProbe;
         const owner = spaceship.alive ? spaceship : spaceship.host!;
 
         spawnEntity<ScienceProbe>(
@@ -74,13 +75,10 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
             y: spaceship.y - AbilityAlmanac[AbilityClass.SCIENTIST].q.noseOffset,
             currentSpeed: flySpeed,
             targetSpeed: flySpeed,
-            flySpeed,
-            transferSpeed: AbilityAlmanac[AbilityClass.SCIENTIST].q.transferSpeed,
             direction: [0, -1],
             flightTime: 0,
             attach: [0, 0],
             analysisTime: 0,
-            analysisProgress: 0,
             analysisFreezeTime: 0,
             lostTime: 0
           },

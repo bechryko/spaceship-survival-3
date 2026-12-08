@@ -12,14 +12,11 @@ export interface ScienceProbe {
   y: number;
   currentSpeed: number;
   targetSpeed: number;
-  flySpeed: number;
-  transferSpeed: number;
   direction: Point;
   flightTime: number;
   target?: Asteroid;
   attach: Point;
   analysisTime: number;
-  analysisProgress: number;
   analysisFreezeTime: number;
   lostTime: number;
 }

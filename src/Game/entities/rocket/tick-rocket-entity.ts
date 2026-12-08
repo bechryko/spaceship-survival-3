@@ -69,7 +69,6 @@ function onDefrostRocketHit(asteroid: Asteroid): void {
     type: AsteroidType.REGULAR,
     color: regularAsteroidBlueprint.color,
     data: {
-      isAnalyzed: asteroid.data.isAnalyzed,
       christmasLights: asteroid.data.christmasLights
     }
   });
