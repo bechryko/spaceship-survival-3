@@ -1,6 +1,12 @@
 import { asteroidGlobalConstants } from '../asteroids';
 import type { Point, Polygon } from '../models';
 
+export function rotateAndScalePolygon(shape: Polygon, angle: number, scale: number): Polygon {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return shape.map<Point>(([x, y]) => [(x * cos - y * sin) * scale, (x * sin + y * cos) * scale]);
+}
+
 /** Ray-cast test: is (px, py) inside the polygon? Works for concave shapes. */
 export function isPointInPolygon(px: number, py: number, polygon: Polygon): boolean {
   let inside = false;

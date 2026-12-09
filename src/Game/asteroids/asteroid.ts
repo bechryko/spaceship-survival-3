@@ -32,8 +32,7 @@ export interface Asteroid {
   hitbox: {
     angle: number;
     shape: Polygon;
-    /** Rotated and scaled points of the asteroid's polygon. */
-    cachedShape?: Polygon;
+    rotatedScaledShape: Polygon;
   };
   craters: readonly Circle[];
   color: HSLColor<number>;

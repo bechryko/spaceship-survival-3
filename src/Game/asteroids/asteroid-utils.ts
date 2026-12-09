@@ -1,23 +1,8 @@
 import { Point, Polygon } from '../models';
 import { Asteroid } from './asteroid';
 
-/** The asteroid's outline in game coordinates: scaled, rotated (same convention as ctx.rotate) and moved. */
 export function getAsteroidPolygon(asteroid: Asteroid): Polygon {
-  const { hitbox } = asteroid;
-  if (hitbox.cachedShape) {
-    return hitbox.cachedShape.map<Point>(([x, y]) => [x + asteroid.x, y + asteroid.y]);
-  }
-
-  const cos = Math.cos(hitbox.angle);
-  const sin = Math.sin(hitbox.angle);
-
-  const transformedShape = hitbox.shape.map<Point>(([x, y]) => [
-    (x * cos - y * sin) * asteroid.r,
-    (x * sin + y * cos) * asteroid.r
-  ]);
-  hitbox.cachedShape = transformedShape;
-
-  return getAsteroidPolygon(asteroid);
+  return asteroid.hitbox.rotatedScaledShape.map<Point>(([x, y]) => [x + asteroid.x, y + asteroid.y]);
 }
 
 /** Where a ray from the middle of the asteroid, at `angle`, leaves its outline. Both are in unit space. */

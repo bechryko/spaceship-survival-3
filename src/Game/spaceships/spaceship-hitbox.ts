@@ -14,7 +14,6 @@ export interface SpaceshipShape {
   hull: Polygon;
   /** The outline asteroids collide with. It can differ from the hull, e.g. be a little more forgiving. */
   hitbox: Polygon;
-  hitboxBoundingRadius: number;
   /** Where the exhaust flames come out. */
   engines: Polygon;
   cockpit: { cx: number; cy: number; rx: number; ry: number };
@@ -50,7 +49,7 @@ const GUNSHIP_HULL: Polygon = scaleUp(
 
 const SCIENTIST_SCALE = 1.2;
 
-export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, Omit<SpaceshipShape, 'hitboxBoundingRadius'>> = {
+export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipShape> = {
   [AbilityClass.GUNSHIP]: {
     hull: GUNSHIP_HULL,
     hitbox: GUNSHIP_HULL,

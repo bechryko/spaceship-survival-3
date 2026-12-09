@@ -77,10 +77,8 @@ export function createSpaceships(
         rightKeyCode: controls.moveRight
       },
       color,
-      shape: {
-        ...spaceshipAbilityClassShipShapeMap[abilityClass],
-        hitboxBoundingRadius: boundingRadius(spaceshipAbilityClassShipShapeMap[abilityClass].hitbox)
-      },
+      shape: spaceshipAbilityClassShipShapeMap[abilityClass],
+      hitboxBoundingRadius: boundingRadius(spaceshipAbilityClassShipShapeMap[abilityClass].hitbox),
       asteroidKnowledge: 0
     });
   }

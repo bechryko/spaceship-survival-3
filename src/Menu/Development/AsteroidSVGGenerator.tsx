@@ -7,7 +7,7 @@ import {
 } from 'spaceship-survival-3/Game/asteroids';
 import { createCraters } from 'spaceship-survival-3/Game/asteroids/asteroid-craters';
 import { createOpalVeins } from 'spaceship-survival-3/Game/asteroids/level-2';
-import { Circle, HSLColor, Polygon } from 'spaceship-survival-3/Game/models';
+import { Circle, HSLColor, Point, Polygon } from 'spaceship-survival-3/Game/models';
 import { between, getNumberOrRangeValue } from 'spaceship-survival-3/Game/utils';
 
 interface Props {
@@ -23,6 +23,7 @@ interface AsteroidSVG {
   opalVeins?: OpalVeinSegment[];
 }
 
+const ASTEROID_OUTLINE_WIDTH = 0.7;
 const ASTEROID_SCALE_DOWN_RATIO = 0.35;
 
 function generateAsteroidSVG(blueprint: AsteroidBlueprint): AsteroidSVG {
@@ -33,7 +34,8 @@ function generateAsteroidSVG(blueprint: AsteroidBlueprint): AsteroidSVG {
     lightness: getNumberOrRangeValue(blueprint.color.lightness)
   };
   const shape = createAsteroidShape(blueprint);
-  const craters = createCraters(blueprint, shape, r);
+  const scaledShape = shape.map<Point>(([x, y]) => [x * r, y * r]);
+  const craters = createCraters(blueprint, scaledShape, r, ASTEROID_OUTLINE_WIDTH);
 
   let opalVeins: undefined | OpalVeinSegment[];
   if (blueprint.type === AsteroidType.OPAL) {
@@ -45,10 +47,9 @@ function generateAsteroidSVG(blueprint: AsteroidBlueprint): AsteroidSVG {
 
 const toPoints = (points: Polygon, r: number): string => points.map(([x, y]) => `${x * r},${y * r}`).join(' ');
 
-const rimPath = ({ x, y, r }: Circle, asteroidRadius: number): string => {
-  const radius = asteroidRadius * r;
-  const end = (125 * Math.PI) / 180;
-  return `M ${asteroidRadius * x + radius} ${asteroidRadius * y} A ${radius} ${radius} 0 0 1 ${asteroidRadius * x + Math.cos(end) * radius} ${asteroidRadius * y + Math.sin(end) * radius}`;
+const rimPath = ({ x, y, r }: Circle, sizeMultiplier: number): string => {
+  const endAngle = 2.3;
+  return `M ${(x + r) * sizeMultiplier} ${y * sizeMultiplier} A ${r * sizeMultiplier} ${r * sizeMultiplier} 0 0 1 ${(x + Math.cos(endAngle) * r) * sizeMultiplier} ${(y + Math.sin(endAngle) * r) * sizeMultiplier}`;
 };
 
 function roundTo(num: number, round = 2): number {
@@ -85,7 +86,7 @@ export default function AsteroidSVGGenerator({ blueprint, size = 1 }: Props) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const asteroidObj: any = {
       body: shape.map(([x, y]) => [roundTo(x * r), roundTo(y * r)]),
-      craters: craters.map(({ x, y, r: radius }) => [roundTo(x * r), roundTo(y * r), roundTo(radius * r)]),
+      craters: craters.map(({ x, y, r: radius }) => [roundTo(x * size), roundTo(y * size), roundTo(radius * size)]),
       backgroundGradient: {
         r: roundTo(r),
         fx: roundTo(-r * 0.35),
@@ -134,20 +135,20 @@ export default function AsteroidSVGGenerator({ blueprint, size = 1 }: Props) {
           points={toPoints(shape, r)}
           fill={`url(#${gradientId})`}
           stroke={`hsl(${hue} ${saturation}% ${lightness - 16}%)`}
-          strokeWidth="0.7"
+          strokeWidth={ASTEROID_OUTLINE_WIDTH}
           strokeLinejoin="round"
         />
 
         {craters.map(crater => (
           <g key={`${crater.x},${crater.y}`}>
             <circle
-              cx={crater.x * r}
-              cy={crater.y * r}
-              r={crater.r * r}
+              cx={crater.x * size}
+              cy={crater.y * size}
+              r={crater.r * size}
               fill={`hsl(${hue} ${saturation}% ${lightness - 12}%)`}
             />
             <path
-              d={rimPath(crater, r)}
+              d={rimPath(crater, size)}
               fill="none"
               stroke={`hsl(${hue} ${saturation}% ${lightness + 18}%)`}
               strokeWidth="0.4"

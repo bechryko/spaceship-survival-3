@@ -127,7 +127,7 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
       nozzleHalfWidth,
       player.x,
       player.y,
-      player.shape.hitboxBoundingRadius
+      player.hitboxBoundingRadius
     );
     if (strength > 0) {
       player.velocityHorizontal += Math.cos(angle) * strength * SPACESHIP_PUSH_X_ACCELERATION * deltaTime;

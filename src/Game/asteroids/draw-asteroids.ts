@@ -23,6 +23,8 @@ export function drawAsteroids(ctx: CanvasRenderingContext2D, state: GameState): 
 }
 
 const CRATER_RIM_WIDTH = 3;
+const CRATER_RIM_START_ANGLE = -0.2;
+const CRATER_RIM_END_ANGLE = 2.1;
 
 const STARGRAZING_ASTEROID_GLOW_R_MULTIPLIER = 3;
 const STARGRAZING_ASTEROID_TAIL_START_COLOR = 'rgba(195, 195, 195, 0.7)';
@@ -61,8 +63,7 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
       return;
   }
 
-  const { x, y, r, hitbox, color, craters } = asteroid;
-  const { angle } = hitbox;
+  const { x, y, r, color, craters } = asteroid;
   const { hue, saturation, lightness } = color;
 
   ctx.save();
@@ -103,19 +104,16 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   ctx.strokeStyle = `hsl(${hue} ${saturation}% ${lightness - 16}%)`;
   ctx.stroke();
 
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-
   // Craters
   for (const crater of craters) {
     ctx.beginPath();
-    ctx.arc(crater.x * r, crater.y * r, crater.r * r, 0, Math.PI * 2);
+    ctx.arc(x + crater.x, y + crater.y, crater.r, 0, Math.PI * 2);
     ctx.fillStyle = `hsl(${hue} ${saturation}% ${lightness - 12}%)`;
     ctx.fill();
 
     // Lit rim on the lower-right edge of each crater
     ctx.beginPath();
-    ctx.arc(crater.x * r, crater.y * r, crater.r * r, -angle, 2.2 - angle);
+    ctx.arc(x + crater.x, y + crater.y, crater.r, CRATER_RIM_START_ANGLE, CRATER_RIM_END_ANGLE);
     ctx.lineWidth = CRATER_RIM_WIDTH;
     ctx.strokeStyle = `hsl(${hue} ${saturation}% ${lightness + 18}%)`;
     ctx.stroke();

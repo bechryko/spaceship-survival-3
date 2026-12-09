@@ -83,7 +83,7 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
       return;
     }
 
-    const { hitboxBoundingRadius } = player.shape;
+    const { hitboxBoundingRadius } = player;
     const hit =
       (asteroid.x - player.x) ** 2 + (asteroid.y - player.y) ** 2 <= (hitboxBoundingRadius + asteroid.r) ** 2 &&
       polygonsCollide(getSpaceshipPolygon(player), getAsteroidPolygon(asteroid));

@@ -17,6 +17,7 @@ export interface Spaceship {
   controls: SpaceshipControls;
   color: string;
   shape: SpaceshipShape;
+  hitboxBoundingRadius: number;
   asteroidKnowledge: number;
   host?: Spaceship;
 }

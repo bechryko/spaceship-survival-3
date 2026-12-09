@@ -2,7 +2,15 @@ import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { HSLColor, Point, Polygon, Range } from '../models';
-import { between, chance, choose, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
+import {
+  between,
+  chance,
+  choose,
+  getNumberOrRangeValue,
+  randomAngle,
+  randomPointInCircle,
+  rotateAndScalePolygon
+} from '../utils';
 import { Asteroid, AsteroidType, ChristmasLightBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
 import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
 import { createCraters } from './asteroid-craters';
@@ -88,8 +96,12 @@ export function createAsteroid(
     data
   });
 
-  object.hitbox!.shape = createAsteroidShape(blueprint);
-  object.craters = createCraters(blueprint, object.hitbox!.shape, object.r!);
+  const hitbox = object.hitbox!;
+  hitbox.shape = createAsteroidShape(blueprint);
+  hitbox.rotatedScaledShape = rotateAndScalePolygon(hitbox.shape, hitbox.angle, r);
+
+  object.craters = createCraters(blueprint, hitbox.rotatedScaledShape, r);
+
   if (blueprint.glow) {
     object.glow = {
       innerRadiusMultiplier: 1 - blueprint.maxReachIn,

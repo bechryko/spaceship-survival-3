@@ -1,6 +1,6 @@
 import type { GameState } from '../core';
 import type { HSLColor, Polygon, Range } from '../models';
-import { clamp01, getNumberOrRangeValue, hslToHex } from '../utils';
+import { clamp01, getNumberOrRangeValue, hslToHex, rotateAndScalePolygon } from '../utils';
 import { type Asteroid, type AsteroidData, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { AsteroidCreationModifiers, createAsteroid } from './create-asteroid';
@@ -31,11 +31,19 @@ export function transformAsteroid(asteroid: Asteroid, transform: AsteroidTransfo
   }
   if (transform.r) {
     asteroid.r = transform.r;
-    delete asteroid.hitbox.cachedShape;
+    asteroid.hitbox.rotatedScaledShape = rotateAndScalePolygon(
+      asteroid.hitbox.shape,
+      asteroid.hitbox.angle,
+      asteroid.r
+    );
   }
   if (transform.shape) {
     asteroid.hitbox.shape = transform.shape;
-    delete asteroid.hitbox.cachedShape;
+    asteroid.hitbox.rotatedScaledShape = rotateAndScalePolygon(
+      asteroid.hitbox.shape,
+      asteroid.hitbox.angle,
+      asteroid.r
+    );
   }
   if (transform.data) {
     asteroid.data = transform.data;
