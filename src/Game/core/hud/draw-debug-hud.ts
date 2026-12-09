@@ -61,7 +61,7 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
 
   const smallStarCount = countIf(state.visual.stars, s => s.size <= backgroundGlobalConstants.stars.smallStarMaxSize);
 
-  const indent = ' '.repeat(4);
+  const indent = ' '.repeat(3) + '- ';
   const level1AsteroidLines = [
     `Level 1 asteroids (${Math.round(level1AsteroidChance * 100)}% chance):`,
     ...level1.map(blueprint => {
@@ -109,6 +109,7 @@ function drawRightDebugStatistics(ctx: CanvasRenderingContext2D, state: GameStat
     `Game mode: ${state.mode}`,
     `Game status: ${state.status}`,
     `Game speed: ${state.speed * 100}%`,
+    `Ability cooldown multiplier: ${state.cooldownMultiplier}`,
     `Next Difficulty Milestone: ${state.globalEffects.difficultyMilestone.next ?? 'reached all'}`
   ];
 
