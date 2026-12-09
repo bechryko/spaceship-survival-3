@@ -33,7 +33,7 @@ function generateAsteroidSVG(blueprint: AsteroidBlueprint): AsteroidSVG {
     lightness: getNumberOrRangeValue(blueprint.color.lightness)
   };
   const shape = createAsteroidShape(blueprint);
-  const craters = createCraters(blueprint, shape);
+  const craters = createCraters(blueprint, shape, r);
 
   let opalVeins: undefined | OpalVeinSegment[];
   if (blueprint.type === AsteroidType.OPAL) {

@@ -2,7 +2,7 @@ import { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-su
 import { loadColor } from 'spaceship-survival-3/localstorage';
 import { PlayerLoadoutConfig } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { between, choose } from '../utils';
+import { between, boundingRadius, choose } from '../utils';
 import {
   abilities,
   AbilityAlmanac,
@@ -77,7 +77,10 @@ export function createSpaceships(
         rightKeyCode: controls.moveRight
       },
       color,
-      shape: spaceshipAbilityClassShipShapeMap[abilityClass],
+      shape: {
+        ...spaceshipAbilityClassShipShapeMap[abilityClass],
+        hitboxBoundingRadius: boundingRadius(spaceshipAbilityClassShipShapeMap[abilityClass].hitbox)
+      },
       asteroidKnowledge: 0
     });
   }

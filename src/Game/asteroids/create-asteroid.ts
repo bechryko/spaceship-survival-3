@@ -89,7 +89,7 @@ export function createAsteroid(
   });
 
   object.hitbox!.shape = createAsteroidShape(blueprint);
-  object.craters = createCraters(blueprint, object.hitbox!.shape);
+  object.craters = createCraters(blueprint, object.hitbox!.shape, object.r!);
   if (blueprint.glow) {
     object.glow = {
       innerRadiusMultiplier: 1 - blueprint.maxReachIn,

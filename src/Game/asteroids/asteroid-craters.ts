@@ -1,19 +1,18 @@
 import { Circle, Point, Polygon } from '../models';
-import { between, boundingRadius, getNumberOrRangeValue, isPointInPolygon } from '../utils';
+import { between, getNumberOrRangeValue, isPointInPolygon } from '../utils';
 import { AsteroidBlueprint } from './asteroid-blueprints';
 
 const CRATER_EDGE_PADDING = 0.05;
 
 const CRATER_MAX_PLACEMENT_ATTEMPTS = 40;
 
-export function createCraters(blueprint: AsteroidBlueprint, asteroidPoints: Polygon): readonly Circle[] {
-  const asteroidBoundingRadius = boundingRadius(asteroidPoints);
+export function createCraters(blueprint: AsteroidBlueprint, asteroidPoints: Polygon, r: number): readonly Circle[] {
   const craterCount = getNumberOrRangeValue(blueprint.craters.count);
 
   const craters: Circle[] = [];
   for (let idx = 0; idx < craterCount; idx++) {
     for (let attempt = 0; attempt < CRATER_MAX_PLACEMENT_ATTEMPTS; attempt++) {
-      const coords = getCraterCoords(blueprint, craterCount, idx, asteroidBoundingRadius);
+      const coords = getCraterCoords(blueprint, craterCount, idx, r);
 
       if (isInsideAsteroid(coords, asteroidPoints) && !areCoordsOccupied(coords, craters, asteroidPoints)) {
         craters.push(coords);
@@ -25,15 +24,10 @@ export function createCraters(blueprint: AsteroidBlueprint, asteroidPoints: Poly
   return craters;
 }
 
-function getCraterCoords(
-  blueprint: AsteroidBlueprint,
-  craterCount: number,
-  idx: number,
-  asteroidBoundingRadius: number
-): Circle {
+function getCraterCoords(blueprint: AsteroidBlueprint, craterCount: number, idx: number, radius: number): Circle {
   const a = ((Math.PI * 2) / craterCount) * idx;
   const r = getNumberOrRangeValue(blueprint.craters.size, false);
-  const dist = between(0, asteroidBoundingRadius - r, { squaredDistribution: true, floor: false });
+  const dist = between(0, radius - r, { squaredDistribution: true, floor: false });
 
   return {
     x: Math.cos(a) * dist,

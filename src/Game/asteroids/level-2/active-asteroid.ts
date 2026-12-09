@@ -2,7 +2,7 @@ import { GameState } from 'spaceship-survival-3/Game/core';
 import { EntityType } from 'spaceship-survival-3/Game/entities';
 import { Point } from 'spaceship-survival-3/Game/models';
 import { findEffect, SpaceshipEffectType } from 'spaceship-survival-3/Game/spaceships';
-import { between, boundingRadius, clamp, hash, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
+import { between, clamp, hash, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { ActiveAsteroidActivity, Asteroid } from '../asteroid';
 import { getOutlinePoint } from '../asteroid-utils';
 import { pushAsteroid } from '../modify-asteroid';
@@ -20,18 +20,18 @@ const ENTITY_PUSH_SPEED = 350;
 const SPACESHIP_PUSH_X_ACCELERATION = 1500;
 const BLOWN_ENTITY_RADIUS = 20;
 
-const JET_MIN_DURATION = 0.5;
-const JET_MAX_DURATION = 1.25;
-const JET_RANGE_MULTIPLIER = 1.5;
-const JET_HALF_ANGLE = 0.3; // radians
-const JET_NOZZLE_WIDTH_MULTIPLIER = 0.1;
-const JET_FALLOFF = 0.75; // the push is this much weaker at the far end of the jet
-const JET_STRENGTH_ASTEROID_REFERENCE_RADIUS = 100;
+const BLOW_MIN_DURATION = 0.5;
+const BLOW_MAX_DURATION = 1.25;
+const BLOW_RANGE_MULTIPLIER = 1.5;
+const BLOW_HALF_ANGLE = 0.3; // radians
+const BLOW_NOZZLE_WIDTH_MULTIPLIER = 0.1;
+const BLOW_FALLOFF = 0.75; // the push is this much weaker at the far end of the blow
+const BLOW_STRENGTH_ASTEROID_REFERENCE_RADIUS = 100;
 
 const PLUME_PUFF_COUNT = 16;
 const PLUME_PUFF_INNER_COLOR = '#bcff98';
 const PLUME_PUFF_OUTER_COLOR = '#73cf41';
-const PLUME_SPEED = 1.6; // how fast the gas streams along the jet, in jet lengths per second
+const PLUME_SPEED = 1.6; // how fast the gas streams along the blow, in total blow lengths per second
 const PLUME_FADE_IN = 0.15;
 const PLUME_FADE_OUT = 0.4;
 const PLUME_DUST_COLOR = '#ecfce2';
@@ -51,7 +51,7 @@ export function tickActiveAsteroid(asteroid: Asteroid, state: GameState, deltaTi
     if (activity.age >= activity.duration) {
       activity.isVenting = true;
       activity.age = 0;
-      activity.duration = between(JET_MIN_DURATION, JET_MAX_DURATION, { floor: false });
+      activity.duration = between(BLOW_MIN_DURATION, BLOW_MAX_DURATION, { floor: false });
       activity.angle = randomAngle();
     }
   } else {
@@ -81,17 +81,17 @@ export function tickActiveAsteroid(asteroid: Asteroid, state: GameState, deltaTi
 function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameState, deltaTime: number): void {
   const vent = getVent(asteroid, activity);
   const { angle } = activity;
-  const jetRange = asteroid.r * JET_RANGE_MULTIPLIER;
-  const nozzleHalfWidth = (asteroid.r * JET_NOZZLE_WIDTH_MULTIPLIER) / 2;
+  const blowRange = asteroid.r * BLOW_RANGE_MULTIPLIER;
+  const nozzleHalfWidth = (asteroid.r * BLOW_NOZZLE_WIDTH_MULTIPLIER) / 2;
 
   for (const other of state.asteroids) {
     if (other === asteroid || !other.active) {
       continue;
     }
 
-    const strength = getJetStrength(vent, angle, jetRange, nozzleHalfWidth, other.x, other.y, other.r);
+    const strength = getBlowStrength(vent, angle, blowRange, nozzleHalfWidth, other.x, other.y, other.r);
     if (strength > 0) {
-      const inertia = clamp(other.r / JET_STRENGTH_ASTEROID_REFERENCE_RADIUS, 0.7, 1.6);
+      const inertia = clamp(other.r / BLOW_STRENGTH_ASTEROID_REFERENCE_RADIUS, 0.7, 1.6);
       pushAsteroid(other, state, ((ASTEROID_PUSH_ACCELERATION * strength) / inertia) * deltaTime, angle);
     }
   }
@@ -108,7 +108,7 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
       continue;
     }
 
-    const strength = getJetStrength(vent, angle, jetRange, nozzleHalfWidth, entity.x, entity.y, BLOWN_ENTITY_RADIUS);
+    const strength = getBlowStrength(vent, angle, blowRange, nozzleHalfWidth, entity.x, entity.y, BLOWN_ENTITY_RADIUS);
     if (strength > 0) {
       entity.x += Math.cos(angle) * ENTITY_PUSH_SPEED * strength * deltaTime;
       entity.y += Math.sin(angle) * ENTITY_PUSH_SPEED * strength * deltaTime;
@@ -120,14 +120,14 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
       continue;
     }
 
-    const strength = getJetStrength(
+    const strength = getBlowStrength(
       vent,
       angle,
-      jetRange,
+      blowRange,
       nozzleHalfWidth,
       player.x,
       player.y,
-      boundingRadius(player.shape.hitbox)
+      player.shape.hitboxBoundingRadius
     );
     if (strength > 0) {
       player.velocityHorizontal += Math.cos(angle) * strength * SPACESHIP_PUSH_X_ACCELERATION * deltaTime;
@@ -160,7 +160,7 @@ function drawGasPlume(ctx: CanvasRenderingContext2D, asteroid: Asteroid, activit
   const sideX = -dirY;
   const sideY = dirX;
 
-  const jetRange = asteroid.r * JET_RANGE_MULTIPLIER;
+  const blowRange = asteroid.r * BLOW_RANGE_MULTIPLIER;
 
   const timer = activity.duration - activity.age;
   const envelope = activity.isVenting
@@ -171,13 +171,12 @@ function drawGasPlume(ctx: CanvasRenderingContext2D, asteroid: Asteroid, activit
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
-  const nozzleHalfWidth = (asteroid.r * JET_NOZZLE_WIDTH_MULTIPLIER) / 2;
+  const nozzleHalfWidth = (asteroid.r * BLOW_NOZZLE_WIDTH_MULTIPLIER) / 2;
 
   for (let i = 0; i < PLUME_PUFF_COUNT; i++) {
-    // Each puff starts at the vent and moves out along the jet, then starts again
     const t = (((clock * PLUME_SPEED + i / PLUME_PUFF_COUNT + hash(i + activity.seed) * 0.1) % 1) + 1) % 1;
-    const distance = t * jetRange;
-    const spread = nozzleHalfWidth + distance * Math.tan(JET_HALF_ANGLE);
+    const distance = t * blowRange;
+    const spread = nozzleHalfWidth + distance * Math.tan(BLOW_HALF_ANGLE);
     const offset = (hash(i * 3.7 + activity.seed) - 0.5) * 1.6 * spread * 0.7;
     const px = ventX + dirX * distance + sideX * offset;
     const py = ventY + dirY * distance + sideY * offset;
@@ -199,8 +198,8 @@ function drawGasPlume(ctx: CanvasRenderingContext2D, asteroid: Asteroid, activit
   // Fast specks of ice and dust carried along by the gas
   for (let i = 0; i < 26; i++) {
     const t = (((clock * PLUME_SPEED * 1.8 + hash(i * 1.3 + activity.seed)) % 1) + 1) % 1;
-    const distance = t * jetRange * 1.05;
-    const spread = nozzleHalfWidth + distance * Math.tan(JET_HALF_ANGLE);
+    const distance = t * blowRange * 1.05;
+    const spread = nozzleHalfWidth + distance * Math.tan(BLOW_HALF_ANGLE);
     const offset = (hash(i * 6.1 + activity.seed) - 0.5) * 2 * spread * 0.85;
 
     ctx.fillStyle = withAlpha(PLUME_DUST_COLOR, (1 - t) * 0.7 * envelope);
@@ -240,20 +239,19 @@ function drawVentGlow(ctx: CanvasRenderingContext2D, x: number, y: number, radiu
 // Helper functions
 // =====================================================================================
 
-/** Where the gas comes out: the point of the outline in the direction of the jet. It slides along the surface as the asteroid turns. */
 function getVent(asteroid: Asteroid, activity: ActiveAsteroidActivity): Point {
   const distance = getOutlinePoint(asteroid.hitbox.shape, activity.angle - asteroid.hitbox.angle).distance * asteroid.r;
   return [asteroid.x + Math.cos(activity.angle) * distance, asteroid.y + Math.sin(activity.angle) * distance];
 }
 
 /**
- * How strongly the jet reaches a round object, from 0 (not at all) to 1 (right at the vent). It is the cone from the
+ * How strongly the blow reaches a round object, from 0 (not at all) to 1 (right at the vent). It is the cone from the
  * vent, widened by the object's radius, so an object only has to touch it.
  */
-function getJetStrength(
+function getBlowStrength(
   vent: Point,
   angle: number,
-  jetRange: number,
+  blowRange: number,
   nozzleHalfWidth: number,
   x: number,
   y: number,
@@ -261,17 +259,17 @@ function getJetStrength(
 ): number {
   const dx = x - vent[0];
   const dy = y - vent[1];
-  const along = dx * Math.cos(angle) + dy * Math.sin(angle); // distance along the jet
+  const along = dx * Math.cos(angle) + dy * Math.sin(angle); // distance along the blow
   const across = Math.abs(dx * Math.sin(angle) - dy * Math.cos(angle)); // distance from its middle line
 
-  if (along + radius < 0 || along - radius > jetRange) {
+  if (along + radius < 0 || along - radius > blowRange) {
     return 0;
   }
 
-  const halfWidth = nozzleHalfWidth + Math.max(0, along) * Math.tan(JET_HALF_ANGLE);
+  const halfWidth = nozzleHalfWidth + Math.max(0, along) * Math.tan(BLOW_HALF_ANGLE);
   if (across - radius > halfWidth) {
     return 0;
   }
 
-  return 1 - JET_FALLOFF * clamp(along / jetRange, 0, 1);
+  return 1 - BLOW_FALLOFF * clamp(along / blowRange, 0, 1);
 }

@@ -1,7 +1,7 @@
 import type { GameState } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { destroySpaceship, getSpaceshipPolygon, isSpaceshipImmune } from '../spaceships';
-import { between, boundingRadius, chance, hslToHex, polygonsCollide } from '../utils';
+import { between, chance, hslToHex, polygonsCollide } from '../utils';
 import { type Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { getAsteroidPolygon } from './asteroid-utils';
@@ -83,9 +83,9 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
       return;
     }
 
-    const { hitbox } = player.shape;
+    const { hitboxBoundingRadius } = player.shape;
     const hit =
-      (asteroid.x - player.x) ** 2 + (asteroid.y - player.y) ** 2 <= (boundingRadius(hitbox) + asteroid.r) ** 2 &&
+      (asteroid.x - player.x) ** 2 + (asteroid.y - player.y) ** 2 <= (hitboxBoundingRadius + asteroid.r) ** 2 &&
       polygonsCollide(getSpaceshipPolygon(player), getAsteroidPolygon(asteroid));
     if (hit) {
       if (asteroid.type === AsteroidType.CHRISTMAS_BULB) {
