@@ -7,7 +7,7 @@
   grid-template-rows: 2fr auto 1fr;
   gap: 1.5rem;
   padding: clamp(1rem, 4vw, 2.5rem);
-  color: #e8f1f2;
+  color: var(--heading-color);
   background-color: var(--darker-background-overlay);
 
   .select-side {
@@ -70,7 +70,7 @@
 
 .add-player {
   width: 50%;
-  color: #e8f1f2;
+  color: var(--heading-color);
   background-color: transparent;
   border-radius: 2rem !important;
 

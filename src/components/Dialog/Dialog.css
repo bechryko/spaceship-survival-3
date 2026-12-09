@@ -2,7 +2,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #e8f1f2;
+  color: var(--heading-color);
   overflow: visible; /* so the panel's shadow isn't cut off */
 
   /* The page behind: dimmed and blurred */

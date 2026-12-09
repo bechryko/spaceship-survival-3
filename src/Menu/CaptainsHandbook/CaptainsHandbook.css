@@ -240,6 +240,7 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
+  color: var(--heading-color);
   width: 4.5rem;
   aspect-ratio: 1;
   flex: none;

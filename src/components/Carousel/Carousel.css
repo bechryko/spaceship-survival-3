@@ -3,7 +3,7 @@
   --carousel-arrow-size: 2.5rem;
   --carousel-arrow-inset: 0.75rem;
 
-  color: #e8f1f2;
+  color: var(--heading-color);
   padding: 0 !important;
 }
 

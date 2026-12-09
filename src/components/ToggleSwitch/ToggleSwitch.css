@@ -10,10 +10,12 @@
 }
 
 .toggle-label {
+  font-weight: var(--label-font-weight);
   font-size: 0.85rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.75;
+  user-select: none;
 }
 
 .toggle-track {

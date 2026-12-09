@@ -29,14 +29,15 @@
 }
 
 .controls-group-title {
+  color: var(--color);
+  font-weight: var(--label-font-weight);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin: 0 0 0.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(232, 241, 242, 0.75);
+  user-select: none;
 }
 
 /* A row: the name on the left, its key on the right */

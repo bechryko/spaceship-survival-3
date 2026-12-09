@@ -5,12 +5,14 @@
 
 :root {
   --color: #9ca3af;
-  --heading-color: #f3f4f6;
+  --heading-color: #e8f1f2;
   --background-color: #16171d;
   --border-color: #2e303a;
   --button-background-color: #5c5c5c;
   --button-background-color-hover: #6e6e6e;
   --darker-background-overlay: rgba(18, 27, 45, 0.4);
+
+  --label-font-weight: 600;
 
   font:
     18px/145% system-ui,
