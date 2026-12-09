@@ -27,7 +27,7 @@ export function getEntryStats(entry: HandbookEntry): HandbookStat[] {
       { label: 'Engine power', value: `${ship.speedLevel}`, isEnginePower: true },
       { label: 'Difficulty level', value: `${ship.difficultyLevel}`, isDifficultyLevel: true },
       ...ship.abilities.map(ability => ({
-        label: `${ability.key} · ${ability.name}`,
+        label: `${ability.keyName} · ${ability.name}`,
         value: `${ability.cooldown}s cooldown`
       }))
     ];

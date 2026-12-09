@@ -10,30 +10,38 @@ import {
   Shockwave,
   spawnEntity
 } from 'spaceship-survival-3/Game/entities';
+import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { Spaceship } from '../spaceship';
-import { AbilityAlmanac } from './ability-almanac';
 import { AbilityClass } from './ability-class';
-import { SpaceshipAbilitiesProfile, SpaceshipAbilityType } from './spaceship-abilities';
+import { abilityGlobalConstants } from './ability-global-constants';
+import { SpaceshipAbilityClassProfile, SpaceshipAbilityType } from './spaceship-abilities';
 
-export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
+export const abilities: Record<AbilityClass, SpaceshipAbilityClassProfile> = {
   [AbilityClass.GUNSHIP]: {
     abilityClass: AbilityClass.GUNSHIP,
+    speedLevel: 3,
     q: {
+      name: 'Rocket',
       type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 5.5,
       callback: (spaceship: Spaceship, state: GameState) => {
+        const constants = abilityGlobalConstants[AbilityClass.GUNSHIP].q;
+
         spawnEntity<Rocket>(
           {
             type: EntityType.ROCKET,
-            x: spaceship.x - AbilityAlmanac[AbilityClass.GUNSHIP].q.sideXOffset,
-            y: spaceship.y + AbilityAlmanac[AbilityClass.GUNSHIP].q.launchYOffset,
-            speed: AbilityAlmanac[AbilityClass.GUNSHIP].q.rocketSpeed
+            x: spaceship.x - constants.sideXOffset,
+            y: spaceship.y + constants.launchYOffset,
+            speed: constants.rocketSpeed
           },
           state
         );
       }
     },
     w: {
+      name: 'Emergency Ammo',
       type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 17.5,
       callback: (spaceship: Spaceship) => {
         spaceship.abilities.q.cooldownTimer = 0;
       },
@@ -42,16 +50,20 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
       }
     },
     e: {
+      name: 'Focused Laser',
       type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 18,
       callback: (spaceship: Spaceship, state: GameState) => {
+        const constants = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
+
         spawnEntity<Laser>(
           {
             type: EntityType.LASER,
             topY: 0,
             owner: spaceship,
-            width: AbilityAlmanac[AbilityClass.GUNSHIP].e.laserWidth,
-            totalTime: AbilityAlmanac[AbilityClass.GUNSHIP].e.laserDuration,
-            timeLeft: AbilityAlmanac[AbilityClass.GUNSHIP].e.laserDuration
+            width: constants.laserWidth,
+            totalTime: constants.duration,
+            timeLeft: constants.duration
           },
           state
         );
@@ -60,8 +72,11 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
   },
   [AbilityClass.SCIENTIST]: {
     abilityClass: AbilityClass.SCIENTIST,
+    speedLevel: 2,
     q: {
+      name: 'Science Probe',
       type: SpaceshipAbilityType.DEVICE,
+      cooldown: 6,
       callback: (spaceship: Spaceship, state: GameState) => {
         const { flySpeed } = entityGlobalConstants.scienceProbe;
         const owner = spaceship.alive ? spaceship : spaceship.host!;
@@ -72,7 +87,7 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
             owner,
             phase: 'flying',
             x: spaceship.x,
-            y: spaceship.y - AbilityAlmanac[AbilityClass.SCIENTIST].q.noseOffset,
+            y: spaceship.y - abilityGlobalConstants[AbilityClass.SCIENTIST].q.noseOffset,
             currentSpeed: flySpeed,
             targetSpeed: flySpeed,
             direction: [0, -1],
@@ -87,21 +102,23 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
       }
     },
     w: {
+      name: 'Shockwave',
       type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 12,
       callback: (spaceship: Spaceship, state: GameState) => {
+        const speedMultiplier = abilityGlobalConstants[AbilityClass.SCIENTIST].w.shockwaveSlow;
+
         spawnEntity<Shockwave>(
           {
             type: EntityType.SHOCKWAVE,
             x: spaceship.x,
             y: spaceship.y,
-            speed: AbilityAlmanac[AbilityClass.SCIENTIST].w.speed,
+            speed: abilityGlobalConstants[AbilityClass.SCIENTIST].w.shockwaveSpeed,
             radius: 0,
-            maxRadius: AbilityAlmanac[AbilityClass.SCIENTIST].w.maxRadius,
+            maxRadius: Math.max(GAME_WIDTH, GAME_HEIGHT),
             affected: new WeakSet(),
             look: 'normal',
             contactCallback: (_: Shockwave, asteroid: Asteroid) => {
-              const { speedMultiplier } = AbilityAlmanac[AbilityClass.SCIENTIST].w;
-
               asteroid.velocity *= speedMultiplier;
               asteroid.velocityHorizontal *= speedMultiplier;
             }
@@ -111,7 +128,11 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
       }
     },
     e: {
+      name: 'Plasma Jet',
       type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown:
+        abilityGlobalConstants[AbilityClass.SCIENTIST].e.maxDuration *
+        abilityGlobalConstants[AbilityClass.SCIENTIST].e.cooldownMultiplier,
       callback: (spaceship: Spaceship, state: GameState) => {
         spawnEntity<PlasmaJet>(
           {
@@ -135,7 +156,9 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
 
         plasmaJet.isActivated = false;
         spaceship.abilities.e.cooldownTimer =
-          plasmaJet.usedTime * AbilityAlmanac[AbilityClass.SCIENTIST].e.cooldownMultiplier * state.cooldownMultiplier;
+          plasmaJet.usedTime *
+          abilityGlobalConstants[AbilityClass.SCIENTIST].e.cooldownMultiplier *
+          state.cooldownMultiplier;
       }
     }
   }

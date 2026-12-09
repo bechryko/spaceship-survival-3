@@ -5,17 +5,23 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { between, boundingRadius, choose } from '../utils';
 import {
   abilities,
-  AbilityAlmanac,
   AbilityClass,
   getAvailableSpecialAbilities,
   SpaceshipAbility,
   specialAbilities,
   SpecialAbilityAlmanac,
-  SpecialAbilityId,
-  SpeedAlmanac
+  SpecialAbilityId
 } from './abilities';
 import { Spaceship } from './spaceship';
 import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
+
+const speedLevelMap: Record<number, number> = {
+  1: 170,
+  2: 185,
+  3: 200,
+  4: 215,
+  5: 230
+};
 
 const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
   cooldownTimer: 0,
@@ -36,7 +42,7 @@ export function createSpaceships(
 
     const x = (GAME_WIDTH / (config.players + 1)) * (index + 1);
     const color = loadColor(index === 1);
-    const almanacEntry = AbilityAlmanac[abilityClass];
+    const abilityClassProfile = abilities[abilityClass];
     const controls = settings.controls[('player' + (index + 1)) as keyof ControlsSettings] as PlayerControlsSettings;
 
     spaceships.push({
@@ -44,7 +50,7 @@ export function createSpaceships(
       alive: true,
       x,
       y: GAME_HEIGHT - 70,
-      speed: SpeedAlmanac[almanacEntry.speedLevel],
+      speed: speedLevelMap[abilityClassProfile.speedLevel],
       velocityHorizontal: 0,
       effects: [],
       abilities: {
@@ -62,7 +68,7 @@ export function createSpaceships(
         e: {
           ...initialAbilityStats,
           key: controls.ability3,
-          cooldownTimer: almanacEntry.e.cooldown * cooldownMultiplier
+          cooldownTimer: abilityClassProfile.e.cooldown * cooldownMultiplier
         },
         r: {
           ...initialAbilityStats,

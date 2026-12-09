@@ -2,7 +2,7 @@ import { type Asteroid, AsteroidType, destroyAsteroid } from 'spaceship-survival
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
 import type { Point } from 'spaceship-survival-3/Game/models';
-import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
+import { AbilityClass, abilityGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import { between, chance, clamp01 } from 'spaceship-survival-3/Game/utils';
 import type { Entity } from '../entity';
 import { entityGlobalConstants } from '../entity-global-constants';
@@ -23,7 +23,7 @@ const PROBE_ANALYSIS_MAX_SCAN = 1;
 const MAGNETIC_ASTEROID_SIGNAL_INTERFERENCE_CHANCE = 0.5;
 
 export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTime: number): void {
-  const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
+  const probeStats = abilityGlobalConstants[AbilityClass.SCIENTIST].q;
 
   if (probe.currentSpeed !== probe.targetSpeed) {
     const dSpeedSign = Math.sign(probe.targetSpeed - probe.currentSpeed);
@@ -34,7 +34,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
     }
   }
 
-  if (probe.y > GAME_HEIGHT + probeStats.radius + (probe.target?.r ?? 0)) {
+  if (probe.y > GAME_HEIGHT + entityGlobalConstants.scienceProbe.radius + (probe.target?.r ?? 0)) {
     probe.active = false;
   }
 
@@ -47,7 +47,13 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
       probe.currentSpeed += deltaTime;
       probe.flightTime += deltaTime;
 
-      const contact = findFirstContact(probe.x, fromY, probe.y, probeStats.radius, state.asteroids);
+      const contact = findFirstContact(
+        probe.x,
+        fromY,
+        probe.y,
+        entityGlobalConstants.scienceProbe.radius,
+        state.asteroids
+      );
       if (contact) {
         const asteroid = state.asteroids[contact.index];
 
@@ -71,7 +77,10 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
         break;
       }
 
-      if ((probe.x - target.x) ** 2 + (probe.y - target.y) ** 2 <= (probeStats.radius + PROBE_ATTACH_RADIUS) ** 2) {
+      if (
+        (probe.x - target.x) ** 2 + (probe.y - target.y) ** 2 <=
+        (entityGlobalConstants.scienceProbe.radius + PROBE_ATTACH_RADIUS) ** 2
+      ) {
         attachProbe(probe, target, state);
         break;
       }
@@ -134,7 +143,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 
     case 'lost': {
       probe.lostTime += deltaTime;
-      if (probe.lostTime >= probeStats.lostFadeTime) {
+      if (probe.lostTime >= entityGlobalConstants.scienceProbe.lostFadeTime) {
         probe.active = false;
       }
       break;
@@ -171,7 +180,7 @@ function chainProbe(probe: ScienceProbe, state: GameState, previousTargetR = 0):
     }
 
     const distance = getDistanceToAsteroid(asteroid, probe.x, probe.y);
-    const isWithinRange = distance <= AbilityAlmanac[AbilityClass.SCIENTIST].q.chainRange + previousTargetR;
+    const isWithinRange = distance <= entityGlobalConstants.scienceProbe.chainRange + previousTargetR;
     if (asteroid.y < probe.y && isWithinRange && distance < bestDistances[0]) {
       bests[0] = asteroid;
       bestDistances[0] = distance;

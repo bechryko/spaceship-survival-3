@@ -6,7 +6,7 @@ import { SpecialAbilityId } from './special-ability-id';
 export type SpaceshipAbilityIndex = 'q' | 'w' | 'e';
 
 export interface SpaceshipAbilities extends Record<SpaceshipAbilityIndex | 'r', SpaceshipAbility> {
-  profile: SpaceshipAbilitiesProfile;
+  profile: SpaceshipAbilityClassProfile;
   special: SpecialAbilityId | null;
   specialProfile: SpaceshipAbilityProfile | null;
 }
@@ -18,8 +18,9 @@ export interface SpaceshipAbility {
   reactivatable: boolean;
 }
 
-export interface SpaceshipAbilitiesProfile extends Record<SpaceshipAbilityIndex, SpaceshipAbilityProfile> {
+export interface SpaceshipAbilityClassProfile extends Record<SpaceshipAbilityIndex, SpaceshipAbilityProfile> {
   abilityClass: AbilityClass;
+  speedLevel: number;
 }
 
 export enum SpaceshipAbilityType {
@@ -28,7 +29,9 @@ export enum SpaceshipAbilityType {
 }
 
 export interface SpaceshipAbilityProfile {
+  name: string;
   type: SpaceshipAbilityType;
+  cooldown: number;
   callback: (spaceship: Spaceship, state: GameState) => void;
   reactivateCallback?: (spaceship: Spaceship, state: GameState) => void;
   isDisabled?: (spaceship: Spaceship, state: GameState) => boolean;

@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import type { Circle, HSLColor, Range } from '../models';
-import { AbilityAlmanac, Spaceship, SpaceshipAbilityIndex } from '../spaceships';
+import { Spaceship, SpaceshipAbilityIndex } from '../spaceships';
 import { between } from './random';
 
 export function forEachAbility(callback: (ability: SpaceshipAbilityIndex) => void, includeSpecial = false): void {
@@ -12,10 +12,6 @@ export function forEachAbility(callback: (ability: SpaceshipAbilityIndex) => voi
   for (const ability of abilities) {
     callback(ability as SpaceshipAbilityIndex);
   }
-}
-
-export function getAlmanacForAbilities(player: Spaceship) {
-  return AbilityAlmanac[player.abilities.profile.abilityClass as keyof typeof AbilityAlmanac];
 }
 
 export function collectPlayerControls(players: Spaceship[]): string[] {

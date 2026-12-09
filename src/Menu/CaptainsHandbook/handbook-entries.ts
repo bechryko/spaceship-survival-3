@@ -2,7 +2,7 @@ import { getEventDescription, printEventDate, SS3Event } from 'spaceship-surviva
 import { ASTEROID_SCORE_VALUE, asteroidGlobalConstants, AsteroidType } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import {
-  AbilityAlmanac,
+  abilities,
   AbilityClass,
   spaceshipGlobalConstants,
   specialAbilityDataMap,
@@ -129,7 +129,7 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'How to get it',
           paragraphs: [
-            `Knowledge is hard to acquire, only the Scientist Ship is able to get it. Analyzing an asteroid with its ${AbilityAlmanac[AbilityClass.SCIENTIST].q.name} gives a knowledge point.`,
+            `Knowledge is hard to acquire, only the Scientist Ship is able to get it. Analyzing an asteroid with its ${abilities[AbilityClass.SCIENTIST].q.name} gives a knowledge point.`,
             "Since ice shards are only fragments of asteroids, they are too small to carry any useful information, and they don't give knowledge when analyzed."
           ]
         },
@@ -227,15 +227,15 @@ function getSpaceshipEntries(): HandbookEntry[] {
       sections: [
         {
           heading: `${spaceshipDefinition.abilities[0].name} (Q, ${capitalize(spaceshipDefinition.abilities[0].type)})`,
-          paragraphs: AbilityAlmanac[spaceshipDefinition.id].q.longDescription
+          paragraphs: spaceshipDefinition.abilities[0].longDescription
         },
         {
           heading: `${spaceshipDefinition.abilities[1].name} (W, ${capitalize(spaceshipDefinition.abilities[1].type)})`,
-          paragraphs: AbilityAlmanac[spaceshipDefinition.id].w.longDescription
+          paragraphs: spaceshipDefinition.abilities[1].longDescription
         },
         {
           heading: `${spaceshipDefinition.abilities[2].name} (E, ${capitalize(spaceshipDefinition.abilities[2].type)})`,
-          paragraphs: AbilityAlmanac[spaceshipDefinition.id].e.longDescription
+          paragraphs: spaceshipDefinition.abilities[2].longDescription
         },
         {
           heading: 'Suggested Special Abilities',

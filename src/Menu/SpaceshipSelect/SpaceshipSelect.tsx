@@ -164,6 +164,7 @@ export default function SpaceshipSelect() {
         <section className={classNames({ 'player-selection': true, active: activeSelection === 1 && isMultiplayer })}>
           <SpaceshipPreview
             isMultiplayer={isMultiplayer}
+            player="1"
             preview={preview1}
             color={color1}
             selectedId={selectedId1}
@@ -201,6 +202,7 @@ export default function SpaceshipSelect() {
             <>
               <SpaceshipPreview
                 isMultiplayer={isMultiplayer}
+                player="2"
                 preview={preview2}
                 color={color2}
                 selectedId={selectedId2}

@@ -5,7 +5,7 @@ import {
   SpecialAbilityAlmanac,
   specialAbilityDataMap
 } from 'spaceship-survival-3/Game/spaceships';
-import { fillMultilineText, getAlmanacForAbilities, splitIntoLines } from 'spaceship-survival-3/Game/utils';
+import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { GameState } from '../game-state';
 import { drawKnowledgeBookHUDIcon, drawStorageHUDIcon } from './draw-hud-icons';
@@ -59,14 +59,13 @@ const ABILITY_HUD_ICONS_TEXT_SIZE = 14;
 
 export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: GameState): void {
   const { index, abilities } = player;
-  const almanac = getAlmanacForAbilities(player);
   const specialAlmanac = player.abilities.special ? SpecialAbilityAlmanac[player.abilities.special] : null;
   const slots: Array<AbilityHudSlot | null> = [
     {
       key: displayKeyCode(abilities.q.key),
-      label: almanac.q.name,
+      label: abilities.profile.q.name,
       remaining: abilities.q.cooldownTimer,
-      total: almanac.q.cooldown * state.cooldownMultiplier,
+      total: abilities.profile.q.cooldown * state.cooldownMultiplier,
       active: abilities.q.activeTimer,
       disabled:
         (!player.alive && player.abilities.profile.q.type === SpaceshipAbilityType.EQUIPMENT) ||
@@ -74,9 +73,9 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
     },
     {
       key: displayKeyCode(abilities.w.key),
-      label: almanac.w.name,
+      label: abilities.profile.w.name,
       remaining: abilities.w.cooldownTimer,
-      total: almanac.w.cooldown * state.cooldownMultiplier,
+      total: abilities.profile.w.cooldown * state.cooldownMultiplier,
       active: abilities.w.activeTimer,
       disabled:
         (!player.alive && player.abilities.profile.w.type === SpaceshipAbilityType.EQUIPMENT) ||
@@ -84,9 +83,9 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
     },
     {
       key: displayKeyCode(abilities.e.key),
-      label: almanac.e.name,
+      label: abilities.profile.e.name,
       remaining: abilities.e.cooldownTimer,
-      total: almanac.e.cooldown * state.cooldownMultiplier,
+      total: abilities.profile.e.cooldown * state.cooldownMultiplier,
       active: abilities.e.activeTimer,
       disabled:
         (!player.alive && player.abilities.profile.e.type === SpaceshipAbilityType.EQUIPMENT) ||

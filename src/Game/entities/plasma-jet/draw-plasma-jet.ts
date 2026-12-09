@@ -1,5 +1,5 @@
 import type { Point } from 'spaceship-survival-3/Game/models';
-import { AbilityAlmanac, AbilityClass, Spaceship } from 'spaceship-survival-3/Game/spaceships';
+import { AbilityClass, abilityGlobalConstants, Spaceship } from 'spaceship-survival-3/Game/spaceships';
 import { easeOutCubic, hash, polygonPath } from 'spaceship-survival-3/Game/utils';
 import type { PlasmaJet } from './plasma-jet-entity';
 
@@ -7,7 +7,7 @@ const PLASMA_JET_EDGE_SEGMENTS = 18;
 const PLASMA_JET_STREAK_COUNT = 22;
 
 export function drawPlasmaJet(ctx: CanvasRenderingContext2D, plasmaJet: PlasmaJet, time: number): void {
-  const plasmaJetStats = AbilityAlmanac[AbilityClass.SCIENTIST].e;
+  const plasmaJetStats = abilityGlobalConstants[AbilityClass.SCIENTIST].e;
 
   const spaceship = plasmaJet.owner;
   const k = plasmaJet.intensity;
@@ -99,7 +99,7 @@ function tracePlasma(
   time: number,
   seed: number
 ) {
-  const plasmaJetStats = AbilityAlmanac[AbilityClass.SCIENTIST].e;
+  const plasmaJetStats = abilityGlobalConstants[AbilityClass.SCIENTIST].e;
 
   const nozzleY = spaceship.y - plasmaJetStats.noseOffset;
   const edge = (side: -1 | 1) =>

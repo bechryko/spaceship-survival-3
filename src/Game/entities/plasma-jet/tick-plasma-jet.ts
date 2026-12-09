@@ -1,7 +1,7 @@
 import { getAsteroidPolygon } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import type { Polygon } from 'spaceship-survival-3/Game/models';
-import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
+import { AbilityClass, abilityGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import { chance, clamp, clamp01, easeOutCubic, polygonsCollide } from 'spaceship-survival-3/Game/utils';
 import type { PlasmaJet } from './plasma-jet-entity';
 
@@ -11,11 +11,11 @@ export function tickPlasmaJet(plasmaJet: PlasmaJet, state: GameState, deltaTime:
     return;
   }
 
-  const plasmaJetStats = AbilityAlmanac[AbilityClass.SCIENTIST].e;
+  const plasmaJetStats = abilityGlobalConstants[AbilityClass.SCIENTIST].e;
 
   if (plasmaJet.isActivated) {
-    plasmaJet.usedTime = Math.min(plasmaJetStats.activeTime, plasmaJet.usedTime + deltaTime);
-    if (plasmaJet.usedTime >= plasmaJetStats.activeTime) {
+    plasmaJet.usedTime = Math.min(plasmaJetStats.maxDuration, plasmaJet.usedTime + deltaTime);
+    if (plasmaJet.usedTime >= plasmaJetStats.maxDuration) {
       plasmaJet.isActivated = false;
     }
   }
@@ -82,7 +82,8 @@ export function tickPlasmaJet(plasmaJet: PlasmaJet, state: GameState, deltaTime:
 
 /** The jet as a four-sided shape in game coordinates, narrow at the nozzle and widening forward. */
 function getJetShape(plasmaJet: PlasmaJet, range: number): Polygon {
-  const plasmaJetStats = AbilityAlmanac[AbilityClass.SCIENTIST].e;
+  const plasmaJetStats = abilityGlobalConstants[AbilityClass.SCIENTIST].e;
+
   const spaceship = plasmaJet.owner;
   const nozzleY = spaceship.y - plasmaJetStats.noseOffset;
   const endHalfWidth = plasmaJetStats.nozzleHalfWidth + range * Math.tan(plasmaJetStats.halfAngle);

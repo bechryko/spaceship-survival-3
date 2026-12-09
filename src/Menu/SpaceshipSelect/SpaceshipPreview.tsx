@@ -1,16 +1,28 @@
 import { CSSProperties } from 'react';
 import { DifficultyLevel, EnginePower, SpaceshipIcon } from 'spaceship-survival-3/components';
+import { ControlsSettings, PlayerControlsSettings, useSettings } from 'spaceship-survival-3/context';
 import { SpaceshipDefinition } from './spaceship-catalog';
 
 interface Props {
   isMultiplayer: boolean;
+  player: '1' | '2';
   preview: SpaceshipDefinition | null;
   color: string;
   selectedId: string | null;
   cooldownMultiplier?: number;
 }
 
-export default function SpaceshipPreview({ isMultiplayer, preview, color, selectedId, cooldownMultiplier = 1 }: Props) {
+export default function SpaceshipPreview({
+  isMultiplayer,
+  player,
+  preview,
+  color,
+  selectedId,
+  cooldownMultiplier = 1
+}: Props) {
+  const { settings } = useSettings();
+  const playerControls = settings.controls[('player' + player) as keyof ControlsSettings] as PlayerControlsSettings;
+
   return (
     <div className="preview" aria-live="polite">
       {preview ? (
@@ -30,13 +42,13 @@ export default function SpaceshipPreview({ isMultiplayer, preview, color, select
 
             <ul className="abilities">
               {preview.abilities.map(ability => (
-                <li key={ability.key} className="ability">
-                  <span className="ability-key blur-background">{ability.key}</span>
+                <li key={ability.keyName} className="ability">
+                  <span className="ability-key blur-background">{playerControls[ability.keyName]}</span>
                   <div>
                     <span className="ability-name">{ability.name}</span>
                     <span className="ability-cooldown">{ability.cooldown * cooldownMultiplier}s cooldown</span>
                     {isMultiplayer && <span className="ability-type">{ability.type}</span>}
-                    <p className="ability-description">{ability.description}</p>
+                    <p className="ability-description">{ability.shortDescription}</p>
                   </div>
                 </li>
               ))}

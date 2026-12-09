@@ -1,6 +1,6 @@
 export * from './abilities-impl';
-export * from './ability-almanac';
 export * from './ability-class';
+export * from './ability-global-constants';
 export * from './ability-utils';
 export * from './spaceship-abilities';
 export * from './special-abilities-impl';

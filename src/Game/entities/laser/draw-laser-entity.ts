@@ -1,4 +1,4 @@
-import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
+import { AbilityClass, abilityGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import type { Laser } from './laser-entity';
 
 const LASER_GLOW_COLOR = 'rgba(255, 60, 110, 0.55)';
@@ -15,7 +15,7 @@ export function drawLaser(ctx: CanvasRenderingContext2D, laser: Laser): void {
     return;
   }
 
-  const laserStats = AbilityAlmanac[AbilityClass.GUNSHIP].e;
+  const laserStats = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
 
   // Quick fade-in at the start, short fade-out at the end
   const intensity = Math.max(0, Math.min(1, (totalTime - timeLeft) / 0.12, timeLeft / 0.25));

@@ -1,17 +1,16 @@
-import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
 import { clamp01 } from 'spaceship-survival-3/Game/utils';
 import { drawAsteroidScan } from '../entity-drawing-utils';
+import { entityGlobalConstants } from '../entity-global-constants';
 import type { ScienceProbe } from './science-probe-entity';
 
 export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: ScienceProbe, time: number): void {
-  const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
-
   if (probe.phase === 'analyzing' && probe.target) {
     drawAsteroidScan(ctx, probe.target, time);
   }
 
-  const alpha = probe.phase === 'lost' ? 1 - clamp01(probe.lostTime / probeStats.lostFadeTime) : 1;
-  const r = probeStats.radius;
+  const alpha =
+    probe.phase === 'lost' ? 1 - clamp01(probe.lostTime / entityGlobalConstants.scienceProbe.lostFadeTime) : 1;
+  const r = entityGlobalConstants.scienceProbe.radius;
 
   ctx.save();
   ctx.globalAlpha = alpha;

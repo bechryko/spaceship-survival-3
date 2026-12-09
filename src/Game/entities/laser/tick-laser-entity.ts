@@ -6,7 +6,7 @@ import {
   pushAsteroid
 } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
-import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
+import { AbilityClass, abilityGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import { BOUNDING_MARGIN, polygonIntersectsRect } from '../hit-tests';
 import type { Laser } from './laser-entity';
 
@@ -26,7 +26,7 @@ export function tickLaser(laser: Laser, deltaTime: number, state: GameState): vo
     return;
   }
 
-  const laserStats = AbilityAlmanac[AbilityClass.GUNSHIP].e;
+  const laserStats = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
 
   laser.timeLeft = Math.max(0, laser.timeLeft - deltaTime);
 

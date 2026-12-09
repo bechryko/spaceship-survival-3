@@ -3,8 +3,11 @@ export const entityGlobalConstants = {
     duration: 0.6
   },
   scienceProbe: {
+    radius: 6,
     flySpeed: 150,
     transferSpeed: 450,
+    chainRange: 100,
+    lostFadeTime: 0.35,
     minAnalysisTime: 0.5,
     maxAnalysisTime: 1.5,
     minAnalysisTimeAsteroidSize: 50,
