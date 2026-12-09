@@ -23,7 +23,11 @@ const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
   reactivatable: false
 };
 
-export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings): Spaceship[] {
+export function createSpaceships(
+  config: PlayerLoadoutConfig,
+  settings: Settings,
+  cooldownMultiplier: number
+): Spaceship[] {
   const spaceships: Spaceship[] = [];
   const loadouts = getLoadouts(config);
 
@@ -58,7 +62,7 @@ export function createSpaceships(config: PlayerLoadoutConfig, settings: Settings
         e: {
           ...initialAbilityStats,
           key: controls.ability3,
-          cooldownTimer: almanacEntry.e.cooldown
+          cooldownTimer: almanacEntry.e.cooldown * cooldownMultiplier
         },
         r: {
           ...initialAbilityStats,

@@ -110,6 +110,8 @@ export default function SpecialAbilitySelect() {
     }
   };
 
+  const cooldownMultiplier = returned.gameConfig.additionalConfig?.cooldownMultiplier;
+
   return (
     <div className="select-screen ability-screen">
       <StarBackground />
@@ -142,6 +144,7 @@ export default function SpecialAbilitySelect() {
             color={color1}
             spaceship={spaceship1}
             selectedId={selectedId1}
+            cooldownMultiplier={cooldownMultiplier}
           />
 
           {!isMultiplayer ? (
@@ -175,6 +178,7 @@ export default function SpecialAbilitySelect() {
               color={color2}
               spaceship={spaceship2}
               selectedId={selectedId2}
+              cooldownMultiplier={cooldownMultiplier}
             />
 
             <button

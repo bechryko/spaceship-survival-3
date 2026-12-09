@@ -135,7 +135,7 @@ export const abilities: Record<AbilityClass, SpaceshipAbilitiesProfile> = {
 
         plasmaJet.isActivated = false;
         spaceship.abilities.e.cooldownTimer =
-          plasmaJet.usedTime * AbilityAlmanac[AbilityClass.SCIENTIST].e.cooldownMultiplier;
+          plasmaJet.usedTime * AbilityAlmanac[AbilityClass.SCIENTIST].e.cooldownMultiplier * state.cooldownMultiplier;
       }
     }
   }

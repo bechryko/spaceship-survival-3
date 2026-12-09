@@ -68,7 +68,7 @@ export function activateAbility(
     abilityProfile.callback(player, state);
 
     ability.activeTimer = abilityAlmanacEntry.activeTime ?? 0;
-    ability.cooldownTimer = abilityAlmanacEntry.cooldown ?? 0;
+    ability.cooldownTimer = (abilityAlmanacEntry.cooldown ?? 0) * state.cooldownMultiplier;
     ability.reactivatable = false;
 
     state.statistics.abilitiesUsed++;

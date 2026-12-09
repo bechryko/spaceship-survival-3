@@ -128,6 +128,8 @@ export default function SpaceshipSelect() {
     }
   };
 
+  const cooldownMultiplier = returned.gameConfig.additionalConfig?.cooldownMultiplier;
+
   return (
     <div className="select-screen spaceship-screen">
       <StarBackground />
@@ -160,7 +162,13 @@ export default function SpaceshipSelect() {
 
       <div className="select-top">
         <section className={classNames({ 'player-selection': true, active: activeSelection === 1 && isMultiplayer })}>
-          <SpaceshipPreview isMultiplayer={isMultiplayer} preview={preview1} color={color1} selectedId={selectedId1} />
+          <SpaceshipPreview
+            isMultiplayer={isMultiplayer}
+            preview={preview1}
+            color={color1}
+            selectedId={selectedId1}
+            cooldownMultiplier={cooldownMultiplier}
+          />
 
           {!isMultiplayer ? (
             <button
@@ -196,6 +204,7 @@ export default function SpaceshipSelect() {
                 preview={preview2}
                 color={color2}
                 selectedId={selectedId2}
+                cooldownMultiplier={cooldownMultiplier}
               />
 
               <button

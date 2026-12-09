@@ -28,6 +28,7 @@ export function createGameState(
   const stars = createStars(gameConfig.background.stars);
   const highscores = loadHighscores(gameConfig.gameMode);
   const { level1, level2, level3 } = gameConfig.asteroidBlueprints;
+  const cooldownMultiplier = gameConfig.additionalConfig?.cooldownMultiplier ?? 1;
 
   return {
     status,
@@ -61,10 +62,11 @@ export function createGameState(
       waveLevels: gameConfig.asteroidWaveLevels
     },
     highscore: playerLoadoutConfig.players === 1 ? highscores.single : highscores.multi,
-    players: createSpaceships(playerLoadoutConfig, settings),
+    players: createSpaceships(playerLoadoutConfig, settings, cooldownMultiplier),
     entities: [],
     globalEffects: createGlobalEffectsState(gameConfig, playerLoadoutConfig, settings),
     visual: initVisuals(gameConfig.background, settings, stars),
+    cooldownMultiplier,
     debug: {
       hudVisible: settings.debugMode,
       keysVisible: false,

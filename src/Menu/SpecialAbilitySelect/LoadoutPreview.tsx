@@ -9,9 +9,17 @@ interface Props {
   color: string;
   spaceship: SpaceshipDefinition;
   selectedId: string | null;
+  cooldownMultiplier?: number;
 }
 
-export default function LoadoutPreview({ isMultiplayer, specialAbilityPreview, color, spaceship, selectedId }: Props) {
+export default function LoadoutPreview({
+  isMultiplayer,
+  specialAbilityPreview,
+  color,
+  spaceship,
+  selectedId,
+  cooldownMultiplier = 1
+}: Props) {
   return (
     <div className="loadout">
       <div className="loadout-ship">
@@ -36,7 +44,7 @@ export default function LoadoutPreview({ isMultiplayer, specialAbilityPreview, c
               <p className="loadout-ability-meta">
                 {specialAbilityPreview.activation === 'passive'
                   ? 'Passive'
-                  : `Press R · ${specialAbilityPreview.cooldown}s cooldown`}
+                  : `Press R · ${specialAbilityPreview.cooldown! * cooldownMultiplier}s cooldown`}
                 {isMultiplayer && <span className="loadout-ability-type">{specialAbilityPreview.type}</span>}
               </p>
               <p className="loadout-ability-description">{specialAbilityPreview.shortDescription}</p>

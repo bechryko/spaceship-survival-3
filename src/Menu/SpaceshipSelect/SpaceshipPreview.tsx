@@ -7,9 +7,10 @@ interface Props {
   preview: SpaceshipDefinition | null;
   color: string;
   selectedId: string | null;
+  cooldownMultiplier?: number;
 }
 
-export default function SpaceshipPreview({ isMultiplayer, preview, color, selectedId }: Props) {
+export default function SpaceshipPreview({ isMultiplayer, preview, color, selectedId, cooldownMultiplier = 1 }: Props) {
   return (
     <div className="preview" aria-live="polite">
       {preview ? (
@@ -33,7 +34,7 @@ export default function SpaceshipPreview({ isMultiplayer, preview, color, select
                   <span className="ability-key blur-background">{ability.key}</span>
                   <div>
                     <span className="ability-name">{ability.name}</span>
-                    <span className="ability-cooldown">{ability.cooldown}s cooldown</span>
+                    <span className="ability-cooldown">{ability.cooldown * cooldownMultiplier}s cooldown</span>
                     {isMultiplayer && <span className="ability-type">{ability.type}</span>}
                     <p className="ability-description">{ability.description}</p>
                   </div>

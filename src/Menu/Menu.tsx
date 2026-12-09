@@ -7,6 +7,7 @@ import { getCurrentEvent, getEventDates, printEventDate, SS3Event } from 'spaces
 import {
   asteroidDiscoveryGameConfig,
   cosmicGiftsChristmasGameConfig,
+  dangerBeltGameConfig,
   normalGameConfig
 } from 'spaceship-survival-3/Game/game-config';
 import { Page } from 'spaceship-survival-3/hooks';
@@ -113,7 +114,7 @@ export default function Menu() {
                 name: 'Singleplayer',
                 imgName: 'quick-play-single-icon',
                 imgAlt: 'Singleplayer Quick Play',
-                description: 'Survive alone as long as you can!',
+                description: 'Survive alone for as long as you can!',
                 navigationTo: Page.GAME,
                 navigationState: { players: 1, quickPlay: true, gameConfig: normalGameConfig }
               },
@@ -150,7 +151,7 @@ export default function Menu() {
                 name: 'Normal Game',
                 imgName: 'normal-game-icon',
                 imgAlt: 'Normal Game Mode',
-                description: 'Survive alone or together with your chosen loadout as long as you can!',
+                description: 'Survive alone or together with your chosen loadout for as long as you can!',
                 navigationTo: Page.SPACESHIP_SELECTION,
                 navigationState: { gameConfig: normalGameConfig }
               },
@@ -161,6 +162,16 @@ export default function Menu() {
                 description: 'Discover the five new asteroid types added with update Beta 0.7!',
                 navigationTo: Page.SPACESHIP_SELECTION,
                 navigationState: { gameConfig: asteroidDiscoveryGameConfig },
+                isHighlighted: true
+              },
+              {
+                name: 'Danger Belt',
+                imgName: 'danger-belt-icon',
+                imgAlt: 'Danger Belt Game Mode',
+                description:
+                  'Want some danger? Come to the most diverse asteroid belt in the Universe! You can find every Level 2 asteroids here! But your ship is also equipped with better devices and more trained and alert crew!',
+                navigationTo: Page.SPACESHIP_SELECTION,
+                navigationState: { gameConfig: dangerBeltGameConfig },
                 isHighlighted: true
               }
             ]

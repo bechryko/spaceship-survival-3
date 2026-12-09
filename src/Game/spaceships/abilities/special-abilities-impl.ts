@@ -131,7 +131,7 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
           continue;
         }
 
-        player.abilities.r.cooldownTimer = Number(cooldown);
+        player.abilities.r.cooldownTimer = Number(cooldown) * state.cooldownMultiplier;
       }
     }
   },

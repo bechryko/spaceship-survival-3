@@ -66,7 +66,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
       key: displayKeyCode(abilities.q.key),
       label: almanac.q.name,
       remaining: abilities.q.cooldownTimer,
-      total: almanac.q.cooldown,
+      total: almanac.q.cooldown * state.cooldownMultiplier,
       active: abilities.q.activeTimer,
       disabled:
         (!player.alive && player.abilities.profile.q.type === SpaceshipAbilityType.EQUIPMENT) ||
@@ -76,7 +76,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
       key: displayKeyCode(abilities.w.key),
       label: almanac.w.name,
       remaining: abilities.w.cooldownTimer,
-      total: almanac.w.cooldown,
+      total: almanac.w.cooldown * state.cooldownMultiplier,
       active: abilities.w.activeTimer,
       disabled:
         (!player.alive && player.abilities.profile.w.type === SpaceshipAbilityType.EQUIPMENT) ||
@@ -86,7 +86,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
       key: displayKeyCode(abilities.e.key),
       label: almanac.e.name,
       remaining: abilities.e.cooldownTimer,
-      total: almanac.e.cooldown,
+      total: almanac.e.cooldown * state.cooldownMultiplier,
       active: abilities.e.activeTimer,
       disabled:
         (!player.alive && player.abilities.profile.e.type === SpaceshipAbilityType.EQUIPMENT) ||
@@ -98,7 +98,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
       key: displayKeyCode(abilities.r.key),
       label: specialAbilityDataMap[player.abilities.special!].name,
       remaining: abilities.r.cooldownTimer,
-      total: specialAlmanac.cooldown!,
+      total: specialAlmanac.cooldown! * state.cooldownMultiplier,
       active: abilities.r.activeTimer,
       disabled:
         (!player.alive && player.abilities.specialProfile!.type === SpaceshipAbilityType.EQUIPMENT) ||

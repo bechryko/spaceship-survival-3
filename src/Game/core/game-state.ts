@@ -46,6 +46,7 @@ export interface GameState {
     backgroundFeatureImage: HTMLCanvasElement;
     stars: Star[];
   };
+  cooldownMultiplier: number;
   debug: {
     hudVisible: boolean;
     keysVisible: boolean;

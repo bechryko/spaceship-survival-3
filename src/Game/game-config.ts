@@ -15,6 +15,9 @@ import { AsteroidSpawnChance, AsteroidSpawnInterval, AsteroidWaveLevel } from '.
 
 export enum GameMode {
   NORMAL = 'normal',
+  DANGER_BELT = 'danger-belt',
+
+  // Events
   COSMIC_GIFTS = 'cosmic-gifts'
 }
 
@@ -34,6 +37,7 @@ export interface GameConfig {
   asteroidWaveLevels: AsteroidWaveLevel[];
   difficultyMilestoneMessages: Record<number, string>;
   additionalConfig?: {
+    cooldownMultiplier?: number;
     snowfall?: boolean;
     christmasGiftFall?: boolean;
   };
@@ -176,6 +180,77 @@ export const asteroidDiscoveryGameConfig: GameConfig = {
     }
   }
 };
+
+export const dangerBeltGameConfig: GameConfig = {
+  gameMode: GameMode.DANGER_BELT,
+  background: { ...normalGameConfig.background },
+  asteroidBlueprints: {
+    level1: {
+      blueprintOptions: [regularAsteroidBlueprint]
+    },
+    level2: {
+      blueprintOptions: [
+        iceAsteroidBlueprint,
+        ironAsteroidBlueprint,
+        stargrazingAsteroidBlueprint,
+        activeAsteroidBlueprint,
+        magneticAsteroidBlueprint,
+        opalAsteroidBlueprint,
+        platinumAsteroidBlueprint
+      ],
+      chooseAmount: 7
+    }
+  },
+  asteroidSpawnInterval: {
+    slow: 0.8,
+    fast: 0.6,
+    slowThreshold: 50,
+    fastThreshold: 150
+  },
+  asteroidSpawnChances: [
+    {
+      threshold: 0,
+      level2Chance: 0.5,
+      level3Chance: 0
+    }
+  ],
+  asteroidWaveLevels: [
+    {
+      threshold: 0,
+      minSpawnTimer: 6,
+      maxSpawnTimer: 10,
+      biggerWaveChances: {}
+    },
+    {
+      threshold: 100,
+      minSpawnTimer: 5,
+      maxSpawnTimer: 8,
+      biggerWaveChances: {
+        3: 0.33
+      }
+    },
+    {
+      threshold: 200,
+      minSpawnTimer: 4,
+      maxSpawnTimer: 6,
+      biggerWaveChances: {
+        3: 0.5,
+        4: 0.5
+      }
+    }
+  ],
+  difficultyMilestoneMessages: {
+    50: 'Asteroid activity is increasing!',
+    100: 'Larger waves approaching!',
+    150: 'Asteroid activity is critical!',
+    200: 'Even larger waves approaching!'
+  },
+  additionalConfig: {
+    cooldownMultiplier: 0.5
+  }
+};
+
+// Events
 
 export const cosmicGiftsChristmasGameConfig: GameConfig = {
   gameMode: GameMode.COSMIC_GIFTS,
