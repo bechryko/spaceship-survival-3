@@ -12,12 +12,17 @@ import { menuKeybinds } from '../menu-keybinds';
 import StarBackground from '../StarBackground';
 import ColorPicker from './ColorPicker/ColorPicker';
 import { SPACESHIP_COLORS } from './ColorPicker/spaceship-colors';
-import { getSpaceshipDefinition, SPACESHIP_GRID_COLUMNS, SPACESHIP_GRID_ROWS, SPACESHIPS } from './spaceship-catalog';
+import {
+  getSpaceshipDefinition,
+  SPACESHIP_CATALOG,
+  SPACESHIP_GRID_COLUMNS,
+  SPACESHIP_GRID_ROWS
+} from './spaceship-catalog';
 import SpaceshipPreview from './SpaceshipPreview';
 
 const SLOTS = Array.from(
   { length: SPACESHIP_GRID_COLUMNS * SPACESHIP_GRID_ROWS },
-  (_, index) => SPACESHIPS[index] ?? null
+  (_, index) => SPACESHIP_CATALOG[index] ?? null
 );
 
 interface ReturnState {

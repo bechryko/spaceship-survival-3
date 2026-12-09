@@ -9,7 +9,7 @@ import {
   SpecialAbilityId
 } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
-import { SPACESHIPS } from '../SpaceshipSelect/spaceship-catalog';
+import { SPACESHIP_CATALOG } from '../SpaceshipSelect/spaceship-catalog';
 import { SPECIAL_ABILITIES } from '../SpecialAbilitySelect/special-abilities';
 import { HANDBOOK_TIPS } from './handbook-tips';
 
@@ -215,7 +215,7 @@ function getEventEntries(): HandbookEntry[] {
 }
 
 function getSpaceshipEntries(): HandbookEntry[] {
-  return SPACESHIPS.map(spaceshipDefinition => {
+  return SPACESHIP_CATALOG.map(spaceshipDefinition => {
     const id = 'spaceship_' + spaceshipDefinition.id;
 
     return {
