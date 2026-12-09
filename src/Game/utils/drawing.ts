@@ -1,3 +1,4 @@
+import { Polygon } from '../models';
 import { withAlpha } from './hex-colors';
 
 /**
@@ -44,4 +45,8 @@ export function teardropPath(
   ctx.quadraticCurveTo(x - halfWidth * 0.6, y + length * 0.55 * direction, x, y + length * direction);
   ctx.quadraticCurveTo(x + halfWidth * 0.6, y + length * 0.55 * direction, x + halfWidth, y);
   ctx.closePath();
+}
+
+export function polygonPath(ctx: CanvasRenderingContext2D, polygon: Polygon): void {
+  polygon.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
 }

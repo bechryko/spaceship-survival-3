@@ -242,7 +242,7 @@ function drawVentGlow(ctx: CanvasRenderingContext2D, x: number, y: number, radiu
 
 /** Where the gas comes out: the point of the outline in the direction of the jet. It slides along the surface as the asteroid turns. */
 function getVent(asteroid: Asteroid, activity: ActiveAsteroidActivity): Point {
-  const distance = getOutlinePoint(asteroid.shape, activity.angle - asteroid.angle).distance * asteroid.r;
+  const distance = getOutlinePoint(asteroid.hitbox.shape, activity.angle - asteroid.hitbox.angle).distance * asteroid.r;
   return [asteroid.x + Math.cos(activity.angle) * distance, asteroid.y + Math.sin(activity.angle) * distance];
 }
 

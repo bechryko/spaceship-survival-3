@@ -1,4 +1,4 @@
-import type { Point } from 'spaceship-survival-3/Game/models';
+import type { Polygon } from 'spaceship-survival-3/Game/models';
 import { withAlpha } from 'spaceship-survival-3/Game/utils';
 import { drawAsteroidScan } from '../entity-drawing-utils';
 import { entityGlobalConstants } from '../entity-global-constants';
@@ -25,7 +25,7 @@ export function drawAsteroidScanner(ctx: CanvasRenderingContext2D, scanner: Aste
   }
 }
 
-function traceCone(ctx: CanvasRenderingContext2D, cone: readonly Point[]): void {
+function traceCone(ctx: CanvasRenderingContext2D, cone: Polygon): void {
   ctx.beginPath();
   ctx.moveTo(cone[0][0], cone[0][1]);
   ctx.lineTo(cone[1][0], cone[1][1]);

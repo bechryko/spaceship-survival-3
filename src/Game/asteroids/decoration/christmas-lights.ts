@@ -37,7 +37,7 @@ export function drawAsteroidChristmasLights(ctx: CanvasRenderingContext2D, aster
 
     ctx.save();
     ctx.translate(asteroid.x, asteroid.y);
-    ctx.rotate(asteroid.angle);
+    ctx.rotate(asteroid.hitbox.angle);
     ctx.scale(asteroid.r, asteroid.r);
     ctx.lineCap = 'round';
 

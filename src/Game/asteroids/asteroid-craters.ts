@@ -1,13 +1,12 @@
-import { Circle, Point } from '../models';
-import { between, boundingRadius, getNumberOrRangeValue } from '../utils';
+import { Circle, Point, Polygon } from '../models';
+import { between, boundingRadius, getNumberOrRangeValue, isPointInPolygon } from '../utils';
 import { AsteroidBlueprint } from './asteroid-blueprints';
-import { AsteroidShape } from './asteroid-hitbox';
 
 const CRATER_EDGE_PADDING = 0.05;
 
 const CRATER_MAX_PLACEMENT_ATTEMPTS = 40;
 
-export function createCraters(blueprint: AsteroidBlueprint, asteroidPoints: AsteroidShape): readonly Circle[] {
+export function createCraters(blueprint: AsteroidBlueprint, asteroidPoints: Polygon): readonly Circle[] {
   const asteroidBoundingRadius = boundingRadius(asteroidPoints);
   const craterCount = getNumberOrRangeValue(blueprint.craters.count);
 
@@ -43,7 +42,7 @@ function getCraterCoords(
   };
 }
 
-function isInsideAsteroid(crater: Circle, polygon: readonly Point[]): boolean {
+function isInsideAsteroid(crater: Circle, polygon: Polygon): boolean {
   if (!isPointInPolygon(crater.x, crater.y, polygon)) {
     return false;
   }
@@ -57,21 +56,6 @@ function isInsideAsteroid(crater: Circle, polygon: readonly Point[]): boolean {
   }
 
   return true;
-}
-
-function isPointInPolygon(px: number, py: number, polygon: readonly Point[]): boolean {
-  let inside = false;
-
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i];
-    const [xj, yj] = polygon[j];
-
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
-      inside = !inside;
-    }
-  }
-
-  return inside;
 }
 
 function distanceToSegmentSquared(px: number, py: number, a: Point, b: Point): number {

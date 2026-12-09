@@ -1,19 +1,27 @@
-import { Point } from '../models';
+import { Point, Polygon } from '../models';
 import { Asteroid } from './asteroid';
 
 /** The asteroid's outline in game coordinates: scaled, rotated (same convention as ctx.rotate) and moved. */
-export function getAsteroidPolygon(asteroid: Asteroid): Point[] {
-  const cos = Math.cos(asteroid.angle);
-  const sin = Math.sin(asteroid.angle);
+export function getAsteroidPolygon(asteroid: Asteroid): Polygon {
+  const { hitbox } = asteroid;
+  if (hitbox.cachedShape) {
+    return hitbox.cachedShape.map<Point>(([x, y]) => [x + asteroid.x, y + asteroid.y]);
+  }
 
-  return asteroid.shape.map<Point>(([x, y]) => [
-    (x * cos - y * sin) * asteroid.r + asteroid.x,
-    (x * sin + y * cos) * asteroid.r + asteroid.y
+  const cos = Math.cos(hitbox.angle);
+  const sin = Math.sin(hitbox.angle);
+
+  const transformedShape = hitbox.shape.map<Point>(([x, y]) => [
+    (x * cos - y * sin) * asteroid.r,
+    (x * sin + y * cos) * asteroid.r
   ]);
+  hitbox.cachedShape = transformedShape;
+
+  return getAsteroidPolygon(asteroid);
 }
 
 /** Where a ray from the middle of the asteroid, at `angle`, leaves its outline. Both are in unit space. */
-export function getOutlinePoint(shape: readonly Point[], angle: number): { point: Point; distance: number } {
+export function getOutlinePoint(shape: Polygon, angle: number): { point: Point; distance: number } {
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
   let nearest = Infinity;
@@ -41,7 +49,7 @@ export function getOutlinePoint(shape: readonly Point[], angle: number): { point
  * or Infinity if it doesn't hit the outline.
  */
 export function distanceToOutline(
-  shape: readonly Point[],
+  shape: Polygon,
   originX: number,
   originY: number,
   directionX: number,

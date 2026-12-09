@@ -3,6 +3,8 @@ export type Point = readonly [number, number];
 
 export type Circle = readonly { x: number; y: number; r: number };
 
+export type Polygon = readonly Point[];
+
 export interface Range {
   min: number;
   max: number;

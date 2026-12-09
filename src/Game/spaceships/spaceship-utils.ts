@@ -1,5 +1,6 @@
 import { Asteroid, AsteroidType } from '../asteroids';
 import { GameState } from '../core';
+import { Point, Polygon } from '../models';
 import { chance } from '../utils';
 import { SpaceshipAbility, SpaceshipAbilityProfile, SpaceshipAbilityType } from './abilities';
 import { Spaceship } from './spaceship';
@@ -80,4 +81,8 @@ export function activateAbility(
 
     ability.activeTimer = 0;
   }
+}
+
+export function getSpaceshipPolygon(spaceship: Spaceship): Polygon {
+  return spaceship.shape.hitbox.map<Point>(([x, y]) => [x + spaceship.x, y + spaceship.y]);
 }

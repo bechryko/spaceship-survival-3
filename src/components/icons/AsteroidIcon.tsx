@@ -1,10 +1,10 @@
 import { JSX, useId } from 'react';
-import { Circle, Point } from 'spaceship-survival-3/Game/models';
+import { Circle, Polygon } from 'spaceship-survival-3/Game/models';
 
 type Crater = readonly [number, number, number];
 
 interface AsteroidLook {
-  body: readonly Point[] | Circle;
+  body: Polygon | Circle;
   craters: readonly Crater[];
   backgroundGradient: { r: number; fx: number; fy: number; fr: number; light: string; dark: string };
   outlineColor: string;
@@ -309,7 +309,7 @@ const ASTEROID_ICONS: Record<string, AsteroidLook> = {
 
 const OUTLINE_WIDTH = 0.8;
 
-const toPoints = (points: readonly Point[]): string => points.map(([x, y]) => `${x},${y}`).join(' ');
+const toPoints = (points: Polygon): string => points.map(([x, y]) => `${x},${y}`).join(' ');
 
 const rimPath = ([cx, cy, r]: Crater): string => {
   const end = (125 * Math.PI) / 180;

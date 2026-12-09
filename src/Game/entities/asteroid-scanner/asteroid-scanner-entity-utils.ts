@@ -1,4 +1,4 @@
-import type { Point } from 'spaceship-survival-3/Game/models';
+import type { Polygon } from 'spaceship-survival-3/Game/models';
 import type { Spaceship } from 'spaceship-survival-3/Game/spaceships';
 import { entityGlobalConstants } from '../entity-global-constants';
 import type { AsteroidScanner } from './asteroid-scanner-entity';
@@ -10,7 +10,7 @@ const ASTEROID_SCANNER_FADE_IN = 0.2; // seconds
 const ASTEROID_SCANNER_FADE_OUT = 0.3;
 
 /** The cone as a triangle in game coordinates: its tip in front of the ship's nose, opening up the screen. */
-export function getAsteroidScannerCone(owner: Spaceship): Point[] {
+export function getAsteroidScannerCone(owner: Spaceship): Polygon {
   const tipY = owner.y - ASTEROID_SCANNER_NOSE_OFFSET;
   const halfWidth =
     entityGlobalConstants.asteroidScanner.range * Math.tan(entityGlobalConstants.asteroidScanner.angle / 2);

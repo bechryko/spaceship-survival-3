@@ -1,14 +1,13 @@
 import { useId, useState } from 'react';
 import {
   AsteroidBlueprint,
-  AsteroidShape,
   AsteroidType,
   createAsteroidShape,
   OpalVeinSegment
 } from 'spaceship-survival-3/Game/asteroids';
 import { createCraters } from 'spaceship-survival-3/Game/asteroids/asteroid-craters';
 import { createOpalVeins } from 'spaceship-survival-3/Game/asteroids/level-2';
-import { Circle, HSLColor, Point } from 'spaceship-survival-3/Game/models';
+import { Circle, HSLColor, Polygon } from 'spaceship-survival-3/Game/models';
 import { between, getNumberOrRangeValue } from 'spaceship-survival-3/Game/utils';
 
 interface Props {
@@ -19,7 +18,7 @@ interface Props {
 interface AsteroidSVG {
   r: number;
   color: HSLColor<number>;
-  shape: AsteroidShape;
+  shape: Polygon;
   craters: readonly Circle[];
   opalVeins?: OpalVeinSegment[];
 }
@@ -44,7 +43,7 @@ function generateAsteroidSVG(blueprint: AsteroidBlueprint): AsteroidSVG {
   return { r, color, shape, craters, opalVeins };
 }
 
-const toPoints = (points: readonly Point[], r: number): string => points.map(([x, y]) => `${x * r},${y * r}`).join(' ');
+const toPoints = (points: Polygon, r: number): string => points.map(([x, y]) => `${x * r},${y * r}`).join(' ');
 
 const rimPath = ({ x, y, r }: Circle, asteroidRadius: number): string => {
   const radius = asteroidRadius * r;

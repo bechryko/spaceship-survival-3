@@ -1,7 +1,7 @@
 import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
-import { HSLColor, Point, Range } from '../models';
+import { HSLColor, Point, Polygon, Range } from '../models';
 import { between, chance, choose, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
 import { Asteroid, AsteroidType, ChristmasLightBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
 import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
@@ -78,7 +78,9 @@ export function createAsteroid(
     velocity,
     velocityHorizontal,
     animationClock: between(0, 1000),
-    angle: randomAngle(),
+    hitbox: {
+      angle: randomAngle()
+    },
     color: getColorValue(blueprint.color),
     verticalCullRadiusMultiplier: blueprint.verticalCullRadiusMultiplier ?? DEFAULT_VERTICAL_CULL_RADIUS_MULTIPLIER,
     scan: 0,
@@ -86,8 +88,8 @@ export function createAsteroid(
     data
   });
 
-  object.shape = createAsteroidShape(blueprint);
-  object.craters = createCraters(blueprint, object.shape!);
+  object.hitbox!.shape = createAsteroidShape(blueprint);
+  object.craters = createCraters(blueprint, object.hitbox!.shape);
   if (blueprint.glow) {
     object.glow = {
       innerRadiusMultiplier: 1 - blueprint.maxReachIn,
@@ -104,18 +106,18 @@ export function createAsteroid(
     isEventActive(SS3Event.CHRISTMAS) &&
     chance(ASTEROID_CHRISTMAS_LIGHTS_CHANCE)
   ) {
-    const lights: ChristmasLights[] = [createChristmasLights(object.shape)];
+    const lights: ChristmasLights[] = [createChristmasLights(object.hitbox!.shape)];
     while (
       ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT > lights.length &&
       chance(ASTEROID_CHRISTMAS_LIGHTS_ADDITIONAL_CHANCE)
     ) {
-      lights.push(createChristmasLights(object.shape));
+      lights.push(createChristmasLights(object.hitbox!.shape));
     }
     object.data!.christmasLights = lights;
   }
 
   if (object.data!.opalState) {
-    object.data!.opalState.veins = createOpalVeins(object.shape!, object.craters!);
+    object.data!.opalState.veins = createOpalVeins(object.hitbox!.shape!, object.craters!);
   }
 
   return object as Asteroid;
@@ -263,7 +265,7 @@ const LIGHTS_LAST_BULB_T = 0.9;
 
 const BULB_BLINK_OFFSET_STEP = 0.9;
 
-function createChristmasLights(shape: readonly Point[]): ChristmasLights {
+function createChristmasLights(shape: Polygon): ChristmasLights {
   const startAngle = randomAngle();
   const endAngle = startAngle + Math.PI + between(-0.7, 0.7, { floor: false });
   const outerStart = getOutlinePoint(shape, startAngle).point;

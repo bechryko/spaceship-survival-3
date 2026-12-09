@@ -1,5 +1,5 @@
 import { GAME_HEIGHT } from '../game-size';
-import { between, boundingRadius, clamp01, easeOutBack, hash, teardropPath, withAlpha } from '../utils';
+import { between, boundingRadius, clamp01, easeOutBack, hash, polygonPath, teardropPath, withAlpha } from '../utils';
 import { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
 
@@ -19,7 +19,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
 
     // Hull
     ctx.beginPath();
-    hull.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    polygonPath(ctx, hull);
     ctx.closePath();
     ctx.fillStyle = spaceship.color;
     ctx.fill();
@@ -32,7 +32,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
     for (const panel of panels ?? []) {
       ctx.beginPath();
-      panel.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      polygonPath(ctx, panel);
       ctx.closePath();
       ctx.fill();
     }
@@ -40,7 +40,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     // Spine
     if (spine) {
       ctx.beginPath();
-      spine.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+      polygonPath(ctx, spine);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
       ctx.stroke();
     }

@@ -59,7 +59,7 @@ const SNOWBALL_GRAIN_COLOR = 'rgba(120, 150, 195, 0.22)';
 const SNOWBALL_SPARKLE_SPEED = 2.2;
 
 export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
-  const { x, y, r, angle } = asteroid;
+  const { x, y, r, hitbox } = asteroid;
   const look = asteroid.data.snowballLook!;
 
   ctx.save();
@@ -100,7 +100,7 @@ export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid):
   // Everything on the surface is drawn in the ball's own frame, so it turns with it
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(angle);
+  ctx.rotate(hitbox.angle);
   ctx.scale(r, r);
 
   ctx.fillStyle = SNOWBALL_GRAIN_COLOR;
@@ -121,7 +121,7 @@ export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid):
 
   // The sparkles, on top of everything
   ctx.translate(x, y);
-  ctx.rotate(angle);
+  ctx.rotate(hitbox.angle);
   ctx.scale(r, r);
   for (const sparkle of look.sparkles) {
     const twinkle = (0.5 + 0.5 * Math.sin(look.phase * SNOWBALL_SPARKLE_SPEED + sparkle.offset)) ** 2;

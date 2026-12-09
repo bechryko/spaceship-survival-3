@@ -196,8 +196,8 @@ function chainProbe(probe: ScienceProbe, state: GameState, previousTargetR = 0):
 }
 
 function fromAsteroidSpace(asteroid: Asteroid, [ux, uy]: Point): Point {
-  const cos = Math.cos(asteroid.angle);
-  const sin = Math.sin(asteroid.angle);
+  const cos = Math.cos(asteroid.hitbox.angle);
+  const sin = Math.sin(asteroid.hitbox.angle);
   return [asteroid.x + (ux * cos - uy * sin) * asteroid.r, asteroid.y + (ux * sin + uy * cos) * asteroid.r];
 }
 
@@ -205,8 +205,8 @@ function fromAsteroidSpace(asteroid: Asteroid, [ux, uy]: Point): Point {
 function toAsteroidSpace(asteroid: Asteroid, [x, y]: Point): Point {
   const dx = x - asteroid.x;
   const dy = y - asteroid.y;
-  const cos = Math.cos(asteroid.angle);
-  const sin = Math.sin(asteroid.angle);
+  const cos = Math.cos(asteroid.hitbox.angle);
+  const sin = Math.sin(asteroid.hitbox.angle);
 
   return [(dx * cos + dy * sin) / asteroid.r, (-dx * sin + dy * cos) / asteroid.r];
 }

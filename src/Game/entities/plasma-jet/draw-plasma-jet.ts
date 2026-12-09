@@ -1,6 +1,6 @@
 import type { Point } from 'spaceship-survival-3/Game/models';
 import { AbilityAlmanac, AbilityClass, Spaceship } from 'spaceship-survival-3/Game/spaceships';
-import { easeOutCubic, hash } from 'spaceship-survival-3/Game/utils';
+import { easeOutCubic, hash, polygonPath } from 'spaceship-survival-3/Game/utils';
 import type { PlasmaJet } from './plasma-jet-entity';
 
 const PLASMA_JET_EDGE_SEGMENTS = 18;
@@ -120,6 +120,6 @@ function tracePlasma(
   const right = edge(1).reverse();
 
   ctx.beginPath();
-  [...left, ...right].forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  polygonPath(ctx, [...left, ...right]);
   ctx.closePath();
 }

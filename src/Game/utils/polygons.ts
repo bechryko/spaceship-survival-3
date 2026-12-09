@@ -1,16 +1,19 @@
 import { asteroidGlobalConstants } from '../asteroids';
-import type { Point } from '../models';
+import type { Point, Polygon } from '../models';
 
-/** Ray-cast test: is (px, py) inside the polygon? */
-function pointInPolygon(px: number, py: number, poly: readonly Point[]): boolean {
+/** Ray-cast test: is (px, py) inside the polygon? Works for concave shapes. */
+export function isPointInPolygon(px: number, py: number, polygon: Polygon): boolean {
   let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i];
-    const [xj, yj] = poly[j];
+
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+
     if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
       inside = !inside;
     }
   }
+
   return inside;
 }
 
@@ -43,7 +46,7 @@ function segmentsIntersect(
  * 2. Otherwise they either don't touch at all, or one is completely inside the
  *    other. Testing one vertex of each against the other polygon tells those apart.
  */
-export function polygonsCollide(a: readonly Point[], b: readonly Point[]): boolean {
+export function polygonsCollide(a: Polygon, b: Polygon): boolean {
   for (let i = 0, j = a.length - 1; i < a.length; j = i++) {
     const [ax, ay] = a[j];
     const [bx, by] = a[i];
@@ -57,27 +60,11 @@ export function polygonsCollide(a: readonly Point[], b: readonly Point[]): boole
     }
   }
 
-  return pointInPolygon(a[0][0], a[0][1], b) || pointInPolygon(b[0][0], b[0][1], a);
-}
-
-/**
- * Scale, then rotate (same convention as ctx.rotate), then translate a polygon.
- * Use it to put a unit-space outline into the same space as another polygon.
- */
-export function transformPolygon(
-  points: readonly Point[],
-  scale: number,
-  angle: number,
-  tx: number,
-  ty: number
-): Point[] {
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  return points.map<Point>(([x, y]) => [(x * cos - y * sin) * scale + tx, (x * sin + y * cos) * scale + ty]);
+  return isPointInPolygon(a[0][0], a[0][1], b) || isPointInPolygon(b[0][0], b[0][1], a);
 }
 
 /** Distance from the origin to the farthest vertex: a bounding-circle radius for quick rejection. */
-export function boundingRadius(points: readonly Point[]): number {
+export function boundingRadius(points: Polygon): number {
   return Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
 }
 
@@ -85,7 +72,7 @@ export function boundingRadius(points: readonly Point[]): number {
 export function getRegularPolygon(
   vertexCount: number = asteroidGlobalConstants.circleAsteroidVertexCount,
   radius = 1
-): Point[] {
+): Polygon {
   const averageRotation = (Math.PI * 2) / vertexCount;
 
   const points: Point[] = [];

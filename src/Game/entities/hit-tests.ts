@@ -1,6 +1,7 @@
 import { Asteroid, getAsteroidPolygon } from '../asteroids';
 import { GAME_HEIGHT } from '../game-size';
-import type { Point } from '../models';
+import type { Point, Polygon } from '../models';
+import { isPointInPolygon } from '../utils';
 
 /**
  * Quick rejection before an exact test: the outline always lies inside a circle of about `r` around the
@@ -41,21 +42,6 @@ export function findFirstContact(
 }
 
 // ---------- Geometry ----------
-/** Ray-cast test: is (px, py) inside the polygon? Works for concave shapes. */
-function isPointInPolygon(px: number, py: number, polygon: readonly Point[]): boolean {
-  let inside = false;
-
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i];
-    const [xj, yj] = polygon[j];
-
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
-      inside = !inside;
-    }
-  }
-
-  return inside;
-}
 
 const orientation = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number =>
   Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
@@ -80,7 +66,7 @@ function distanceToSegmentSquared(px: number, py: number, a: Point, b: Point): n
 }
 
 /** Distance from a point to the polygon: 0 if the point is inside, otherwise the distance to the nearest edge. */
-function distanceToPolygon(px: number, py: number, polygon: readonly Point[]): number {
+function distanceToPolygon(px: number, py: number, polygon: Polygon): number {
   if (isPointInPolygon(px, py, polygon)) {
     return 0;
   }
@@ -95,7 +81,7 @@ function distanceToPolygon(px: number, py: number, polygon: readonly Point[]): n
 
 /** Does the polygon overlap the axis-aligned rectangle? Concave polygons are fine. */
 export function polygonIntersectsRect(
-  polygon: readonly Point[],
+  polygon: Polygon,
   left: number,
   top: number,
   right: number,
@@ -109,7 +95,7 @@ export function polygonIntersectsRect(
   }
 
   // 2. An edge of the outline crosses an edge of the rectangle
-  const corners: Point[] = [
+  const corners: Polygon = [
     [left, top],
     [right, top],
     [right, bottom],
@@ -231,7 +217,7 @@ export function isAsteroidTouchingRect(
   ];
 
   // Rounded corner circle centers.
-  const corners: Point[] = [
+  const corners: Polygon = [
     [left + r, top + r],
     [right - r, top + r],
     [right - r, bottom - r],
@@ -260,10 +246,7 @@ export function isAsteroidTouchingRect(
   return false;
 }
 
-export function isPolygonTouchingCircle(
-  polygon: readonly Point[],
-  { x, y, r }: { x: number; y: number; r: number }
-): boolean {
+export function isPolygonTouchingCircle(polygon: Polygon, { x, y, r }: { x: number; y: number; r: number }): boolean {
   // 1. Check if circle center is inside polygon
   let inside = false;
 

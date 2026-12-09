@@ -1,5 +1,4 @@
-import { Circle, HSLColor, Point } from '../models';
-import { AsteroidShape } from './asteroid-hitbox';
+import { Circle, HSLColor, Point, Polygon } from '../models';
 
 export enum AsteroidType {
   // Level 1
@@ -30,8 +29,12 @@ export interface Asteroid {
   velocity: number;
   velocityHorizontal: number;
   animationClock: number;
-  angle: number;
-  shape: AsteroidShape;
+  hitbox: {
+    angle: number;
+    shape: Polygon;
+    /** Rotated and scaled points of the asteroid's polygon. */
+    cachedShape?: Polygon;
+  };
   craters: readonly Circle[];
   color: HSLColor<number>;
   glow?: {

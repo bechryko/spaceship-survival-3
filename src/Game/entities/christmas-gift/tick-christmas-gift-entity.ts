@@ -1,6 +1,6 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
-import { transformPolygon } from 'spaceship-survival-3/Game/utils';
+import { getSpaceshipPolygon } from 'spaceship-survival-3/Game/spaceships';
 import { isPolygonTouchingCircle } from '../hit-tests';
 import type { ChristmasGift } from './christmas-gift-entity';
 
@@ -17,7 +17,7 @@ export function tickChristmasGift(gift: ChristmasGift, state: GameState, deltaTi
     }
 
     if (
-      isPolygonTouchingCircle(transformPolygon(player.shape.hitbox, 1, 0, player.x, player.y), {
+      isPolygonTouchingCircle(getSpaceshipPolygon(player), {
         ...gift,
         r: gift.r * GIFT_COLLECTION_RADIUS_MULTIPLIER
       })

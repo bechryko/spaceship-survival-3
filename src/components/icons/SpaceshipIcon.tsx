@@ -1,8 +1,8 @@
-import { Point } from 'spaceship-survival-3/Game/models';
+import { Polygon } from 'spaceship-survival-3/Game/models';
 import { SpaceshipShape } from 'spaceship-survival-3/Game/spaceships';
 import { classNames } from 'spaceship-survival-3/utility';
 
-const toPoints = (points: readonly Point[]): string => points.map(([x, y]) => `${x},${y}`).join(' ');
+const toPoints = (points: Polygon): string => points.map(([x, y]) => `${x},${y}`).join(' ');
 
 type Props = {
   color: string;

@@ -1,7 +1,6 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { addToCargo } from 'spaceship-survival-3/Game/spaceships';
-import { transformPolygon } from 'spaceship-survival-3/Game/utils';
+import { addToCargo, getSpaceshipPolygon } from 'spaceship-survival-3/Game/spaceships';
 import { entityGlobalConstants } from '../entity-global-constants';
 import { isPolygonTouchingCircle } from '../hit-tests';
 import type { PlatinumPiece } from './platinum-piece-entity';
@@ -16,7 +15,7 @@ export function tickPlatinumPiece(piece: PlatinumPiece, state: GameState, deltaT
     }
 
     if (
-      isPolygonTouchingCircle(transformPolygon(player.shape.hitbox, 1, 0, player.x, player.y), {
+      isPolygonTouchingCircle(getSpaceshipPolygon(player), {
         x: piece.x,
         y: piece.y,
         r: piece.weight * entityGlobalConstants.platinumPiece.weightSizeMultiplier

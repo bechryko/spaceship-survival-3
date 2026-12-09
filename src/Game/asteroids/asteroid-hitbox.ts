@@ -1,15 +1,13 @@
-import { Point } from '../models';
+import { Point, Polygon } from '../models';
 import { between, chooseMultiple, getNumberOrRangeValue, getRegularPolygon } from '../utils';
 import { AsteroidBlueprint } from './asteroid-blueprints';
 
 const VERTEX_ROTATION_JITTER = 0.3;
 
-export type AsteroidShape = readonly Point[];
-
 const SPECIAL_ASTEROID_SHAPE_REGULAR_CHANCE = 1 / 1000;
 const SPECIAL_ASTEROID_SHAPE_STAR_CHANCE = 1 / 1000;
 
-export function createAsteroidShape(blueprint: AsteroidBlueprint): AsteroidShape {
+export function createAsteroidShape(blueprint: AsteroidBlueprint): Polygon {
   const vertexCount = getNumberOrRangeValue(blueprint.vertexCount);
 
   let chance = Math.random();
@@ -48,13 +46,13 @@ export function createAsteroidShape(blueprint: AsteroidBlueprint): AsteroidShape
   return points;
 }
 
-function createSpecialAsteroidShapeRegular(blueprint: AsteroidBlueprint): AsteroidShape {
+function createSpecialAsteroidShapeRegular(blueprint: AsteroidBlueprint): Polygon {
   const vertexCount = getNumberOrRangeValue(blueprint.vertexCount);
   const radius = between(1 - blueprint.maxReachIn, 1, { floor: false });
   return getRegularPolygon(vertexCount, radius);
 }
 
-function createSpecialAsteroidShapeStar(blueprint: AsteroidBlueprint): AsteroidShape {
+function createSpecialAsteroidShapeStar(blueprint: AsteroidBlueprint): Polygon {
   const vertexCount = getNumberOrRangeValue(blueprint.vertexCount);
   const averageRotation = (Math.PI * 2) / vertexCount;
   const smallRadius = 1 - blueprint.maxReachIn;

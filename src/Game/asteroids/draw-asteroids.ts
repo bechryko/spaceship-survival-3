@@ -1,9 +1,10 @@
 import { GameState } from '../core';
 import { setHUDFont } from '../core/hud/hud-drawing-utils';
 import { EntityType, ScienceProbe } from '../entities';
-import { between, drawGlow, hslToHex } from '../utils';
+import { between, drawGlow, hslToHex, polygonPath } from '../utils';
 import { Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
+import { getAsteroidPolygon } from './asteroid-utils';
 import { drawAsteroidChristmasLights } from './decoration';
 import { drawChristmasBulb } from './level-1';
 import { drawActiveAsteroidActivity, drawOpalAsteroid } from './level-2';
@@ -60,12 +61,11 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
       return;
   }
 
-  const { x, y, r, angle, color, shape, craters } = asteroid;
+  const { x, y, r, hitbox, color, craters } = asteroid;
+  const { angle } = hitbox;
   const { hue, saturation, lightness } = color;
 
   ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
 
   // Glow, if the asteroid has
   if (asteroid.glow) {
@@ -82,12 +82,19 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   }
 
   // Body, with a soft highlight toward the upper left
-  const asteroidBodyGradient = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+  const asteroidBodyGradient = ctx.createRadialGradient(
+    asteroid.x - r * 0.35,
+    asteroid.y - r * 0.35,
+    r * 0.1,
+    asteroid.x,
+    asteroid.y,
+    r
+  );
   asteroidBodyGradient.addColorStop(0, `hsl(${hue} ${saturation}% ${lightness + 14}%)`);
   asteroidBodyGradient.addColorStop(1, `hsl(${hue} ${saturation}% ${lightness - 6}%)`);
 
   ctx.beginPath();
-  shape.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px * r, py * r) : ctx.lineTo(px * r, py * r)));
+  polygonPath(ctx, getAsteroidPolygon(asteroid));
   ctx.closePath();
   ctx.fillStyle = asteroidBodyGradient;
   ctx.fill();
@@ -95,6 +102,9 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   ctx.lineWidth = asteroidGlobalConstants.outlineWidth;
   ctx.strokeStyle = `hsl(${hue} ${saturation}% ${lightness - 16}%)`;
   ctx.stroke();
+
+  ctx.translate(x, y);
+  ctx.rotate(angle);
 
   // Craters
   for (const crater of craters) {

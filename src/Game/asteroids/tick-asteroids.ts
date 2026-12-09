@@ -1,9 +1,10 @@
 import type { GameState } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { destroySpaceship, isSpaceshipImmune } from '../spaceships';
-import { between, boundingRadius, chance, hslToHex, polygonsCollide, transformPolygon } from '../utils';
+import { destroySpaceship, getSpaceshipPolygon, isSpaceshipImmune } from '../spaceships';
+import { between, boundingRadius, chance, hslToHex, polygonsCollide } from '../utils';
 import { type Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
+import { getAsteroidPolygon } from './asteroid-utils';
 import { destroyAsteroid } from './destroy-asteroid';
 import { tickActiveAsteroid, tickIceAsteroid, tickMagneticAsteroid, tickOpalAsteroid } from './level-2';
 import { spawnAsteroid } from './modify-asteroid';
@@ -83,12 +84,9 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
     }
 
     const { hitbox } = player.shape;
-    const lx = asteroid.x - player.x;
-    const ly = asteroid.y - player.y;
-
     const hit =
-      lx ** 2 + ly ** 2 <= (boundingRadius(hitbox) + asteroid.r) ** 2 &&
-      polygonsCollide(hitbox, transformPolygon(asteroid.shape, asteroid.r, asteroid.angle, lx, ly));
+      (asteroid.x - player.x) ** 2 + (asteroid.y - player.y) ** 2 <= (boundingRadius(hitbox) + asteroid.r) ** 2 &&
+      polygonsCollide(getSpaceshipPolygon(player), getAsteroidPolygon(asteroid));
     if (hit) {
       if (asteroid.type === AsteroidType.CHRISTMAS_BULB) {
         destroyAsteroid(

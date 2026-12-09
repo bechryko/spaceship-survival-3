@@ -1,5 +1,5 @@
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { Circle, Point } from 'spaceship-survival-3/Game/models';
+import { Circle, Polygon } from 'spaceship-survival-3/Game/models';
 import { between, clamp, hash, randomAngle } from 'spaceship-survival-3/Game/utils';
 import { Asteroid, OpalState, OpalVeinSegment } from '../asteroid';
 import { distanceToOutline } from '../asteroid-utils';
@@ -60,7 +60,7 @@ const OPAL_SHINE_MAX_OPACITY = 0.99;
 // Creation
 // =====================================================================================
 
-export function createOpalVeins(shape: readonly Point[], craters: readonly Circle[]): OpalVeinSegment[] {
+export function createOpalVeins(shape: Polygon, craters: readonly Circle[]): OpalVeinSegment[] {
   const segments: OpalVeinSegment[] = [];
   const count = between(OPAL_MIN_VEINS, OPAL_MAX_VEINS);
 
@@ -127,12 +127,7 @@ interface VeinGrowth {
  * the last. A piece never crosses a crater: if one would, it tries other directions, and the vein ends if none works.
  * A vein ends where it reaches the edge of the rock. Where two pieces meet it can also branch off to one side.
  */
-function growVein(
-  segments: OpalVeinSegment[],
-  shape: readonly Point[],
-  craters: readonly Circle[],
-  growth: VeinGrowth
-): void {
+function growVein(segments: OpalVeinSegment[], shape: Polygon, craters: readonly Circle[], growth: VeinGrowth): void {
   const maxSegments = growth.depth === 0 ? OPAL_VEIN_MAX_SEGMENTS : OPAL_VEIN_BRANCH_MAX_SEGMENTS;
   const lengthScale = OPAL_VEIN_BRANCH_LENGTH_FACTOR ** growth.depth;
   const width = OPAL_VEIN_BRANCH_WIDTH_FACTOR ** growth.depth;
@@ -242,7 +237,8 @@ export function tickOpalAsteroid(asteroid: Asteroid, deltaTime: number): void {
  * Needs the asteroid's shape, craters, lightness, angle and data.opalState.
  */
 export function drawOpalAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
-  const { x, y, r, angle, shape } = asteroid;
+  const { x, y, r, hitbox } = asteroid;
+  const { angle, shape } = hitbox;
   const opalState = asteroid.data.opalState!;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);

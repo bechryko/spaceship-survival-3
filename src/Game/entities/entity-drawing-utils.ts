@@ -1,5 +1,5 @@
 import { type Asteroid, getAsteroidPolygon } from '../asteroids';
-import { withAlpha } from '../utils';
+import { polygonPath, withAlpha } from '../utils';
 
 const SCAN_OUTLINE_WIDTH = 2;
 const SCAN_OUTLINE_COLOR = '#7fe8ff';
@@ -19,7 +19,7 @@ export function drawAsteroidScan(ctx: CanvasRenderingContext2D, asteroid: Astero
 
   // Outline
   ctx.beginPath();
-  polygon.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  polygonPath(ctx, polygon);
   ctx.closePath();
   ctx.lineJoin = 'round';
   ctx.lineWidth = SCAN_OUTLINE_WIDTH;

@@ -21,7 +21,8 @@ const CAP_COLOR_DARK = 'hsl(38 72% 34%)';
  * pattern, a dark outline, the shine on the glass (which stays where the light is as the bulb turns), and the cap.
  */
 export function drawChristmasBulb(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
-  const { x, y, r, angle, color } = asteroid;
+  const { x, y, r, hitbox, color } = asteroid;
+  const { angle } = hitbox;
   const { hue, lightness } = color;
   const pattern = Math.floor(hash(hue + 1) * BULB_PATTERN_COUNT);
 

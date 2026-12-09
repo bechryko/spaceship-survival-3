@@ -1,8 +1,8 @@
-import { Point } from '../models';
+import { Polygon } from '../models';
 import { AbilityClass } from './abilities';
 
-function scaleUp(points: Point[], scale: number): Point[] {
-  return points.map(([x, y]) => [x * scale, y * scale]);
+function scaleUp(polygon: Polygon, scale: number): Polygon {
+  return polygon.map(([x, y]) => [x * scale, y * scale]);
 }
 
 /**
@@ -11,24 +11,24 @@ function scaleUp(points: Point[], scale: number): Point[] {
  */
 export interface SpaceshipShape {
   /** The outline that is drawn. */
-  hull: readonly Point[];
+  hull: Polygon;
   /** The outline asteroids collide with. It can differ from the hull, e.g. be a little more forgiving. */
-  hitbox: readonly Point[];
+  hitbox: Polygon;
   /** Where the exhaust flames come out. */
-  engines: readonly Point[];
+  engines: Polygon;
   cockpit: { cx: number; cy: number; rx: number; ry: number };
   /** A centre line down the hull. */
-  spine?: readonly Point[];
+  spine?: Polygon;
   /** Darker panels drawn on top of the hull. */
-  panels?: readonly (readonly Point[])[];
+  panels?: readonly Polygon[];
   /** Small glowing lights. */
-  lights?: readonly Point[];
+  lights?: Polygon;
   width: number;
 }
 
 const GUNSHIP_SCALE = 1.2;
 // Ship outline, centred on (0, 0) with the nose pointing up.
-const GUNSHIP_HULL: readonly Point[] = scaleUp(
+const GUNSHIP_HULL: Polygon = scaleUp(
   [
     [0, -26], // nose
     [6, -12],
