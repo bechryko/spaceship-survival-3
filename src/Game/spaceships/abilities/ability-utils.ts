@@ -1,7 +1,5 @@
 import type { PlayerLoadoutConfig } from 'spaceship-survival-3/Game/core';
-import { SpecialAbilityConditions } from './spaceship-abilities';
-import { specialAbilities } from './special-abilities-impl';
-import { SpecialAbilityId } from './special-ability-id';
+import { type SpecialAbilityConditions, SpecialAbilityId, specialAbilityProfiles } from '../special-abilities';
 
 export function getAvailableSpecialAbilities(
   loadoutConfig: PlayerLoadoutConfig,
@@ -9,7 +7,7 @@ export function getAvailableSpecialAbilities(
   conditionFilter: (conditions: SpecialAbilityConditions) => any = () => false
 ): SpecialAbilityId[] {
   return Object.values(SpecialAbilityId).filter(specialAbility => {
-    const { conditions } = specialAbilities[specialAbility];
+    const { conditions } = specialAbilityProfiles[specialAbility];
     if (!conditions) {
       return true;
     }

@@ -1,4 +1,4 @@
-import { specialAbilityDataMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
+import { specialAbilityIconMap, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 import { svgIconShapes } from 'spaceship-survival-3/svg-icons';
 
 interface Props {
@@ -6,7 +6,7 @@ interface Props {
 }
 
 export function SpecialAbilityIcon({ id }: Props) {
-  const { iconId } = specialAbilityDataMap[id];
+  const iconId = specialAbilityIconMap[id];
 
   return (
     <svg

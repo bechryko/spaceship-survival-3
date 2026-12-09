@@ -28,8 +28,9 @@ import {
   randomAngle
 } from 'spaceship-survival-3/Game/utils';
 import { Spaceship } from '../spaceship';
+import { SpaceshipAbilityType } from '../spaceship-ability-type';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
-import { SpaceshipAbilityType, SpecialAbilityProfile } from './spaceship-abilities';
+import { SpecialAbilityProfile } from './special-abilities';
 import { specialAbilityGlobalConstants } from './special-ability-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
 
@@ -37,7 +38,7 @@ const ROCKET_SUPPORT_MARGIN_X = 0.05;
 const SHIELD_TUNNEL_X_MARGIN = 35;
 const CHRISTMAS_BULB_HUES = [0, 130, 215, 45, 285, 330];
 
-export const specialAbilities: Record<SpecialAbilityId, SpecialAbilityProfile> = {
+export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProfile> = {
   [SpecialAbilityId.STRONGER_ENGINES]: {
     name: 'Stronger Engines',
     type: SpaceshipAbilityType.EQUIPMENT,

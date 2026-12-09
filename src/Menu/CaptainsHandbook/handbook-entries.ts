@@ -2,11 +2,11 @@ import { getEventDescription, printEventDate, SS3Event } from 'spaceship-surviva
 import { ASTEROID_SCORE_VALUE, asteroidGlobalConstants, AsteroidType } from 'spaceship-survival-3/Game/asteroids';
 import { normalGameConfig } from 'spaceship-survival-3/Game/game-config';
 import {
-  abilities,
   AbilityClass,
+  abilityProfiles,
   spaceshipGlobalConstants,
-  specialAbilityDataMap,
-  SpecialAbilityId
+  SpecialAbilityId,
+  specialAbilityProfiles
 } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIP_CATALOG } from '../SpaceshipSelect/spaceship-catalog';
@@ -129,7 +129,7 @@ function getGeneralEntries(): HandbookEntry[] {
         {
           heading: 'How to get it',
           paragraphs: [
-            `Knowledge is hard to acquire, only the Scientist Ship is able to get it. Analyzing an asteroid with its ${abilities[AbilityClass.SCIENTIST].q.name} gives a knowledge point.`,
+            `Knowledge is hard to acquire, only the Scientist Ship is able to get it. Analyzing an asteroid with its ${abilityProfiles[AbilityClass.SCIENTIST].q.name} gives a knowledge point.`,
             "Since ice shards are only fragments of asteroids, they are too small to carry any useful information, and they don't give knowledge when analyzed."
           ]
         },
@@ -259,7 +259,7 @@ function getSpecialAbilityEntries(): HandbookEntry[] {
     return {
       id,
       group: 'special-abilities',
-      name: specialAbilityDataMap[specialAbilityDefinition.id].name,
+      name: specialAbilityProfiles[specialAbilityDefinition.id].name,
       iconId: specialAbilityDefinition.id,
       summary: specialAbilityDefinition.summary,
       sections: [
@@ -418,7 +418,7 @@ function getAsteroidEntries(): HandbookEntry[] {
           heading: 'How to deal with them',
           paragraphs: [
             "The best solution is of course to stay away from Active asteroids, but most of the time it's not feasible. But the farther your ship is from the asteroid the weaker the blow is, so if you have to stay in its range, stay as far away from it as possible. And if it blows you away, you can still fly backwards to mitigate the blow's speed.",
-            `The ${specialAbilityDataMap[SpecialAbilityId.SHIELD_GENERATOR].name} protects you from the blow, however ${specialAbilityDataMap[SpecialAbilityId.SHIELD_TUNNEL].name}s have no such protection.`,
+            `The ${specialAbilityProfiles[SpecialAbilityId.SHIELD_GENERATOR].name} protects you from the blow, however ${specialAbilityProfiles[SpecialAbilityId.SHIELD_TUNNEL].name}s have no such protection.`,
             'Sometimes even Active asteroids can create paths for you to navigate, as they blow away other asteroids in the way as well.'
           ],
           isList: true

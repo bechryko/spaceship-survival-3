@@ -1,6 +1,7 @@
-import { SpaceshipAbilities } from './abilities';
+import { AbilityClassProfile, AbilityProfile } from './abilities';
 import { SpaceshipEffect } from './spaceship-effects';
 import { SpaceshipShape } from './spaceship-hitbox';
+import { SpecialAbilityId } from './special-abilities';
 
 export interface Spaceship {
   index: number;
@@ -20,6 +21,21 @@ export interface Spaceship {
   hitboxBoundingRadius: number;
   asteroidKnowledge: number;
   host?: Spaceship;
+}
+
+export type SpaceshipAbilityIndex = 'q' | 'w' | 'e';
+
+export interface SpaceshipAbilities extends Record<SpaceshipAbilityIndex | 'r', SpaceshipAbility> {
+  profile: AbilityClassProfile;
+  special: SpecialAbilityId | null;
+  specialProfile: AbilityProfile | null;
+}
+
+export interface SpaceshipAbility {
+  cooldownTimer: number;
+  activeTimer: number;
+  key: string;
+  reactivatable: boolean;
 }
 
 export interface SpaceshipControls {

@@ -3,16 +3,10 @@ import { loadColor } from 'spaceship-survival-3/localstorage';
 import { PlayerLoadoutConfig } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { between, boundingRadius, choose } from '../utils';
-import {
-  abilities,
-  AbilityClass,
-  getAvailableSpecialAbilities,
-  SpaceshipAbility,
-  specialAbilities,
-  SpecialAbilityId
-} from './abilities';
-import { Spaceship } from './spaceship';
+import { AbilityClass, abilityProfiles, getAvailableSpecialAbilities } from './abilities';
+import { Spaceship, SpaceshipAbility } from './spaceship';
 import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
+import { SpecialAbilityId, specialAbilityProfiles } from './special-abilities';
 
 const speedLevelMap: Record<number, number> = {
   1: 170,
@@ -41,7 +35,7 @@ export function createSpaceships(
 
     const x = (GAME_WIDTH / (config.players + 1)) * (index + 1);
     const color = loadColor(index === 1);
-    const abilityClassProfile = abilities[abilityClass];
+    const abilityClassProfile = abilityProfiles[abilityClass];
     const controls = settings.controls[('player' + (index + 1)) as keyof ControlsSettings] as PlayerControlsSettings;
 
     spaceships.push({
@@ -53,9 +47,9 @@ export function createSpaceships(
       velocityHorizontal: 0,
       effects: [],
       abilities: {
-        profile: abilities[abilityClass],
+        profile: abilityProfiles[abilityClass],
         special: specialAbilityId,
-        specialProfile: specialAbilityId ? specialAbilities[specialAbilityId] : null,
+        specialProfile: specialAbilityId ? specialAbilityProfiles[specialAbilityId] : null,
         q: {
           ...initialAbilityStats,
           key: controls.ability1
@@ -72,7 +66,7 @@ export function createSpaceships(
         r: {
           ...initialAbilityStats,
           key: controls.specialAbility,
-          activeTimer: specialAbilityId ? (specialAbilities[specialAbilityId].cooldown ? 0 : Infinity) : 0
+          activeTimer: specialAbilityId ? (specialAbilityProfiles[specialAbilityId].cooldown ? 0 : Infinity) : 0
         }
       },
       controls: {

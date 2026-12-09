@@ -2,8 +2,9 @@ import { Asteroid, AsteroidType } from '../asteroids';
 import { GameState } from '../core';
 import { Point, Polygon } from '../models';
 import { chance } from '../utils';
-import { SpaceshipAbility, SpaceshipAbilityProfile, SpaceshipAbilityType } from './abilities';
-import { Spaceship } from './spaceship';
+import { AbilityProfile } from './abilities';
+import { Spaceship, SpaceshipAbility } from './spaceship';
+import { SpaceshipAbilityType } from './spaceship-ability-type';
 import { findEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
@@ -48,7 +49,7 @@ export function activateAbility(
   state: GameState,
   eventCode: string,
   ability: SpaceshipAbility,
-  abilityProfile: SpaceshipAbilityProfile
+  abilityProfile: AbilityProfile
 ): void {
   if (
     eventCode !== ability.key ||

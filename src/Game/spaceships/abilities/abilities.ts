@@ -1,0 +1,19 @@
+import type { GameState } from 'spaceship-survival-3/Game/core';
+import type { Spaceship, SpaceshipAbilityIndex } from '../spaceship';
+import { SpaceshipAbilityType } from '../spaceship-ability-type';
+import { AbilityClass } from './ability-class';
+
+export interface AbilityClassProfile extends Record<SpaceshipAbilityIndex, AbilityProfile> {
+  abilityClass: AbilityClass;
+  speedLevel: number;
+}
+
+export interface AbilityProfile {
+  name: string;
+  type: SpaceshipAbilityType;
+  cooldown: number;
+  activeTime?: number;
+  callback: (spaceship: Spaceship, state: GameState) => void;
+  reactivateCallback?: (spaceship: Spaceship, state: GameState) => void;
+  isDisabled?: (spaceship: Spaceship, state: GameState) => boolean;
+}

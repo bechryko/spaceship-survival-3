@@ -5,8 +5,8 @@ import {
   SpaceshipAbilityType,
   SpaceshipShape,
   SpecialAbilityId,
-  abilities,
   abilityGlobalConstants,
+  abilityProfiles,
   spaceshipAbilityClassShipShapeMap,
   spaceshipGlobalConstants
 } from 'spaceship-survival-3/Game/spaceships';
@@ -111,15 +111,15 @@ export const SPACESHIP_CATALOG: readonly SpaceshipDefinition[] = Object.entries(
       id: abilityClass,
       name: name,
       description,
-      speedLevel: abilities[abilityClass].speedLevel,
+      speedLevel: abilityProfiles[abilityClass].speedLevel,
       difficultyLevel,
       abilities: (['q', 'w', 'e'] as const).map((key, idx) => ({
-        type: abilities[abilityClass][key].type,
+        type: abilityProfiles[abilityClass][key].type,
         keyName: ('ability' + (idx + 1)) as keyof PlayerControlsSettings,
-        name: abilities[abilityClass][key].name,
+        name: abilityProfiles[abilityClass][key].name,
         shortDescription: abilityDescriptions[idx].shortDescription,
         longDescription: abilityDescriptions[idx].longDescription,
-        cooldown: abilities[abilityClass][key].cooldown
+        cooldown: abilityProfiles[abilityClass][key].cooldown
       })),
       suggestedSpecialAbilities,
       shape: spaceshipAbilityClassShipShapeMap[abilityClass]

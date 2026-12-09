@@ -12,11 +12,12 @@ import {
 } from 'spaceship-survival-3/Game/entities';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { Spaceship } from '../spaceship';
+import { SpaceshipAbilityType } from '../spaceship-ability-type';
+import { AbilityClassProfile } from './abilities';
 import { AbilityClass } from './ability-class';
 import { abilityGlobalConstants } from './ability-global-constants';
-import { SpaceshipAbilityClassProfile, SpaceshipAbilityType } from './spaceship-abilities';
 
-export const abilities: Record<AbilityClass, SpaceshipAbilityClassProfile> = {
+export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
   [AbilityClass.GUNSHIP]: {
     abilityClass: AbilityClass.GUNSHIP,
     speedLevel: 3,

@@ -1,5 +1,5 @@
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { Spaceship, SpaceshipAbilityType, specialAbilityDataMap } from 'spaceship-survival-3/Game/spaceships';
+import { Spaceship, SpaceshipAbilityType, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
 import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { GameState } from '../game-state';
@@ -89,7 +89,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
   if (player.abilities.specialProfile) {
     slots.push({
       key: displayKeyCode(abilities.r.key),
-      label: specialAbilityDataMap[player.abilities.special!].name,
+      label: specialAbilityProfiles[player.abilities.special!].name,
       remaining: abilities.r.cooldownTimer,
       total: player.abilities.specialProfile.cooldown * state.cooldownMultiplier,
       active: abilities.r.activeTimer,

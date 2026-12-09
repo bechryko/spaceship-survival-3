@@ -1,10 +1,10 @@
 import type { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { clamp, forEachAbility } from '../utils';
-import { specialAbilityGlobalConstants, SpecialAbilityId } from './abilities';
 import type { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
+import { specialAbilityGlobalConstants, SpecialAbilityId } from './special-abilities';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
   const isBonusScoring =

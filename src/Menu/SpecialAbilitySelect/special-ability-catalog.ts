@@ -1,10 +1,10 @@
 import { entityGlobalConstants } from 'spaceship-survival-3/Game/entities';
 import {
   SpaceshipAbilityType,
-  specialAbilities,
   SpecialAbilityConditions,
   specialAbilityGlobalConstants,
-  SpecialAbilityId
+  SpecialAbilityId,
+  specialAbilityProfiles
 } from 'spaceship-survival-3/Game/spaceships';
 
 export interface SpecialAbilityDefinition {
@@ -106,7 +106,7 @@ export const SPECIAL_ABILITY_CATALOG: readonly SpecialAbilityDefinition[] = Obje
   SPECIAL_ABILITY_DESCRIPTIONS
 ).map(([key, { activation, summary, shortDescription, longDescription }]) => {
   const specialAbilityId = key as SpecialAbilityId;
-  const { name, type, cooldown, conditions } = specialAbilities[specialAbilityId];
+  const { name, type, cooldown, conditions } = specialAbilityProfiles[specialAbilityId];
 
   return {
     id: specialAbilityId,
