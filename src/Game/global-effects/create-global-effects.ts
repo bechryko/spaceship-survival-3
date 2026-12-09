@@ -31,7 +31,7 @@ export function createGlobalEffectsState(
   if (config.additionalConfig?.christmasGiftFall) {
     state.christmasGiftFall = {
       nextGiftIn: FIRST_CHRISTMAS_GIFT_DELAY,
-      availableGifts: getAvailableSpecialAbilities(playerLoadoutConfig, entry => Boolean(entry.cosmicGiftsMode))
+      availableGifts: getAvailableSpecialAbilities(playerLoadoutConfig, conditions => conditions.cosmicGiftsMode)
     };
   }
 

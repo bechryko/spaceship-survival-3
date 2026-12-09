@@ -1,10 +1,5 @@
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import {
-  Spaceship,
-  SpaceshipAbilityType,
-  SpecialAbilityAlmanac,
-  specialAbilityDataMap
-} from 'spaceship-survival-3/Game/spaceships';
+import { Spaceship, SpaceshipAbilityType, specialAbilityDataMap } from 'spaceship-survival-3/Game/spaceships';
 import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { GameState } from '../game-state';
@@ -59,7 +54,6 @@ const ABILITY_HUD_ICONS_TEXT_SIZE = 14;
 
 export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: GameState): void {
   const { index, abilities } = player;
-  const specialAlmanac = player.abilities.special ? SpecialAbilityAlmanac[player.abilities.special] : null;
   const slots: Array<AbilityHudSlot | null> = [
     {
       key: displayKeyCode(abilities.q.key),
@@ -92,12 +86,12 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
         player.abilities.profile.e.isDisabled?.(player, state)
     }
   ];
-  if (specialAlmanac) {
+  if (player.abilities.specialProfile) {
     slots.push({
       key: displayKeyCode(abilities.r.key),
       label: specialAbilityDataMap[player.abilities.special!].name,
       remaining: abilities.r.cooldownTimer,
-      total: specialAlmanac.cooldown! * state.cooldownMultiplier,
+      total: player.abilities.specialProfile.cooldown * state.cooldownMultiplier,
       active: abilities.r.activeTimer,
       disabled:
         (!player.alive && player.abilities.specialProfile!.type === SpaceshipAbilityType.EQUIPMENT) ||

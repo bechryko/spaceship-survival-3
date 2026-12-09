@@ -9,7 +9,6 @@ import {
   getAvailableSpecialAbilities,
   SpaceshipAbility,
   specialAbilities,
-  SpecialAbilityAlmanac,
   SpecialAbilityId
 } from './abilities';
 import { Spaceship } from './spaceship';
@@ -73,7 +72,7 @@ export function createSpaceships(
         r: {
           ...initialAbilityStats,
           key: controls.specialAbility,
-          activeTimer: specialAbilityId ? (SpecialAbilityAlmanac[specialAbilityId].cooldown ? 0 : Infinity) : 0
+          activeTimer: specialAbilityId ? (specialAbilities[specialAbilityId].cooldown ? 0 : Infinity) : 0
         }
       },
       controls: {

@@ -1,6 +1,6 @@
 import { capitalize } from 'spaceship-survival-3/utility';
 import { getSpaceshipDefinition } from '../SpaceshipSelect/spaceship-catalog';
-import { getSpecialAbility, SpecialAbilityDefinition } from '../SpecialAbilitySelect/special-abilities';
+import { getSpecialAbility, SpecialAbilityDefinition } from '../SpecialAbilitySelect/special-ability-catalog';
 import { HandbookEntry } from './handbook-entries';
 
 export interface HandbookStat {
@@ -59,7 +59,7 @@ export function getEntryStats(entry: HandbookEntry): HandbookStat[] {
 function getSpecialAbilityConditionStats({ conditions }: SpecialAbilityDefinition): HandbookStat[] {
   const stats: HandbookStat[] = [];
 
-  if (conditions?.multiplayerOnly) {
+  if (conditions?.isMultiplayerOnly) {
     stats.push({ label: 'Game Mode', value: 'Multiplayer Only' });
   }
 

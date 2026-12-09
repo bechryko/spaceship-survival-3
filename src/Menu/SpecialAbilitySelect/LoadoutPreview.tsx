@@ -1,7 +1,7 @@
 import { CSSProperties } from 'react';
 import { SpaceshipIcon, SpecialAbilityIcon } from 'spaceship-survival-3/components';
 import { SpaceshipDefinition } from '../SpaceshipSelect/spaceship-catalog';
-import { SpecialAbilityDefinition } from './special-abilities';
+import { SpecialAbilityDefinition } from './special-ability-catalog';
 
 interface Props {
   isMultiplayer: boolean;

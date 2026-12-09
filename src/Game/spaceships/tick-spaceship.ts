@@ -1,8 +1,8 @@
-import { GameState } from '../core';
+import type { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { clamp, forEachAbility } from '../utils';
-import { SpecialAbilityId } from './abilities';
-import { Spaceship } from './spaceship';
+import { specialAbilityGlobalConstants, SpecialAbilityId } from './abilities';
+import type { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
@@ -83,7 +83,7 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
   let speed = spaceship.speed;
 
   if (findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)) {
-    speed *= spaceshipGlobalConstants.strongerEngines.movementSpeedMultiplier;
+    speed *= specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier;
   }
 
   if (spaceship.cargo) {

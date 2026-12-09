@@ -12,11 +12,11 @@ import { getSpaceshipDefinition } from '../SpaceshipSelect/spaceship-catalog';
 import StarBackground from '../StarBackground';
 import LoadoutPreview from './LoadoutPreview';
 import {
-  SPECIAL_ABILITIES,
+  SPECIAL_ABILITY_CATALOG,
   SPECIAL_ABILITY_GRID_COLUMNS,
   SPECIAL_ABILITY_GRID_ROWS,
   getSpecialAbility
-} from './special-abilities';
+} from './special-ability-catalog';
 
 interface SelectionState {
   gameConfig: GameConfig;
@@ -26,7 +26,7 @@ interface SelectionState {
 
 const SLOTS = Array.from(
   { length: SPECIAL_ABILITY_GRID_COLUMNS * SPECIAL_ABILITY_GRID_ROWS },
-  (_, index) => SPECIAL_ABILITIES[index] ?? null
+  (_, index) => SPECIAL_ABILITY_CATALOG[index] ?? null
 );
 
 export default function SpecialAbilitySelect() {
@@ -200,7 +200,7 @@ export default function SpecialAbilitySelect() {
           {SLOTS.map((slotAbility, index) => {
             const isHighlighted = spaceship1.suggestedSpecialAbilities.includes(slotAbility?.id);
 
-            const isDisabledMultiplayer = slotAbility?.conditions?.multiplayerOnly && !isMultiplayer;
+            const isDisabledMultiplayer = slotAbility?.conditions?.isMultiplayerOnly && !isMultiplayer;
             const isDisabled = Boolean(isDisabledMultiplayer);
             const disabledText = isDisabledMultiplayer ? 'Unavailable in singleplayer' : '';
 

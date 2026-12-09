@@ -1,6 +1,7 @@
 import { CSSProperties } from 'react';
 import { DifficultyLevel, EnginePower, SpaceshipIcon } from 'spaceship-survival-3/components';
 import { ControlsSettings, PlayerControlsSettings, useSettings } from 'spaceship-survival-3/context';
+import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { SpaceshipDefinition } from './spaceship-catalog';
 
 interface Props {
@@ -43,7 +44,7 @@ export default function SpaceshipPreview({
             <ul className="abilities">
               {preview.abilities.map(ability => (
                 <li key={ability.keyName} className="ability">
-                  <span className="ability-key blur-background">{playerControls[ability.keyName]}</span>
+                  <span className="ability-key blur-background">{displayKeyCode(playerControls[ability.keyName])}</span>
                   <div>
                     <span className="ability-name">{ability.name}</span>
                     <span className="ability-cooldown">{ability.cooldown * cooldownMultiplier}s cooldown</span>

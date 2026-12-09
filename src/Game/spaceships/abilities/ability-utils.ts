@@ -1,18 +1,23 @@
 import type { PlayerLoadoutConfig } from 'spaceship-survival-3/Game/core';
-import { SpecialAbilityAlmanac, SpecialAbilityAlmanacEntry } from './special-ability-almanac';
+import { SpecialAbilityConditions } from './spaceship-abilities';
+import { specialAbilities } from './special-abilities-impl';
 import { SpecialAbilityId } from './special-ability-id';
 
 export function getAvailableSpecialAbilities(
   loadoutConfig: PlayerLoadoutConfig,
-  hiddenFilter: (entry: SpecialAbilityAlmanacEntry) => boolean = () => false
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  conditionFilter: (conditions: SpecialAbilityConditions) => any = () => false
 ): SpecialAbilityId[] {
   return Object.values(SpecialAbilityId).filter(specialAbility => {
-    const almanacEntry = SpecialAbilityAlmanac[specialAbility];
+    const { conditions } = specialAbilities[specialAbility];
+    if (!conditions) {
+      return true;
+    }
 
-    if (loadoutConfig.players === 1 && almanacEntry.isMultiplayerOnly) {
+    if (loadoutConfig.players === 1 && conditions.isMultiplayerOnly) {
       return false;
     }
-    if (almanacEntry.hidden && !hiddenFilter(almanacEntry)) {
+    if (Object.keys(conditions).some(cond => cond !== 'isMultiplayerOnly') && !conditionFilter(conditions)) {
       return false;
     }
     return true;

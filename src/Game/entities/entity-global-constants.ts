@@ -2,6 +2,9 @@ export const entityGlobalConstants = {
   explosion: {
     duration: 0.6
   },
+  bomb: {
+    speed: 65
+  },
   scienceProbe: {
     radius: 6,
     flySpeed: 150,

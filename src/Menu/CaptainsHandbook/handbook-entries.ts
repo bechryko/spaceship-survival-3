@@ -10,7 +10,7 @@ import {
 } from 'spaceship-survival-3/Game/spaceships';
 import { capitalize } from 'spaceship-survival-3/utility';
 import { SPACESHIP_CATALOG } from '../SpaceshipSelect/spaceship-catalog';
-import { SPECIAL_ABILITIES } from '../SpecialAbilitySelect/special-abilities';
+import { SPECIAL_ABILITY_CATALOG } from '../SpecialAbilitySelect/special-ability-catalog';
 import { HANDBOOK_TIPS } from './handbook-tips';
 
 export type HandbookGroupId = 'general' | 'events' | 'spaceships' | 'special-abilities' | 'asteroids';
@@ -253,7 +253,7 @@ function getSpaceshipEntries(): HandbookEntry[] {
 }
 
 function getSpecialAbilityEntries(): HandbookEntry[] {
-  return SPECIAL_ABILITIES.map(specialAbilityDefinition => {
+  return SPECIAL_ABILITY_CATALOG.map(specialAbilityDefinition => {
     const id = 'special-ability_' + specialAbilityDefinition.id;
 
     return {

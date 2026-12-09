@@ -1,15 +1,13 @@
 import { destroyAsteroid } from 'spaceship-survival-3/Game/asteroids';
 import { GameState } from 'spaceship-survival-3/Game/core';
-import { SpecialAbilityAlmanac, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
+import { entityGlobalConstants } from '../entity-global-constants';
 import { findFirstContact } from '../hit-tests';
 import type { Bomb } from './bomb-entity';
 import { detonateBomb } from './detonate-bomb';
 
 export function tickBomb(bomb: Bomb, state: GameState, deltaTime: number): void {
-  const bombStats = SpecialAbilityAlmanac[SpecialAbilityId.BOMB];
-
   const fromY = bomb.y;
-  bomb.y -= Number(bombStats.speed) * deltaTime;
+  bomb.y -= entityGlobalConstants.bomb.speed * deltaTime;
   bomb.age += deltaTime;
 
   const contact = findFirstContact(bomb.x, fromY, bomb.y, bomb.r, state.asteroids);

@@ -43,18 +43,12 @@ export function getEffectiveSpaceshipKnowledge(spaceship: Spaceship, spaceships:
   return Math.max(...[...spaceshipCrews].map(s => s.asteroidKnowledge));
 }
 
-interface AlmanacEntry {
-  cooldown?: number;
-  activeTime?: number;
-}
-
 export function activateAbility(
   player: Spaceship,
   state: GameState,
   eventCode: string,
   ability: SpaceshipAbility,
-  abilityProfile: SpaceshipAbilityProfile,
-  abilityAlmanacEntry: AlmanacEntry
+  abilityProfile: SpaceshipAbilityProfile
 ): void {
   if (
     eventCode !== ability.key ||
@@ -68,8 +62,8 @@ export function activateAbility(
   if (ability.cooldownTimer === 0 && ability.activeTimer === 0) {
     abilityProfile.callback(player, state);
 
-    ability.activeTimer = abilityAlmanacEntry.activeTime ?? 0;
-    ability.cooldownTimer = (abilityAlmanacEntry.cooldown ?? 0) * state.cooldownMultiplier;
+    ability.activeTimer = abilityProfile.activeTime ?? 0;
+    ability.cooldownTimer = abilityProfile.cooldown * state.cooldownMultiplier;
     ability.reactivatable = false;
 
     state.statistics.abilitiesUsed++;

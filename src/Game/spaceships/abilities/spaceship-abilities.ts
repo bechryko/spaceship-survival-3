@@ -32,7 +32,17 @@ export interface SpaceshipAbilityProfile {
   name: string;
   type: SpaceshipAbilityType;
   cooldown: number;
+  activeTime?: number;
   callback: (spaceship: Spaceship, state: GameState) => void;
   reactivateCallback?: (spaceship: Spaceship, state: GameState) => void;
   isDisabled?: (spaceship: Spaceship, state: GameState) => boolean;
+}
+
+export interface SpecialAbilityProfile extends SpaceshipAbilityProfile {
+  conditions?: SpecialAbilityConditions;
+}
+
+export interface SpecialAbilityConditions {
+  isMultiplayerOnly?: boolean;
+  cosmicGiftsMode?: boolean;
 }

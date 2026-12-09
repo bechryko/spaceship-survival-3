@@ -53,6 +53,7 @@ export const abilities: Record<AbilityClass, SpaceshipAbilityClassProfile> = {
       name: 'Focused Laser',
       type: SpaceshipAbilityType.EQUIPMENT,
       cooldown: 18,
+      activeTime: abilityGlobalConstants[AbilityClass.GUNSHIP].e.duration,
       callback: (spaceship: Spaceship, state: GameState) => {
         const constants = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
 
@@ -133,6 +134,7 @@ export const abilities: Record<AbilityClass, SpaceshipAbilityClassProfile> = {
       cooldown:
         abilityGlobalConstants[AbilityClass.SCIENTIST].e.maxDuration *
         abilityGlobalConstants[AbilityClass.SCIENTIST].e.cooldownMultiplier,
+      activeTime: abilityGlobalConstants[AbilityClass.SCIENTIST].e.maxDuration,
       callback: (spaceship: Spaceship, state: GameState) => {
         spawnEntity<PlasmaJet>(
           {

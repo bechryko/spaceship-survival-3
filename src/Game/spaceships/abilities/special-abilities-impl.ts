@@ -29,31 +29,36 @@ import {
 } from 'spaceship-survival-3/Game/utils';
 import { Spaceship } from '../spaceship';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
-import { SpaceshipAbilityProfile, SpaceshipAbilityType } from './spaceship-abilities';
-import { SpecialAbilityAlmanac } from './special-ability-almanac';
+import { SpaceshipAbilityType, SpecialAbilityProfile } from './spaceship-abilities';
+import { specialAbilityGlobalConstants } from './special-ability-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
 
-const BOMB_SPAWN_Y_OFFSET = 16;
 const ROCKET_SUPPORT_MARGIN_X = 0.05;
 const SHIELD_TUNNEL_X_MARGIN = 35;
 const CHRISTMAS_BULB_HUES = [0, 130, 215, 45, 285, 330];
 
-export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile> = {
+export const specialAbilities: Record<SpecialAbilityId, SpecialAbilityProfile> = {
   [SpecialAbilityId.STRONGER_ENGINES]: {
+    name: 'Stronger Engines',
     type: SpaceshipAbilityType.EQUIPMENT,
+    cooldown: 0,
     callback: () => {}
   },
   [SpecialAbilityId.BOMB]: {
+    name: 'Bomb',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: 30,
     callback: (spaceship: Spaceship, state: GameState) => {
+      const constants = specialAbilityGlobalConstants[SpecialAbilityId.BOMB];
+
       spawnEntity<Bomb>(
         {
           type: EntityType.BOMB,
           x: spaceship.x,
-          y: spaceship.y - BOMB_SPAWN_Y_OFFSET,
-          r: Number(SpecialAbilityAlmanac[SpecialAbilityId.BOMB].radius),
+          y: spaceship.y - constants.spawnYOffset,
+          r: constants.radius,
           age: 0,
-          explosionTime: Number(SpecialAbilityAlmanac[SpecialAbilityId.BOMB].explosionDelay),
+          explosionTime: constants.explosionDelay,
           owner: spaceship
         },
         state
@@ -69,26 +74,29 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
     }
   },
   [SpecialAbilityId.SHIELD_GENERATOR]: {
+    name: 'Shield Generator',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: 25,
     callback: (spaceship: Spaceship) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 
       startEffect(
         owner,
         SpaceshipEffectType.SHIELD,
-        Number(SpecialAbilityAlmanac[SpecialAbilityId.SHIELD_GENERATOR].duration)
+        specialAbilityGlobalConstants[SpecialAbilityId.SHIELD_GENERATOR].duration
       );
     }
   },
   [SpecialAbilityId.URGENT_ORDERS]: {
+    name: 'Urgent Orders',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: 30,
     callback: (spaceship: Spaceship) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 
       forEachAbility(a => {
-        owner.abilities[a].cooldownTimer *= Number(
-          SpecialAbilityAlmanac[SpecialAbilityId.URGENT_ORDERS].cooldownMultiplier
-        );
+        owner.abilities[a].cooldownTimer *=
+          specialAbilityGlobalConstants[SpecialAbilityId.URGENT_ORDERS].cooldownMultiplier;
       }, owner !== spaceship);
     },
     isDisabled: (spaceship: Spaceship) => {
@@ -104,22 +112,23 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
     }
   },
   [SpecialAbilityId.ROCKET_SUPPORT]: {
+    name: 'Rocket Support',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: specialAbilityGlobalConstants[SpecialAbilityId.ROCKET_SUPPORT].cooldown,
     callback: (spaceship: Spaceship, state: GameState) => {
       const { delay, rocketAmount, rocketSpeed, additionalDelayPerRocket, cooldown } =
-        SpecialAbilityAlmanac[SpecialAbilityId.ROCKET_SUPPORT];
+        specialAbilityGlobalConstants[SpecialAbilityId.ROCKET_SUPPORT];
 
-      const speed = Number(rocketSpeed);
-      const y = GAME_HEIGHT + speed * Number(delay);
-      const yOffsetPerRocket = speed * Number(additionalDelayPerRocket);
+      const y = GAME_HEIGHT + rocketSpeed * delay;
+      const yOffsetPerRocket = rocketSpeed * additionalDelayPerRocket;
 
-      for (let i = 0; i < Number(rocketAmount); i++) {
+      for (let i = 0; i < rocketAmount; i++) {
         spawnEntity<Rocket>(
           {
             type: EntityType.ROCKET,
             x: between(ROCKET_SUPPORT_MARGIN_X * GAME_WIDTH, (1 - ROCKET_SUPPORT_MARGIN_X) * GAME_WIDTH),
             y: y + yOffsetPerRocket * i,
-            speed,
+            speed: rocketSpeed,
             variant: RocketVariant.POWERFUL
           },
           state
@@ -131,12 +140,14 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
           continue;
         }
 
-        player.abilities.r.cooldownTimer = Number(cooldown) * state.cooldownMultiplier;
+        player.abilities.r.cooldownTimer = cooldown * state.cooldownMultiplier;
       }
     }
   },
   [SpecialAbilityId.REBUILD]: {
+    name: 'Rebuild',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: 60,
     callback: (spaceship: Spaceship, state: GameState) => {
       const destroyedPlayer = state.players.find(player => !player.alive)!;
 
@@ -146,10 +157,15 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
     },
     isDisabled: (_: Spaceship, state: GameState) => {
       return state.players.every(player => player.alive);
+    },
+    conditions: {
+      isMultiplayerOnly: true
     }
   },
   [SpecialAbilityId.SHIELD_TUNNEL]: {
+    name: 'Shield Tunnel',
     type: SpaceshipAbilityType.EQUIPMENT,
+    cooldown: 35,
     callback: (_: Spaceship, state: GameState) => {
       const playerXPositions = state.players.map(player => player.x);
 
@@ -159,14 +175,19 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
           x1: Math.min(...playerXPositions) - SHIELD_TUNNEL_X_MARGIN,
           x2: Math.max(...playerXPositions) + SHIELD_TUNNEL_X_MARGIN,
           age: 0,
-          duration: Number(SpecialAbilityAlmanac[SpecialAbilityId.SHIELD_TUNNEL].duration)
+          duration: specialAbilityGlobalConstants[SpecialAbilityId.SHIELD_TUNNEL].duration
         },
         state
       );
+    },
+    conditions: {
+      isMultiplayerOnly: true
     }
   },
   [SpecialAbilityId.ASTEROID_SCANNER]: {
+    name: 'Asteroid Scanner',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: 15,
     callback: (spaceship: Spaceship, state: GameState) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 
@@ -175,7 +196,7 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
           type: EntityType.ASTEROID_SCANNER,
           owner,
           age: 0,
-          duration: Number(SpecialAbilityAlmanac[SpecialAbilityId.ASTEROID_SCANNER].duration),
+          duration: specialAbilityGlobalConstants[SpecialAbilityId.ASTEROID_SCANNER].duration,
           scanned: []
         },
         state
@@ -185,18 +206,20 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
 
   // Christmas gifts
   [SpecialAbilityId.SNOWSTORM]: {
+    name: 'Snowstorm',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: Infinity,
     callback: (spaceship: Spaceship, state: GameState) => {
-      const { speed, maxRadius, pushForce, pushFalloff } = SpecialAbilityAlmanac[SpecialAbilityId.SNOWSTORM];
+      const { speed, pushForce, pushFalloff } = specialAbilityGlobalConstants[SpecialAbilityId.SNOWSTORM];
 
       spawnEntity<Shockwave>(
         {
           type: EntityType.SHOCKWAVE,
           x: spaceship.x,
           y: spaceship.y,
-          speed: Number(speed),
+          speed,
           radius: 0,
-          maxRadius: Number(maxRadius),
+          maxRadius: Math.max(GAME_WIDTH, GAME_HEIGHT),
           seed: Math.random() * 1000,
           affected: new WeakSet(),
           look: 'snowstorm',
@@ -204,34 +227,44 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
             const dx = asteroid.x - snowstorm.x;
             const dy = asteroid.y - snowstorm.y;
             const angle = Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : randomAngle();
-            const strength = 1 - Number(pushFalloff) * (snowstorm.radius / snowstorm.maxRadius);
+            const strength = 1 - pushFalloff * (snowstorm.radius / snowstorm.maxRadius);
 
-            pushAsteroid(asteroid, state, Number(pushForce) * strength, angle);
+            pushAsteroid(asteroid, state, pushForce * strength, angle);
           }
         },
         state
       );
+    },
+    conditions: {
+      cosmicGiftsMode: true
     }
   },
   [SpecialAbilityId.DEFROST_ROCKET]: {
+    name: 'Defrost Rocket',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: Infinity,
     callback: (spaceship: Spaceship, state: GameState) => {
-      const { speed, launchYOffset } = SpecialAbilityAlmanac[SpecialAbilityId.DEFROST_ROCKET];
+      const { speed, launchYOffset } = specialAbilityGlobalConstants[SpecialAbilityId.DEFROST_ROCKET];
 
       spawnEntity<Rocket>(
         {
           type: EntityType.ROCKET,
           x: spaceship.x,
-          y: spaceship.y + Number(launchYOffset),
-          speed: Number(speed),
+          y: spaceship.y + launchYOffset,
+          speed,
           variant: RocketVariant.DEFROST
         },
         state
       );
+    },
+    conditions: {
+      cosmicGiftsMode: true
     }
   },
   [SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS]: {
+    name: 'Do You Like My Decorations?',
     type: SpaceshipAbilityType.DEVICE,
+    cooldown: Infinity,
     callback: (_: Spaceship, state: GameState) => {
       for (const asteroid of state.asteroids) {
         if (!asteroid.active || isOffScreen(asteroid) || asteroid.type === AsteroidType.CHRISTMAS_BULB) {
@@ -245,11 +278,14 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
             saturation: 82,
             lightness: clamp(asteroid.color.lightness + 12, 42, 60)
           },
-          r: asteroid.r * Number(SpecialAbilityAlmanac[SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS].sizeTransform),
+          r: asteroid.r * specialAbilityGlobalConstants[SpecialAbilityId.DO_YOU_LIKE_MY_DECORATIONS].sizeTransform,
           shape: getRegularPolygon(asteroidGlobalConstants.circleAsteroidVertexCount),
           data: {}
         });
       }
+    },
+    conditions: {
+      cosmicGiftsMode: true
     }
   }
 };

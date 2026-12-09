@@ -12,15 +12,8 @@ import { createFpsCounter, createGameState, drawHUD, GameStatus, PlayerLoadoutCo
 import { drawEntities, tickEntities } from './entities';
 import { GameConfig } from './game-config';
 import { drawGlobalEffects, tickGlobalEffects } from './global-effects';
-import { activateAbility, drawSpaceships, SpecialAbilityAlmanac, tickSpaceships } from './spaceships';
-import {
-  calculateScore,
-  collectPlayerControls,
-  countIf,
-  forEachAbility,
-  getAlmanacForAbilities,
-  initCanvas
-} from './utils';
+import { activateAbility, drawSpaceships, tickSpaceships } from './spaceships';
+import { calculateScore, collectPlayerControls, countIf, forEachAbility, initCanvas } from './utils';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function checkGameConfigAndLoadout(gameConfig?: GameConfig, navigationState?: any): boolean {
@@ -158,24 +151,15 @@ export default function Game() {
           forEachAbility(abilityIdx => {
             const abilityProfile = playerAbilities.profile[abilityIdx];
             const ability = playerAbilities[abilityIdx];
-            const abilityAlmanacEntry = getAlmanacForAbilities(player)[abilityIdx];
 
-            activateAbility(player, state, event.code, ability, abilityProfile, abilityAlmanacEntry);
+            activateAbility(player, state, event.code, ability, abilityProfile);
           });
 
           if (playerAbilities.special) {
             const specialAbility = playerAbilities.r;
             const specialAbilityProfile = playerAbilities.specialProfile!;
-            const specialAbilityAlmanacEntry = SpecialAbilityAlmanac[playerAbilities.special];
 
-            activateAbility(
-              player,
-              state,
-              event.code,
-              specialAbility,
-              specialAbilityProfile,
-              specialAbilityAlmanacEntry
-            );
+            activateAbility(player, state, event.code, specialAbility, specialAbilityProfile);
           }
         });
       }
