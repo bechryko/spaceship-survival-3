@@ -18,5 +18,10 @@ export const entityGlobalConstants = {
   },
   platinumPiece: {
     weightSizeMultiplier: 0.04
+  },
+  asteroidScanner: {
+    range: 220,
+    angle: Math.PI / 3,
+    scanSpeed: 1.33
   }
 } as const;

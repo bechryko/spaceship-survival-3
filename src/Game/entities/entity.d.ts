@@ -1,3 +1,4 @@
+import type { AsteroidScanner } from './asteroid-scanner/asteroid-scanner-entity';
 import type { Bomb } from './bomb/bomb-entity';
 import type { ChristmasGift } from './christmas-gift/christmas-gift-entity';
 import type { Explosion } from './explosion/explosion-entity';
@@ -19,4 +20,7 @@ export type Entity =
   | PlasmaJet
   | ShieldTunnel
   | PlatinumPiece
+  | AsteroidScanner
+
+  // Christmas event
   | ChristmasGift;

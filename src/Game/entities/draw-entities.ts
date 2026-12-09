@@ -1,6 +1,7 @@
 import { Entity } from './entity';
 import { EntityType } from './entity-type';
 
+import { drawAsteroidScanner } from './asteroid-scanner/draw-asteroid-scanner-entity';
 import { drawBomb } from './bomb/draw-bomb-entity';
 import { drawChristmasGift } from './christmas-gift/draw-christmas-gift-entity';
 import { drawExplosion } from './explosion/draw-explosion-entity';
@@ -22,6 +23,7 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
 
   // Layer 1: Large player-effects
   [EntityType.PLASMA_JET]: 1,
+  [EntityType.ASTEROID_SCANNER]: 1,
 
   // Layer 2: Large global effects
   [EntityType.SHOCKWAVE]: 2,
@@ -67,6 +69,9 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
           break;
         case EntityType.PLATINUM_PIECE:
           drawPlatinumPiece(ctx, entity);
+          break;
+        case EntityType.ASTEROID_SCANNER:
+          drawAsteroidScanner(ctx, entity, time);
           break;
 
         // Christmas event

@@ -26,5 +26,9 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
     'Never have more than 1 player who selected this, because you cannot use the support more that way.'
   ],
   ['special-ability_' + SpecialAbilityId.REBUILD]: ['Always a good choice when playing multiplayer.'],
-  ['special-ability_' + SpecialAbilityId.SHIELD_TUNNEL]: []
+  ['special-ability_' + SpecialAbilityId.SHIELD_TUNNEL]: [],
+  ['special-ability_' + SpecialAbilityId.ASTEROID_SCANNER]: [
+    "If you want to collect asteroid knowledge, but don't want to play with the Scientist ship, this is the ability for you.",
+    "Most likely you don't want to use this special ability with the Scientist ship. Its knowledge collection is pretty strong, and other abilities are more useful than a handful of more knowledge for it."
+  ]
 };

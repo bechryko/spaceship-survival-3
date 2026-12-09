@@ -62,6 +62,13 @@ export const svgIconShapes: Record<string, IconShape[]> = {
     path('M18 9.6l1.4 4.8')
   ],
 
+  specialAbilityAsteroidScanner: [
+    path('M12 21L4 4M12 21L20 4'),
+    path('M10.3 17.2a2.4 2.4 0 0 1 3.4 0'),
+    path('M8.2 13a5 5 0 0 1 7.6 0'),
+    { kind: 'circle', cx: 13.4, cy: 6.8, r: 1.7 }
+  ],
+
   christmasGiftSnowstorm: [
     { kind: 'circle', cx: 21, cy: 6, r: 1 },
     { kind: 'circle', cx: 21, cy: 18, r: 1 },

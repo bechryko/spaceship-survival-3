@@ -1,6 +1,7 @@
 export * from './calculate-score';
 export * from './canvas-multiline-text';
 export * from './canvas-utils';
+export * from './constants';
 export * from './drawing';
 export * from './hex-colors';
 export * from './polygons';

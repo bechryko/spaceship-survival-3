@@ -7,6 +7,7 @@ import {
 } from 'spaceship-survival-3/Game/asteroids';
 import { GameState } from 'spaceship-survival-3/Game/core';
 import {
+  AsteroidScanner,
   Bomb,
   detonateBomb,
   EntityType,
@@ -164,6 +165,25 @@ export const specialAbilities: Record<SpecialAbilityId, SpaceshipAbilityProfile>
       );
     }
   },
+  [SpecialAbilityId.ASTEROID_SCANNER]: {
+    type: SpaceshipAbilityType.DEVICE,
+    callback: (spaceship: Spaceship, state: GameState) => {
+      const owner = spaceship.alive ? spaceship : spaceship.host!;
+
+      spawnEntity<AsteroidScanner>(
+        {
+          type: EntityType.ASTEROID_SCANNER,
+          owner,
+          age: 0,
+          duration: Number(SpecialAbilityAlmanac[SpecialAbilityId.ASTEROID_SCANNER].duration),
+          scanned: []
+        },
+        state
+      );
+    }
+  },
+
+  // Christmas gifts
   [SpecialAbilityId.SNOWSTORM]: {
     type: SpaceshipAbilityType.DEVICE,
     callback: (spaceship: Spaceship, state: GameState) => {

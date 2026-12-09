@@ -1,3 +1,4 @@
+import { entityGlobalConstants } from 'spaceship-survival-3/Game/entities';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { spaceshipGlobalConstants } from '../spaceship-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
@@ -29,6 +30,7 @@ const SHIELD_GENERATOR_DURATION = 3;
 const ROCKET_SUPPORT_DELAY_S = 0.9;
 const ROCKET_SUPPORT_ROCKET_AMOUNT = 6;
 const SHIELD_TUNNEL_DURATION = 3;
+const ASTEROID_SCANNER_DURATION = 3.25;
 
 export const SpecialAbilityAlmanac: Record<SpecialAbilityId, SpecialAbilityAlmanacEntry> = {
   [SpecialAbilityId.STRONGER_ENGINES]: {
@@ -112,6 +114,19 @@ export const SpecialAbilityAlmanac: Record<SpecialAbilityId, SpecialAbilityAlman
     duration: SHIELD_TUNNEL_DURATION,
     isMultiplayerOnly: true
   },
+  [SpecialAbilityId.ASTEROID_SCANNER]: {
+    summary: 'Scans asteroid in front of the spaceship.',
+    shortDescription: `Starts an asteroid scanner that lasts ${ASTEROID_SCANNER_DURATION} seconds, scanning asteroid in front of the spaceship. Completed scan levels award asteroid knowledge.`,
+    longDescription: [
+      `Starts an asteroid scanner that lasts ${ASTEROID_SCANNER_DURATION} seconds, scanning asteroid in front of the spaceship in a medium-sized cone shape. Scanning an asteroid is continuously giving scan level (approximately ${(1 / entityGlobalConstants.asteroidScanner.scanSpeed).toFixed(2)}s per level), and for each completed scan level an asteroid knowledge is gained for the spaceship.`,
+      'The asteroid scan level is cumulative across multiple scanning players, as well as between science probes and asteroid scanners.'
+    ],
+    activeTime: ASTEROID_SCANNER_DURATION,
+    cooldown: 15,
+    duration: ASTEROID_SCANNER_DURATION
+  },
+
+  // Christmas gifts
   [SpecialAbilityId.SNOWSTORM]: {
     ...emptyAlmanacEntry,
     speed: 500,

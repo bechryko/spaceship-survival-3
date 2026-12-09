@@ -1,13 +1,13 @@
-import { getAsteroidPolygon } from 'spaceship-survival-3/Game/asteroids';
 import { AbilityAlmanac, AbilityClass } from 'spaceship-survival-3/Game/spaceships';
 import { clamp01 } from 'spaceship-survival-3/Game/utils';
+import { drawAsteroidScan } from '../entity-drawing-utils';
 import type { ScienceProbe } from './science-probe-entity';
 
 export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: ScienceProbe, time: number): void {
   const probeStats = AbilityAlmanac[AbilityClass.SCIENTIST].q;
 
   if (probe.phase === 'analyzing' && probe.target) {
-    drawScienceProbeScan(ctx, probe, time);
+    drawAsteroidScan(ctx, probe.target, time);
   }
 
   const alpha = probe.phase === 'lost' ? 1 - clamp01(probe.lostTime / probeStats.lostFadeTime) : 1;
@@ -75,55 +75,6 @@ export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: SciencePr
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
   ctx.fill();
-
-  ctx.restore();
-}
-
-function drawScienceProbeScan(ctx: CanvasRenderingContext2D, probe: ScienceProbe, time: number): void {
-  const target = probe.target!;
-  const polygon = getAsteroidPolygon(target);
-  const fraction = clamp01(target.scan);
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-
-  // Outline
-  ctx.beginPath();
-  polygon.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-  ctx.closePath();
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = `rgba(127, 232, 255, ${0.5 + 0.3 * Math.sin(time * 14)})`;
-  ctx.stroke();
-
-  // A horizontal line passing over the asteroid twice during the analysis, clipped to its outline
-  ctx.save();
-  ctx.clip();
-  const top = target.y - target.r;
-  const sweep = (target.scan * 2) % 1;
-  const lineY = top + sweep * target.r * 2;
-  const glow = ctx.createLinearGradient(0, lineY - 14, 0, lineY + 2);
-  glow.addColorStop(0, 'rgba(127, 232, 255, 0)');
-  glow.addColorStop(1, 'rgba(127, 232, 255, 0.45)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(target.x - target.r, lineY - 14, target.r * 2, 16);
-  ctx.fillStyle = 'rgba(220, 250, 255, 0.95)';
-  ctx.fillRect(target.x - target.r, lineY, target.r * 2, 2);
-  ctx.restore();
-
-  // Progress ring
-  const ringRadius = target.r * 1.15;
-  ctx.beginPath();
-  ctx.arc(target.x, target.y, ringRadius, 0, Math.PI * 2);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(127, 232, 255, 0.2)';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(target.x, target.y, ringRadius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fraction);
-  ctx.lineWidth = 3.5;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(160, 245, 255, 0.95)';
-  ctx.stroke();
 
   ctx.restore();
 }

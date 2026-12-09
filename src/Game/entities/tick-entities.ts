@@ -1,6 +1,7 @@
 import type { GameState } from '../core';
 import { EntityType } from './entity-type';
 
+import { tickAsteroidScanner } from './asteroid-scanner/tick-asteroid-scanner-entity';
 import { tickBomb } from './bomb/tick-bomb-entity';
 import { tickChristmasGift } from './christmas-gift/tick-christmas-gift-entity';
 import { tickExplosion } from './explosion/tick-explosion-entity';
@@ -45,6 +46,9 @@ export function tickEntities(state: GameState, deltaTime: number): void {
         break;
       case EntityType.PLATINUM_PIECE:
         tickPlatinumPiece(entity, state, deltaTime);
+        break;
+      case EntityType.ASTEROID_SCANNER:
+        tickAsteroidScanner(entity, state, deltaTime);
         break;
 
       // Christmas event

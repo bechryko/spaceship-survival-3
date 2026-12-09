@@ -34,6 +34,10 @@ export const specialAbilityDataMap: Record<SpecialAbilityId, SpecialAbilityData>
     name: 'Shield Tunnel',
     iconId: 'specialAbilityShieldTunnel'
   },
+  [SpecialAbilityId.ASTEROID_SCANNER]: {
+    name: 'Asteroid Scanner',
+    iconId: 'specialAbilityAsteroidScanner'
+  },
 
   // Christmas gifts
   [SpecialAbilityId.SNOWSTORM]: {

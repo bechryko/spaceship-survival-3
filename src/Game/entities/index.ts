@@ -5,6 +5,7 @@ export * from './entity.d';
 export * from './spawn-entity';
 export * from './tick-entities';
 
+export * from './asteroid-scanner/asteroid-scanner-entity.d';
 export * from './bomb/bomb-entity.d';
 export * from './christmas-gift/christmas-gift-entity.d';
 export * from './explosion/explosion-entity.d';
