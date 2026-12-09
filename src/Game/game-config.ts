@@ -70,6 +70,7 @@ export interface GameBackgroundFeatureConfig {
 
 interface AsteroidBlueprintConfig {
   blueprintOptions: AsteroidBlueprint[];
+  sizeIncreaseStarts: number[];
   chooseAmount?: number;
 }
 
@@ -97,7 +98,8 @@ export const normalGameConfig: GameConfig = {
   },
   asteroidBlueprints: {
     level1: {
-      blueprintOptions: [regularAsteroidBlueprint]
+      blueprintOptions: [regularAsteroidBlueprint],
+      sizeIncreaseStarts: [0, 150]
     },
     level2: {
       blueprintOptions: [
@@ -108,7 +110,8 @@ export const normalGameConfig: GameConfig = {
         magneticAsteroidBlueprint,
         opalAsteroidBlueprint,
         platinumAsteroidBlueprint
-      ]
+      ],
+      sizeIncreaseStarts: [25, 150]
     }
   },
   asteroidSpawnInterval: {
@@ -167,7 +170,8 @@ export const asteroidDiscoveryGameConfig: GameConfig = {
         magneticAsteroidBlueprint,
         opalAsteroidBlueprint,
         platinumAsteroidBlueprint
-      ]
+      ],
+      sizeIncreaseStarts: normalGameConfig.asteroidBlueprints.level2.sizeIncreaseStarts
     }
   },
   background: {
@@ -186,7 +190,8 @@ export const dangerBeltGameConfig: GameConfig = {
   background: { ...normalGameConfig.background },
   asteroidBlueprints: {
     level1: {
-      blueprintOptions: [regularAsteroidBlueprint]
+      blueprintOptions: [regularAsteroidBlueprint],
+      sizeIncreaseStarts: [0]
     },
     level2: {
       blueprintOptions: [
@@ -198,6 +203,7 @@ export const dangerBeltGameConfig: GameConfig = {
         opalAsteroidBlueprint,
         platinumAsteroidBlueprint
       ],
+      sizeIncreaseStarts: [0],
       chooseAmount: 7
     }
   },
@@ -250,7 +256,9 @@ export const dangerBeltGameConfig: GameConfig = {
   }
 };
 
+// =====================================================================================
 // Events
+// =====================================================================================
 
 export const cosmicGiftsChristmasGameConfig: GameConfig = {
   gameMode: GameMode.COSMIC_GIFTS,
@@ -268,13 +276,16 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
   },
   asteroidBlueprints: {
     level1: {
-      blueprintOptions: [regularChristmasAsteroidBlueprint]
+      blueprintOptions: [regularChristmasAsteroidBlueprint],
+      sizeIncreaseStarts: [0]
     },
     level2: {
-      blueprintOptions: [iceAsteroidBlueprint]
+      blueprintOptions: [iceAsteroidBlueprint],
+      sizeIncreaseStarts: [24, 175]
     },
     level3: {
-      blueprintOptions: [snowballChristmasAsteroidBlueprint]
+      blueprintOptions: [snowballChristmasAsteroidBlueprint],
+      sizeIncreaseStarts: [24, 175]
     }
   },
   asteroidSpawnInterval: {
@@ -298,7 +309,6 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
   asteroidWaveLevels: [],
   difficultyMilestoneMessages: {
     24: 'Merry Christmas!',
-    50: 'Asteroid activity is increasing!',
     175: "It's getting colder out here..."
   },
   additionalConfig: {

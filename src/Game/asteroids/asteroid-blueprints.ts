@@ -6,6 +6,7 @@ import { createSnowballLook } from './create-asteroid';
 
 export interface AsteroidBlueprint {
   type: AsteroidType;
+  level: number;
   velocity: number | Range;
   minSize: number;
   maxSize: number;
@@ -26,29 +27,26 @@ export interface AsteroidBlueprint {
 }
 
 interface AsteroidSizeIncrease {
-  start: number;
   increase: number;
   max: number;
   type: 'min' | 'max' | 'both';
 }
 
 const DEFAULT_ASTEROID_VELOCITY = 140;
-const COMMON_SIZE_INCREASE_THRESHOLD = 150;
 
 export const regularAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.REGULAR,
+  level: 1,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 80,
   maxSize: 145,
   sizeIncreases: [
     {
-      start: 0,
       increase: 1.5,
       max: 75,
       type: 'max'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.25,
       max: 50,
       type: 'both'
@@ -88,18 +86,17 @@ export const regularAsteroidBlueprint: AsteroidBlueprint = {
 
 export const iceAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.ICE,
+  level: 2,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 80,
   maxSize: 115,
   sizeIncreases: [
     {
-      start: 25,
       increase: 1.75,
       max: 125,
       type: 'max'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.4,
       max: 100,
       type: 'both'
@@ -139,6 +136,7 @@ export const iceAsteroidBlueprint: AsteroidBlueprint = {
 
 export const ironAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.IRON,
+  level: 2,
   velocity: {
     min: 100,
     max: DEFAULT_ASTEROID_VELOCITY
@@ -147,13 +145,11 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
   maxSize: 95,
   sizeIncreases: [
     {
-      start: 25,
       increase: 0.5,
       max: 25,
       type: 'max'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.25,
       max: 50,
       type: 'max'
@@ -187,18 +183,17 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
 
 export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.STARGRAZING,
+  level: 2,
   velocity: asteroidGlobalConstants.stargrazingAsteroid.speed,
   minSize: 35,
   maxSize: 65,
   sizeIncreases: [
     {
-      start: 25,
       increase: 0.5,
       max: 30,
       type: 'both'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.5,
       max: 50,
       type: 'both'
@@ -253,18 +248,17 @@ export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
 
 export const activeAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.ACTIVE,
+  level: 2,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 80,
   maxSize: 135,
   sizeIncreases: [
     {
-      start: 25,
       increase: 1,
       max: 50,
       type: 'max'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.25,
       max: 50,
       type: 'both'
@@ -304,18 +298,17 @@ export const activeAsteroidBlueprint: AsteroidBlueprint = {
 
 export const magneticAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.MAGNETIC,
+  level: 2,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 70,
   maxSize: 125,
   sizeIncreases: [
     {
-      start: 25,
       increase: 1,
       max: 40,
       type: 'max'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.5,
       max: 75,
       type: 'both'
@@ -356,18 +349,17 @@ export const magneticAsteroidBlueprint: AsteroidBlueprint = {
 
 export const opalAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.OPAL,
+  level: 2,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 100,
   maxSize: 175,
   sizeIncreases: [
     {
-      start: 25,
       increase: 1,
       max: 60,
       type: 'max'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.4,
       max: 100,
       type: 'both'
@@ -407,18 +399,17 @@ export const opalAsteroidBlueprint: AsteroidBlueprint = {
 
 export const platinumAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.PLATINUM,
+  level: 2,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 80,
   maxSize: 155,
   sizeIncreases: [
     {
-      start: 25,
       increase: 0.75,
       max: 60,
       type: 'both'
     },
     {
-      start: COMMON_SIZE_INCREASE_THRESHOLD,
       increase: 0.5,
       max: 75,
       type: 'both'
@@ -464,6 +455,7 @@ export function createIceShardBlueprint(parent: Asteroid): AsteroidBlueprint {
   return {
     ...iceAsteroidBlueprint,
     type: AsteroidType.ICE_SHARD,
+    level: 0,
     minSize: parent.r * 0.25,
     maxSize: parent.r * 0.3,
     sizeIncreases: [],
@@ -486,10 +478,8 @@ export function createIceShardBlueprint(parent: Asteroid): AsteroidBlueprint {
 
 export const regularChristmasAsteroidBlueprint: AsteroidBlueprint = {
   ...regularAsteroidBlueprint,
-  type: AsteroidType.REGULAR,
   sizeIncreases: [
     {
-      start: 0,
       increase: 1.5,
       max: 75,
       type: 'max'
@@ -513,18 +503,17 @@ export const regularChristmasAsteroidBlueprint: AsteroidBlueprint = {
 
 export const snowballChristmasAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.CHRISTMAS_SNOWBALL,
+  level: 3,
   velocity: DEFAULT_ASTEROID_VELOCITY,
   minSize: 175,
   maxSize: 200,
   sizeIncreases: [
     {
-      start: 25,
       increase: 2,
       max: 100,
       type: 'both'
     },
     {
-      start: 175,
       increase: 0.5,
       max: 100,
       type: 'both'

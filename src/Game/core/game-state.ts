@@ -34,6 +34,7 @@ export interface GameState {
       level2: AsteroidBlueprint[];
       level3?: AsteroidBlueprint[];
     };
+    sizeIncreaseStartMap: Partial<Record<number, number[]>>;
     spawnChances: AsteroidSpawnChance[];
     waveLevels: AsteroidWaveLevel[];
   };

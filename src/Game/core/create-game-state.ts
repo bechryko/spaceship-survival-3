@@ -58,6 +58,11 @@ export function createGameState(
         level2: chooseMultiple(level2.blueprintOptions, level2.chooseAmount ?? 1),
         level3: level3 ? chooseMultiple(level3.blueprintOptions, level3.chooseAmount ?? 1) : undefined
       },
+      sizeIncreaseStartMap: {
+        1: level1.sizeIncreaseStarts,
+        2: level2.sizeIncreaseStarts,
+        3: level3?.sizeIncreaseStarts
+      },
       spawnChances: gameConfig.asteroidSpawnChances,
       waveLevels: gameConfig.asteroidWaveLevels
     },

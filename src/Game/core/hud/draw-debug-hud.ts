@@ -65,21 +65,21 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
   const level1AsteroidLines = [
     `Level 1 asteroids (${Math.round(level1AsteroidChance * 100)}% chance):`,
     ...level1.map(blueprint => {
-      const sizeIncrease = calculateSizeIncrease(blueprint, asteroidsSpawned);
+      const sizeIncrease = calculateSizeIncrease(blueprint, state);
       return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
     })
   ];
   const level2AsteroidLines = [
     `Level 2 asteroids (${Math.round(level2AsteroidChance * 100)}% chance):`,
     ...level2.map(blueprint => {
-      const sizeIncrease = calculateSizeIncrease(blueprint, asteroidsSpawned);
+      const sizeIncrease = calculateSizeIncrease(blueprint, state);
       return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
     })
   ];
   const level3AsteroidLines = [
     `Level 3 asteroids (${Math.round(level3AsteroidChance * 100)}% chance):`,
     ...(level3?.map(blueprint => {
-      const sizeIncrease = calculateSizeIncrease(blueprint, asteroidsSpawned);
+      const sizeIncrease = calculateSizeIncrease(blueprint, state);
       return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
     }) ?? [])
   ];

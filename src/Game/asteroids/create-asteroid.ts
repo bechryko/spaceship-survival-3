@@ -40,7 +40,7 @@ export function createAsteroid(
 ): Asteroid {
   const { asteroidsSpawned } = state.statistics;
   const blueprint = creationModifiers.blueprint ?? getBlueprint(state, asteroidsSpawned);
-  const { minSizeIncrease, maxSizeIncrease } = calculateSizeIncrease(blueprint, asteroidsSpawned);
+  const { minSizeIncrease, maxSizeIncrease } = calculateSizeIncrease(blueprint, state);
   const r = between(blueprint.minSize + minSizeIncrease, blueprint.maxSize + maxSizeIncrease);
 
   let x: number;
@@ -144,21 +144,25 @@ function getBlueprint(state: GameState, asteroidsSpawned: number): AsteroidBluep
 
 export function calculateSizeIncrease(
   blueprint: AsteroidBlueprint,
-  asteroidsSpawned: number
+  state: GameState
 ): { minSizeIncrease: number; maxSizeIncrease: number } {
+  const { asteroidsSpawned } = state.statistics;
+
   let minSizeIncrease = 0;
   let maxSizeIncrease = 0;
 
-  blueprint.sizeIncreases.forEach(sizeIncrease => {
-    if (asteroidsSpawned <= sizeIncrease.start) {
+  blueprint.sizeIncreases.forEach((sizeIncrease, index) => {
+    const sizeIncreaseStart = state.asteroidSpawning.sizeIncreaseStartMap[blueprint.level]?.[index];
+
+    if (sizeIncreaseStart === undefined || asteroidsSpawned <= sizeIncreaseStart) {
       return;
     }
 
     if (sizeIncrease.type === 'min' || sizeIncrease.type === 'both') {
-      minSizeIncrease += Math.min(sizeIncrease.max, sizeIncrease.increase * (asteroidsSpawned - sizeIncrease.start));
+      minSizeIncrease += Math.min(sizeIncrease.max, sizeIncrease.increase * (asteroidsSpawned - sizeIncreaseStart));
     }
     if (sizeIncrease.type === 'max' || sizeIncrease.type === 'both') {
-      maxSizeIncrease += Math.min(sizeIncrease.max, sizeIncrease.increase * (asteroidsSpawned - sizeIncrease.start));
+      maxSizeIncrease += Math.min(sizeIncrease.max, sizeIncrease.increase * (asteroidsSpawned - sizeIncreaseStart));
     }
   });
 
