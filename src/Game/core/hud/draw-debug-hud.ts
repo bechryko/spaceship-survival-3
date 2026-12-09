@@ -1,5 +1,5 @@
 import { Settings } from 'spaceship-survival-3/context';
-import { calculateSizeIncrease, regularAsteroidBlueprint } from 'spaceship-survival-3/Game/asteroids';
+import { calculateSizeIncrease } from 'spaceship-survival-3/Game/asteroids';
 import { backgroundGlobalConstants } from 'spaceship-survival-3/Game/background';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import { countIf, splitIntoLines } from 'spaceship-survival-3/Game/utils';
@@ -52,10 +52,6 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
   const level3AsteroidChance = level3 ? (spawnChanceObject?.level3Chance ?? 0) : 0;
   const level1AsteroidChance = 1 - level2AsteroidChance - level3AsteroidChance;
 
-  const level1AsteroidSizeIncrease = calculateSizeIncrease(level1, asteroidsSpawned);
-  const level2AsteroidSizeIncrease = calculateSizeIncrease(level2, asteroidsSpawned);
-  const level3AsteroidSizeIncrease = calculateSizeIncrease(level3 ?? level2, asteroidsSpawned);
-
   const { waveSpawn } = state.asteroidSpawning.timer;
   const waveLevel = state.asteroidSpawning.waveLevels.findLast(lvl => lvl.threshold <= asteroidsSpawned);
   const biggerWaveChancesText =
@@ -65,6 +61,29 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
 
   const smallStarCount = countIf(state.visual.stars, s => s.size <= backgroundGlobalConstants.stars.smallStarMaxSize);
 
+  const indent = ' '.repeat(4);
+  const level1AsteroidLines = [
+    `Level 1 asteroids (${Math.round(level1AsteroidChance * 100)}% chance):`,
+    ...level1.map(blueprint => {
+      const sizeIncrease = calculateSizeIncrease(blueprint, asteroidsSpawned);
+      return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
+    })
+  ];
+  const level2AsteroidLines = [
+    `Level 2 asteroids (${Math.round(level2AsteroidChance * 100)}% chance):`,
+    ...level2.map(blueprint => {
+      const sizeIncrease = calculateSizeIncrease(blueprint, asteroidsSpawned);
+      return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
+    })
+  ];
+  const level3AsteroidLines = [
+    `Level 3 asteroids (${Math.round(level3AsteroidChance * 100)}% chance):`,
+    ...(level3?.map(blueprint => {
+      const sizeIncrease = calculateSizeIncrease(blueprint, asteroidsSpawned);
+      return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
+    }) ?? [])
+  ];
+
   const divider = '';
   const leftDebugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
@@ -72,14 +91,9 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
     `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} large)`,
     divider,
     `Asteroid spawn timer: ${state.asteroidSpawning.timer.elapsed.toFixed(1)}s / ${state.asteroidSpawning.timer.spawnTime.toFixed(3)}s`,
-    `Level 1 asteroid: ${level1.type} (${Math.round(level1AsteroidChance * 100)}% chance)`,
-    `Level 1 asteroid size: ${regularAsteroidBlueprint.minSize + level1AsteroidSizeIncrease.minSizeIncrease} - ${regularAsteroidBlueprint.maxSize + level1AsteroidSizeIncrease.maxSizeIncrease}`,
-    `Level 2 asteroid: ${level2.type} (${level2AsteroidChance * 100}% chance)`,
-    `Level 2 asteroid size: ${level2.minSize + level2AsteroidSizeIncrease.minSizeIncrease} - ${level2.maxSize + level2AsteroidSizeIncrease.maxSizeIncrease}`,
-    `Level 3 asteroid: ${level3?.type ?? 'none'} (${level3AsteroidChance * 100}% chance)`,
-    level3
-      ? `Level 3 asteroid size: ${level3.minSize + level3AsteroidSizeIncrease.minSizeIncrease} - ${level3.maxSize + level3AsteroidSizeIncrease.maxSizeIncrease}`
-      : null,
+    ...(level1AsteroidLines.length > 1 ? level1AsteroidLines : []),
+    ...(level2AsteroidLines.length > 1 ? level2AsteroidLines : []),
+    ...(level3AsteroidLines.length > 1 ? level3AsteroidLines : []),
     `Asteroid wave: ${state.asteroidSpawning.waveLevels.length === 0 ? 'off' : !waveLevel ? `starts from ${state.asteroidSpawning.waveLevels[0].threshold}` : `in ${waveSpawn} (${biggerWaveChancesText})`}`
   ];
 

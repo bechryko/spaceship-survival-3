@@ -24,9 +24,11 @@ export interface GameConfig {
     skipSpecialAbility?: boolean;
   };
   background: GameBackgroundConfig;
-  level1AsteroidBlueprints: AsteroidBlueprint[];
-  level2AsteroidBlueprints: AsteroidBlueprint[];
-  level3AsteroidBlueprints: AsteroidBlueprint[];
+  asteroidBlueprints: {
+    level1: AsteroidBlueprintConfig;
+    level2: AsteroidBlueprintConfig;
+    level3?: AsteroidBlueprintConfig;
+  };
   asteroidSpawnInterval: AsteroidSpawnInterval;
   asteroidSpawnChances: AsteroidSpawnChance[];
   asteroidWaveLevels: AsteroidWaveLevel[];
@@ -62,6 +64,11 @@ export interface GameBackgroundFeatureConfig {
   cosmicDustMaxAmount?: number;
 }
 
+interface AsteroidBlueprintConfig {
+  blueprintOptions: AsteroidBlueprint[];
+  chooseAmount?: number;
+}
+
 export const normalGameConfig: GameConfig = {
   gameMode: GameMode.NORMAL,
   background: {
@@ -84,17 +91,22 @@ export const normalGameConfig: GameConfig = {
       cosmicDustMaxAmount: 4
     }
   },
-  level1AsteroidBlueprints: [regularAsteroidBlueprint],
-  level2AsteroidBlueprints: [
-    iceAsteroidBlueprint,
-    ironAsteroidBlueprint,
-    stargrazingAsteroidBlueprint,
-    activeAsteroidBlueprint,
-    magneticAsteroidBlueprint,
-    opalAsteroidBlueprint,
-    platinumAsteroidBlueprint
-  ],
-  level3AsteroidBlueprints: [],
+  asteroidBlueprints: {
+    level1: {
+      blueprintOptions: [regularAsteroidBlueprint]
+    },
+    level2: {
+      blueprintOptions: [
+        iceAsteroidBlueprint,
+        ironAsteroidBlueprint,
+        stargrazingAsteroidBlueprint,
+        activeAsteroidBlueprint,
+        magneticAsteroidBlueprint,
+        opalAsteroidBlueprint,
+        platinumAsteroidBlueprint
+      ]
+    }
+  },
   asteroidSpawnInterval: {
     slow: 1,
     fast: 0.75,
@@ -142,13 +154,18 @@ export const normalGameConfig: GameConfig = {
 
 export const asteroidDiscoveryGameConfig: GameConfig = {
   ...normalGameConfig,
-  level2AsteroidBlueprints: [
-    stargrazingAsteroidBlueprint,
-    activeAsteroidBlueprint,
-    magneticAsteroidBlueprint,
-    opalAsteroidBlueprint,
-    platinumAsteroidBlueprint
-  ],
+  asteroidBlueprints: {
+    ...normalGameConfig.asteroidBlueprints,
+    level2: {
+      blueprintOptions: [
+        stargrazingAsteroidBlueprint,
+        activeAsteroidBlueprint,
+        magneticAsteroidBlueprint,
+        opalAsteroidBlueprint,
+        platinumAsteroidBlueprint
+      ]
+    }
+  },
   background: {
     ...normalGameConfig.background,
     baseColors: ['#080d25', '#0f092a', '#05131f', '#0f0c1a'],
@@ -174,9 +191,17 @@ export const cosmicGiftsChristmasGameConfig: GameConfig = {
     },
     feature: normalGameConfig.background.feature
   },
-  level1AsteroidBlueprints: [regularChristmasAsteroidBlueprint],
-  level2AsteroidBlueprints: [iceAsteroidBlueprint],
-  level3AsteroidBlueprints: [snowballChristmasAsteroidBlueprint],
+  asteroidBlueprints: {
+    level1: {
+      blueprintOptions: [regularChristmasAsteroidBlueprint]
+    },
+    level2: {
+      blueprintOptions: [iceAsteroidBlueprint]
+    },
+    level3: {
+      blueprintOptions: [snowballChristmasAsteroidBlueprint]
+    }
+  },
   asteroidSpawnInterval: {
     slow: 1,
     fast: 1,

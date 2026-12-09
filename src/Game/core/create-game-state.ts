@@ -4,7 +4,7 @@ import { createStars, initBackgroundFeatures, Star } from '../background';
 import { GameBackgroundConfig, GameConfig } from '../game-config';
 import { createGlobalEffectsState } from '../global-effects';
 import { AbilityClass, createSpaceships, SpecialAbilityId } from '../spaceships';
-import { between, choose, darken, initCanvas } from '../utils';
+import { between, choose, chooseMultiple, darken, initCanvas } from '../utils';
 import { GameState, GameStatus } from './game-state';
 
 export type PlayerLoadoutConfig =
@@ -27,6 +27,7 @@ export function createGameState(
 ): GameState {
   const stars = createStars(gameConfig.background.stars);
   const highscores = loadHighscores(gameConfig.gameMode);
+  const { level1, level2, level3 } = gameConfig.asteroidBlueprints;
 
   return {
     status,
@@ -52,9 +53,9 @@ export function createGameState(
       },
       interval: gameConfig.asteroidSpawnInterval,
       blueprints: {
-        level1: choose(gameConfig.level1AsteroidBlueprints),
-        level2: choose(gameConfig.level2AsteroidBlueprints),
-        level3: gameConfig.level3AsteroidBlueprints.length > 0 ? choose(gameConfig.level3AsteroidBlueprints) : undefined
+        level1: chooseMultiple(level1.blueprintOptions, level1.chooseAmount ?? 1),
+        level2: chooseMultiple(level2.blueprintOptions, level2.chooseAmount ?? 1),
+        level3: level3 ? chooseMultiple(level3.blueprintOptions, level3.chooseAmount ?? 1) : undefined
       },
       spawnChances: gameConfig.asteroidSpawnChances,
       waveLevels: gameConfig.asteroidWaveLevels

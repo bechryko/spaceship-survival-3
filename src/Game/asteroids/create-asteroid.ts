@@ -2,7 +2,7 @@ import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
 import { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { HSLColor, Point, Range } from '../models';
-import { between, chance, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
+import { between, chance, choose, getNumberOrRangeValue, randomAngle, randomPointInCircle } from '../utils';
 import { Asteroid, AsteroidType, ChristmasLightBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
 import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
 import { createCraters } from './asteroid-craters';
@@ -126,20 +126,20 @@ function getBlueprint(state: GameState, asteroidsSpawned: number): AsteroidBluep
   const { level1, level2, level3 } = state.asteroidSpawning.blueprints;
 
   if (!spawnChanceObject) {
-    return level1;
+    return choose(level1);
   }
 
   let spawnNumber = Math.random();
   if (spawnNumber < spawnChanceObject.level2Chance) {
-    return level2;
+    return choose(level2);
   }
   spawnNumber -= spawnChanceObject.level2Chance;
 
   if (level3 && spawnNumber < spawnChanceObject.level3Chance) {
-    return level3;
+    return choose(level3);
   }
 
-  return level1;
+  return choose(level1);
 }
 
 export function calculateSizeIncrease(

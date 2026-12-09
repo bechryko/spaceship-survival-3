@@ -30,9 +30,9 @@ export interface GameState {
     };
     interval: AsteroidSpawnInterval;
     blueprints: {
-      level1: AsteroidBlueprint;
-      level2: AsteroidBlueprint;
-      level3?: AsteroidBlueprint;
+      level1: AsteroidBlueprint[];
+      level2: AsteroidBlueprint[];
+      level3?: AsteroidBlueprint[];
     };
     spawnChances: AsteroidSpawnChance[];
     waveLevels: AsteroidWaveLevel[];
