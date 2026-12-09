@@ -118,18 +118,18 @@ export function createAsteroid(
     isEventActive(SS3Event.CHRISTMAS) &&
     chance(ASTEROID_CHRISTMAS_LIGHTS_CHANCE)
   ) {
-    const lights: ChristmasLights[] = [createChristmasLights(object.hitbox!.shape)];
+    const lights: ChristmasLights[] = [createChristmasLights(hitbox.shape)];
     while (
       ASTEROID_CHRISTMAS_LIGHTS_MAX_AMOUNT > lights.length &&
       chance(ASTEROID_CHRISTMAS_LIGHTS_ADDITIONAL_CHANCE)
     ) {
-      lights.push(createChristmasLights(object.hitbox!.shape));
+      lights.push(createChristmasLights(hitbox.shape));
     }
     object.data!.christmasLights = lights;
   }
 
   if (object.data!.opalState) {
-    object.data!.opalState.veins = createOpalVeins(object.hitbox!.shape!, object.craters!);
+    object.data!.opalState.veins = createOpalVeins(hitbox.rotatedScaledShape, object.craters, r);
   }
 
   return object as Asteroid;

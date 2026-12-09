@@ -39,7 +39,7 @@ function generateAsteroidSVG(blueprint: AsteroidBlueprint): AsteroidSVG {
 
   let opalVeins: undefined | OpalVeinSegment[];
   if (blueprint.type === AsteroidType.OPAL) {
-    opalVeins = createOpalVeins(shape, craters);
+    opalVeins = createOpalVeins(scaledShape, craters, r);
   }
 
   return { r, color, shape, craters, opalVeins };
@@ -169,7 +169,7 @@ export default function AsteroidSVGGenerator({ blueprint, size = 1 }: Props) {
               d={svg
                 .opalVeins!.map(
                   vein =>
-                    `M${roundTo(vein.x1 * svg.r)} ${roundTo(vein.y1 * svg.r)}L${roundTo(vein.x2 * svg.r)} ${roundTo(vein.y2 * svg.r)}`
+                    `M${roundTo(vein.x1 * size)} ${roundTo(vein.y1 * size)}L${roundTo(vein.x2 * size)} ${roundTo(vein.y2 * size)}`
                 )
                 .join('')}
             ></path>

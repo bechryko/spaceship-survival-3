@@ -1,7 +1,7 @@
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { Circle, Polygon } from 'spaceship-survival-3/Game/models';
-import { between, clamp, hash, randomAngle } from 'spaceship-survival-3/Game/utils';
-import { Asteroid, OpalState, OpalVeinSegment } from '../asteroid';
+import type { Circle, Polygon } from 'spaceship-survival-3/Game/models';
+import { between, clamp, hash, polygonPath, randomAngle } from 'spaceship-survival-3/Game/utils';
+import type { Asteroid, OpalState, OpalVeinSegment } from '../asteroid';
 import { distanceToOutline } from '../asteroid-utils';
 
 // =====================================================================================
@@ -24,17 +24,17 @@ const OPAL_MAX_VEINS = 6;
 const OPAL_VEIN_MIN_SEGMENT_LENGTH = 0.3;
 const OPAL_VEIN_MAX_SEGMENT_LENGTH = 0.6;
 const OPAL_VEIN_MAX_SEGMENTS = 4; // the most pieces one vein can have before it stops
-const OPAL_VEIN_MAX_TURN = Math.PI / 2; // how far, in radians, a vein can change direction where two pieces meet
+const OPAL_VEIN_MAX_TURN = Math.PI / 3; // how far, in radians, a vein can change direction where two pieces meet
 const OPAL_VEIN_START_ATTEMPTS = 10;
 const OPAL_VEIN_DIRECTION_ATTEMPTS = 8; // how many directions a piece tries before the vein gives up
 const OPAL_VEIN_MIN_VISIBLE_LENGTH = 0.03; // a piece shorter than this isn't worth drawing
 
 /** How far veins stay away from craters: the crater's radius times the clearance, plus the padding. */
-const OPAL_VEIN_CRATER_CLEARANCE = 1.25;
-const OPAL_VEIN_CRATER_PADDING = 0.03;
+const OPAL_VEIN_CRATER_CLEARANCE = 1.15;
+const OPAL_VEIN_CRATER_PADDING = 1;
 
 /** Branching. */
-const OPAL_VEIN_BRANCH_CHANCE = 0.35; // for each place two pieces meet
+const OPAL_VEIN_BRANCH_CHANCE = 0.2; // for each place two pieces meet
 const OPAL_VEIN_MAX_BRANCH_DEPTH = 2; // a branch can have branches, down to this many levels
 const OPAL_VEIN_BRANCH_MIN_ANGLE = Math.PI / 8; // how far a branch leaves the vein it grows from, in radians
 const OPAL_VEIN_BRANCH_MAX_ANGLE = Math.PI / 2;
@@ -45,7 +45,7 @@ const OPAL_VEIN_BRANCH_WIDTH_FACTOR = 0.75; // ...and this much thinner
 /** How veins look. */
 const OPAL_VEIN_WIDTH = 0.015;
 const OPAL_VEIN_COLOR_STOP_COUNT = 16; // colors in the gradient along each piece
-const OPAL_VEIN_HUE_PER_DISTANCE = 220; // degrees of hue per unit of length along a vein
+const OPAL_VEIN_HUE_PER_DISTANCE = 2; // degrees of hue per unit of length along a vein
 const OPAL_VEIN_HUE_SPEED = 45; // degrees of hue per second that the colors slide along the veins
 /** The shine's spots, from the biggest to the smallest: how far along the line through the screen's centre they are, and their size relative to the asteroid's radius. */
 const OPAL_SHINE_SPOTS = [
@@ -60,7 +60,7 @@ const OPAL_SHINE_MAX_OPACITY = 0.99;
 // Creation
 // =====================================================================================
 
-export function createOpalVeins(shape: Polygon, craters: readonly Circle[]): OpalVeinSegment[] {
+export function createOpalVeins(shape: Polygon, craters: readonly Circle[], r: number): OpalVeinSegment[] {
   const segments: OpalVeinSegment[] = [];
   const count = between(OPAL_MIN_VEINS, OPAL_MAX_VEINS);
 
@@ -68,13 +68,15 @@ export function createOpalVeins(shape: Polygon, craters: readonly Circle[]): Opa
     for (let attempt = 0; attempt < OPAL_VEIN_START_ATTEMPTS; attempt++) {
       const edgeAngle = randomAngle();
       const edge = distanceToOutline(shape, 0, 0, Math.cos(edgeAngle), Math.sin(edgeAngle));
-      const distanceFromCenter = Number.isFinite(edge) ? edge : 1;
+      const distanceFromCenter = Number.isFinite(edge) ? edge : r;
       const x = Math.cos(edgeAngle) * distanceFromCenter;
       const y = Math.sin(edgeAngle) * distanceFromCenter;
-      if (isNearCrater(craters, x, y)) continue;
+      if (isNearCrater(craters, x, y)) {
+        continue;
+      }
 
       const piecesBefore = segments.length;
-      growVein(segments, shape, craters, {
+      growVein(segments, shape, r, craters, {
         x,
         y,
         angle: edgeAngle + Math.PI + between(-0.6, 0.6, { floor: false }), // inward, across the rock
@@ -127,7 +129,13 @@ interface VeinGrowth {
  * the last. A piece never crosses a crater: if one would, it tries other directions, and the vein ends if none works.
  * A vein ends where it reaches the edge of the rock. Where two pieces meet it can also branch off to one side.
  */
-function growVein(segments: OpalVeinSegment[], shape: Polygon, craters: readonly Circle[], growth: VeinGrowth): void {
+function growVein(
+  segments: OpalVeinSegment[],
+  shape: Polygon,
+  r: number,
+  craters: readonly Circle[],
+  growth: VeinGrowth
+): void {
   const maxSegments = growth.depth === 0 ? OPAL_VEIN_MAX_SEGMENTS : OPAL_VEIN_BRANCH_MAX_SEGMENTS;
   const lengthScale = OPAL_VEIN_BRANCH_LENGTH_FACTOR ** growth.depth;
   const width = OPAL_VEIN_BRANCH_WIDTH_FACTOR ** growth.depth;
@@ -145,7 +153,8 @@ function growVein(segments: OpalVeinSegment[], shape: Polygon, craters: readonly
       const directionX = Math.cos(candidateAngle);
       const directionY = Math.sin(candidateAngle);
 
-      let length = between(OPAL_VEIN_MIN_SEGMENT_LENGTH, OPAL_VEIN_MAX_SEGMENT_LENGTH, { floor: false }) * lengthScale;
+      let length =
+        between(OPAL_VEIN_MIN_SEGMENT_LENGTH, OPAL_VEIN_MAX_SEGMENT_LENGTH, { floor: false }) * r * lengthScale;
       const edge = distanceToOutline(shape, x, y, directionX, directionY);
       const reachedEdge = edge <= length;
       if (reachedEdge) {
@@ -154,7 +163,7 @@ function growVein(segments: OpalVeinSegment[], shape: Polygon, craters: readonly
 
       const endX = x + directionX * length;
       const endY = y + directionY * length;
-      if (length >= OPAL_VEIN_MIN_VISIBLE_LENGTH && !crossesCrater(craters, x, y, endX, endY)) {
+      if (length >= r * OPAL_VEIN_MIN_VISIBLE_LENGTH && !crossesCrater(craters, x, y, endX, endY)) {
         next = { x: endX, y: endY, angle: candidateAngle, length, reachedEdge };
       }
     }
@@ -177,7 +186,7 @@ function growVein(segments: OpalVeinSegment[], shape: Polygon, craters: readonly
     // A branch grows from the point where this piece ends, to one side or the other
     if (!next.reachedEdge && growth.depth < OPAL_VEIN_MAX_BRANCH_DEPTH && Math.random() < OPAL_VEIN_BRANCH_CHANCE) {
       const side = Math.random() < 0.5 ? -1 : 1;
-      growVein(segments, shape, craters, {
+      growVein(segments, shape, r, craters, {
         x: next.x,
         y: next.y,
         angle: next.angle + side * between(OPAL_VEIN_BRANCH_MIN_ANGLE, OPAL_VEIN_BRANCH_MAX_ANGLE, { floor: false }),
@@ -238,34 +247,24 @@ export function tickOpalAsteroid(asteroid: Asteroid, deltaTime: number): void {
  */
 export function drawOpalAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
   const { x, y, r, hitbox } = asteroid;
-  const { angle, shape } = hitbox;
+  const { rotatedScaledShape } = hitbox;
   const opalState = asteroid.data.opalState!;
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
 
   ctx.save();
+
+  ctx.translate(x, y);
 
   // The body, traced in game coordinates so the light stays where it is while the rock turns
   ctx.beginPath();
-  shape.forEach(([px, py], i) => {
-    const worldX = x + (px * cos - py * sin) * r;
-    const worldY = y + (px * sin + py * cos) * r;
-    if (i === 0) ctx.moveTo(worldX, worldY);
-    else ctx.lineTo(worldX, worldY);
-  });
+  polygonPath(ctx, rotatedScaledShape);
   ctx.closePath();
 
   // The veins are kept inside the rock
-  ctx.save();
   ctx.clip();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.scale(r, r);
 
   ctx.globalCompositeOperation = 'source-over';
-  drawVeins(ctx, opalState.veins ?? [], asteroid.animationClock);
+  drawVeins(ctx, opalState.veins ?? [], r, asteroid.animationClock);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.restore();
 
   ctx.restore();
 }
@@ -275,12 +274,19 @@ export function drawOpalAsteroid(ctx: CanvasRenderingContext2D, asteroid: Astero
  * the colors of the rainbow, set by how far along its vein it is, so the colors run on across the joins and slide
  * along the vein as time passes.
  */
-function drawVeins(ctx: CanvasRenderingContext2D, veins: readonly OpalVeinSegment[], clock: number): void {
+function drawVeins(
+  ctx: CanvasRenderingContext2D,
+  veins: readonly OpalVeinSegment[],
+  asteroidSize: number,
+  clock: number
+): void {
   ctx.lineCap = 'round';
 
   for (const vein of veins) {
     const length = Math.hypot(vein.x2 - vein.x1, vein.y2 - vein.y1);
-    if (length < 1e-4) continue;
+    if (length < 1e-4) {
+      continue;
+    }
 
     const gradient = ctx.createLinearGradient(vein.x1, vein.y1, vein.x2, vein.y2);
     for (let stop = 0; stop < OPAL_VEIN_COLOR_STOP_COUNT; stop++) {
@@ -296,7 +302,7 @@ function drawVeins(ctx: CanvasRenderingContext2D, veins: readonly OpalVeinSegmen
     ctx.lineTo(vein.x2, vein.y2);
     ctx.strokeStyle = gradient;
 
-    ctx.lineWidth = OPAL_VEIN_WIDTH * vein.width;
+    ctx.lineWidth = OPAL_VEIN_WIDTH * vein.width * asteroidSize;
     ctx.stroke();
   }
 
