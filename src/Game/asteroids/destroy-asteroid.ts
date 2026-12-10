@@ -12,11 +12,11 @@ export const ASTEROID_SCORE_VALUE: Record<AsteroidType, number> = {
   [AsteroidType.REGULAR]: 1,
   [AsteroidType.ICE]: 3,
   [AsteroidType.IRON]: 30,
-  [AsteroidType.STARGRAZING]: 10,
+  [AsteroidType.STARGRAZING]: 15,
   [AsteroidType.ACTIVE]: 4,
   [AsteroidType.MAGNETIC]: 4,
   [AsteroidType.OPAL]: 3,
-  [AsteroidType.PLATINUM]: 3,
+  [AsteroidType.PLATINUM]: 2,
   [AsteroidType.ICE_SHARD]: 0,
   [AsteroidType.CHRISTMAS_SNOWBALL]: 15,
   [AsteroidType.CHRISTMAS_BULB]: 0

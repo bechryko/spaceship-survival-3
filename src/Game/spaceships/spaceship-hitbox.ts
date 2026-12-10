@@ -47,7 +47,7 @@ const DESTROYER_HULL: Polygon = scaleUp(
   DESTROYER_SCALE
 );
 
-const SCIENTIST_SCALE = 1.2;
+const SCIENTIST_SCALE = 1.3;
 
 export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipShape> = {
   [AbilityClass.DESTROYER]: {

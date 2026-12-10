@@ -18,10 +18,10 @@ export const specialAbilityGlobalConstants = {
     cooldownMultiplier: 0.5
   },
   [SpecialAbilityId.ROCKET_SUPPORT]: {
-    cooldown: 30,
-    delay: 0.9,
+    cooldown: 25,
+    delay: 1,
     additionalDelayPerRocket: 0.25,
-    rocketAmount: 6,
+    rocketAmount: 5,
     rocketSpeed: 1500
   },
   [SpecialAbilityId.SHIELD_TUNNEL]: {

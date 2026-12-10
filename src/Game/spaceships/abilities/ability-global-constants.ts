@@ -25,7 +25,7 @@ export const abilityGlobalConstants = {
     },
     e: {
       maxDuration: 6,
-      cooldownMultiplier: 3.5,
+      cooldownMultiplier: 4,
       rampIn: 0.2,
       rampOut: 0.25,
       noseOffset: 32,
