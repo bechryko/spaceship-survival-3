@@ -273,7 +273,7 @@
 
 .handbook-stats {
   display: grid;
-  grid-template-columns: 12rem auto;
+  grid-template-columns: minmax(max-content, 12rem) auto;
   gap: 0.4rem;
   margin: 0 0 1rem;
   padding: 0.9rem 0;

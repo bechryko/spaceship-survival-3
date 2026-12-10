@@ -226,15 +226,15 @@ function getSpaceshipEntries(): HandbookEntry[] {
       summary: spaceshipDefinition.description,
       sections: [
         {
-          heading: `${spaceshipDefinition.abilities[0].name} (Q, ${capitalize(spaceshipDefinition.abilities[0].type)})`,
+          heading: `${spaceshipDefinition.abilities[0].name} (${capitalize(spaceshipDefinition.abilities[0].type)})`,
           paragraphs: spaceshipDefinition.abilities[0].longDescription
         },
         {
-          heading: `${spaceshipDefinition.abilities[1].name} (W, ${capitalize(spaceshipDefinition.abilities[1].type)})`,
+          heading: `${spaceshipDefinition.abilities[1].name} (${capitalize(spaceshipDefinition.abilities[1].type)})`,
           paragraphs: spaceshipDefinition.abilities[1].longDescription
         },
         {
-          heading: `${spaceshipDefinition.abilities[2].name} (E, ${capitalize(spaceshipDefinition.abilities[2].type)})`,
+          heading: `${spaceshipDefinition.abilities[2].name} (${capitalize(spaceshipDefinition.abilities[2].type)})`,
           paragraphs: spaceshipDefinition.abilities[2].longDescription
         },
         {

@@ -9,6 +9,7 @@ import {
   SpaceshipIcon,
   SpecialAbilityIcon
 } from 'spaceship-survival-3/components';
+import { useSettings } from 'spaceship-survival-3/context';
 import { getCurrentEvent, getEventDescription } from 'spaceship-survival-3/events';
 import { AbilityClass, SpecialAbilityId, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
@@ -62,11 +63,12 @@ const SPACESHIP_COLOR = '#525252';
 export default function CaptainsHandbook() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useCustomNavigation();
+  const { settings } = useSettings();
 
   const selected =
     HANDBOOK_ENTRIES.find(entry => entry.id === searchParams.get(SELECTED_ENTRY_URL_PARAM_KEY)) ?? HANDBOOK_ENTRIES[0];
   const selectedGroup = HANDBOOK_GROUPS.find(group => group.id === selected.group);
-  const stats = getEntryStats(selected);
+  const stats = getEntryStats(selected, settings);
   const selectedEventDescription = selected.event ? getEventDescription(selected.event) : null;
   const hasIcon = selectedGroup?.icons;
   const borderlessIcons = selectedGroup?.borderlessIcons;
