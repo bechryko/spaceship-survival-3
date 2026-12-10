@@ -81,13 +81,20 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
 
 function calculateSpaceshipSpeed(spaceship: Spaceship): number {
   let speed = spaceship.speed;
+  const hasStrongerEngines = Boolean(findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES));
 
-  if (findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)) {
+  if (hasStrongerEngines) {
     speed *= specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier;
   }
 
   if (spaceship.cargo) {
-    speed *= 1 - (spaceship.cargo.platinum / spaceshipGlobalConstants.cargoSpeedPercentDecreasePerKilos) * 0.01;
+    let cargoSpeedDecrease =
+      (spaceship.cargo.platinum / spaceshipGlobalConstants.cargoSpeedPercentDecreasePerKilos) * 0.01;
+    if (hasStrongerEngines) {
+      cargoSpeedDecrease *=
+        specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].cargoWeightDecreaseMultiplier;
+    }
+    speed *= 1 - cargoSpeedDecrease;
   }
 
   return speed;

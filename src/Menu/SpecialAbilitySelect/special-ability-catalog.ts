@@ -35,7 +35,8 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
     summary: 'A passive upgrade: the ship moves faster.',
     shortDescription: `Your spaceship moves ${(specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier - 1) * 100}% faster.`,
     longDescription: [
-      `Your spaceship moves ${(specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier - 1) * 100}% faster. This equals to roughly +2 Engine Power levels.`
+      `Your spaceship moves ${(specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier - 1) * 100}% faster. This equals to roughly +2 Engine Power levels.`,
+      `${specialAbilityProfiles[SpecialAbilityId.STRONGER_ENGINES].name} also reduces negative effects on your movement, like the cargo weight slow or an Active asteroid blow's strength.`
     ]
   },
   [SpecialAbilityId.BOMB]: {

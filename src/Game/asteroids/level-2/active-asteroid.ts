@@ -1,7 +1,12 @@
 import { GameState } from 'spaceship-survival-3/Game/core';
 import { EntityType } from 'spaceship-survival-3/Game/entities';
 import { Point } from 'spaceship-survival-3/Game/models';
-import { findEffect, SpaceshipEffectType } from 'spaceship-survival-3/Game/spaceships';
+import {
+  findEffect,
+  SpaceshipEffectType,
+  specialAbilityGlobalConstants,
+  SpecialAbilityId
+} from 'spaceship-survival-3/Game/spaceships';
 import { between, clamp, hash, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { ActiveAsteroidActivity, Asteroid } from '../asteroid';
 import { getOutlinePoint } from '../asteroid-utils';
@@ -120,7 +125,7 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
       continue;
     }
 
-    const strength = getBlowStrength(
+    let strength = getBlowStrength(
       vent,
       angle,
       blowRange,
@@ -129,6 +134,9 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
       player.y,
       player.hitboxBoundingRadius
     );
+    if (findEffect(player, SpaceshipEffectType.STRONGER_ENGINES)) {
+      strength *= specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].activeAsteroidBlowStrengthMultiplier;
+    }
     if (strength > 0) {
       player.velocityHorizontal += Math.cos(angle) * strength * SPACESHIP_PUSH_X_ACCELERATION * deltaTime;
     }
