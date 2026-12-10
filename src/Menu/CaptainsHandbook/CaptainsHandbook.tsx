@@ -215,7 +215,7 @@ export default function CaptainsHandbook() {
               ) : section.isSpecialAbilityArray ? (
                 <div className="icons-container">
                   {section.paragraphs.map(paragraph => (
-                    <div title={specialAbilityProfiles[paragraph as SpecialAbilityId].name}>
+                    <div key={paragraph} title={specialAbilityProfiles[paragraph as SpecialAbilityId].name}>
                       <SpecialAbilityIcon id={paragraph as SpecialAbilityId} />
                     </div>
                   ))}

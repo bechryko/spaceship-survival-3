@@ -22,11 +22,20 @@ export function SpecialAbilityIcon({ id }: Props) {
       {svgIconShapes[iconId].map(shape => {
         switch (shape.kind) {
           case 'path':
-            return <path d={shape.d}></path>;
+            return <path key={JSON.stringify(shape)} d={shape.d}></path>;
           case 'circle':
-            return <circle cx={shape.cx} cy={shape.cy} r={shape.r}></circle>;
+            return <circle key={JSON.stringify(shape)} cx={shape.cx} cy={shape.cy} r={shape.r}></circle>;
           case 'rect':
-            return <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height} rx={shape.rx} />;
+            return (
+              <rect
+                key={JSON.stringify(shape)}
+                x={shape.x}
+                y={shape.y}
+                width={shape.width}
+                height={shape.height}
+                rx={shape.rx}
+              />
+            );
         }
       })}
     </svg>
