@@ -49,6 +49,7 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
     name: 'Bomb',
     type: SpaceshipAbilityType.DEVICE,
     cooldown: 30,
+    activeTime: specialAbilityGlobalConstants[SpecialAbilityId.BOMB].explosionDelay,
     callback: (spaceship: Spaceship, state: GameState) => {
       const constants = specialAbilityGlobalConstants[SpecialAbilityId.BOMB];
 
@@ -78,6 +79,7 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
     name: 'Shield Generator',
     type: SpaceshipAbilityType.DEVICE,
     cooldown: 25,
+    activeTime: specialAbilityGlobalConstants[SpecialAbilityId.SHIELD_GENERATOR].duration,
     callback: (spaceship: Spaceship) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 
@@ -189,6 +191,7 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
     name: 'Asteroid Scanner',
     type: SpaceshipAbilityType.DEVICE,
     cooldown: 15,
+    activeTime: specialAbilityGlobalConstants[SpecialAbilityId.ASTEROID_SCANNER].duration,
     callback: (spaceship: Spaceship, state: GameState) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 

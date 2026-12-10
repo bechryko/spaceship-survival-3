@@ -72,8 +72,8 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   if (asteroid.glow) {
     drawGlow(
       ctx,
-      0,
-      0,
+      asteroid.x,
+      asteroid.y,
       asteroid.r * asteroid.glow.radiusMultiplier,
       hslToHex(asteroid.glow.color),
       1,
