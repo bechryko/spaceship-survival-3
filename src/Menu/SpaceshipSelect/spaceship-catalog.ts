@@ -44,7 +44,7 @@ const SPACESHIP_DESCRIPTIONS: Record<
     suggestedSpecialAbilities: string[];
   }
 > = {
-  [AbilityClass.GUNSHIP]: {
+  [AbilityClass.DESTROYER]: {
     name: 'Destroyer',
     description:
       'A spaceship equipped with the best weapons available: a rocket launcher on one wing, a long-range laser on the other.',
@@ -63,9 +63,9 @@ const SPACESHIP_DESCRIPTIONS: Record<
         ]
       },
       {
-        shortDescription: `Fires a laser from the right wing for ${abilityGlobalConstants[AbilityClass.GUNSHIP].e.duration} seconds that destroys everything it touches.`,
+        shortDescription: `Fires a laser from the right wing for ${abilityGlobalConstants[AbilityClass.DESTROYER].e.duration} seconds that destroys everything it touches.`,
         longDescription: [
-          `Switches on a laser from the right wing that lasts ${abilityGlobalConstants[AbilityClass.GUNSHIP].e.duration} seconds and follows the ship as it moves. Every asteroid the beam touches is destroyed. The cooldown starts when the beam ends.`
+          `Switches on a laser from the right wing that lasts ${abilityGlobalConstants[AbilityClass.DESTROYER].e.duration} seconds and follows the ship as it moves. Every asteroid the beam touches is destroyed. The cooldown starts when the beam ends.`
         ]
       }
     ],

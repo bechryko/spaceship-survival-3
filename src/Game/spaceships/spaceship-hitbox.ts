@@ -26,9 +26,9 @@ export interface SpaceshipShape {
   width: number;
 }
 
-const GUNSHIP_SCALE = 1.2;
+const DESTROYER_SCALE = 1.2;
 // Ship outline, centred on (0, 0) with the nose pointing up.
-const GUNSHIP_HULL: Polygon = scaleUp(
+const DESTROYER_HULL: Polygon = scaleUp(
   [
     [0, -26], // nose
     [6, -12],
@@ -44,25 +44,25 @@ const GUNSHIP_HULL: Polygon = scaleUp(
     [-8, 2],
     [-6, -12]
   ],
-  GUNSHIP_SCALE
+  DESTROYER_SCALE
 );
 
 const SCIENTIST_SCALE = 1.2;
 
 export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipShape> = {
-  [AbilityClass.GUNSHIP]: {
-    hull: GUNSHIP_HULL,
-    hitbox: GUNSHIP_HULL,
-    engines: scaleUp([[0, 24]], GUNSHIP_SCALE),
-    cockpit: { cx: 0, cy: -6 * GUNSHIP_SCALE, rx: 3.5 * GUNSHIP_SCALE, ry: 7 * GUNSHIP_SCALE },
+  [AbilityClass.DESTROYER]: {
+    hull: DESTROYER_HULL,
+    hitbox: DESTROYER_HULL,
+    engines: scaleUp([[0, 24]], DESTROYER_SCALE),
+    cockpit: { cx: 0, cy: -6 * DESTROYER_SCALE, rx: 3.5 * DESTROYER_SCALE, ry: 7 * DESTROYER_SCALE },
     spine: scaleUp(
       [
         [0, -22],
         [0, 20]
       ],
-      GUNSHIP_SCALE
+      DESTROYER_SCALE
     ),
-    width: 22 * GUNSHIP_SCALE
+    width: 22 * DESTROYER_SCALE
   },
   [AbilityClass.SCIENTIST]: {
     hull: scaleUp(

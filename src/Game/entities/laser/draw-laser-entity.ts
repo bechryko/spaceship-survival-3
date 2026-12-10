@@ -15,7 +15,7 @@ export function drawLaser(ctx: CanvasRenderingContext2D, laser: Laser): void {
     return;
   }
 
-  const laserStats = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
+  const laserStats = abilityGlobalConstants[AbilityClass.DESTROYER].e;
 
   // Quick fade-in at the start, short fade-out at the end
   const intensity = Math.max(0, Math.min(1, (totalTime - timeLeft) / 0.12, timeLeft / 0.25));

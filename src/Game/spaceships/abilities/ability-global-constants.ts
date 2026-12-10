@@ -1,7 +1,7 @@
 import { AbilityClass } from './ability-class';
 
 export const abilityGlobalConstants = {
-  [AbilityClass.GUNSHIP]: {
+  [AbilityClass.DESTROYER]: {
     q: {
       sideXOffset: 26,
       launchYOffset: 8,

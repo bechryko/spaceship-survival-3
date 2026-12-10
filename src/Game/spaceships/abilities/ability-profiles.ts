@@ -18,15 +18,15 @@ import { AbilityClass } from './ability-class';
 import { abilityGlobalConstants } from './ability-global-constants';
 
 export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
-  [AbilityClass.GUNSHIP]: {
-    abilityClass: AbilityClass.GUNSHIP,
+  [AbilityClass.DESTROYER]: {
+    abilityClass: AbilityClass.DESTROYER,
     speedLevel: 3,
     q: {
       name: 'Rocket',
       type: SpaceshipAbilityType.EQUIPMENT,
       cooldown: 5.5,
       callback: (spaceship: Spaceship, state: GameState) => {
-        const constants = abilityGlobalConstants[AbilityClass.GUNSHIP].q;
+        const constants = abilityGlobalConstants[AbilityClass.DESTROYER].q;
 
         spawnEntity<Rocket>(
           {
@@ -54,9 +54,9 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
       name: 'Focused Laser',
       type: SpaceshipAbilityType.EQUIPMENT,
       cooldown: 18,
-      activeTime: abilityGlobalConstants[AbilityClass.GUNSHIP].e.duration,
+      activeTime: abilityGlobalConstants[AbilityClass.DESTROYER].e.duration,
       callback: (spaceship: Spaceship, state: GameState) => {
-        const constants = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
+        const constants = abilityGlobalConstants[AbilityClass.DESTROYER].e;
 
         spawnEntity<Laser>(
           {

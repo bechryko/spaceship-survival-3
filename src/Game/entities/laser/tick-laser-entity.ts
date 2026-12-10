@@ -26,7 +26,7 @@ export function tickLaser(laser: Laser, deltaTime: number, state: GameState): vo
     return;
   }
 
-  const laserStats = abilityGlobalConstants[AbilityClass.GUNSHIP].e;
+  const laserStats = abilityGlobalConstants[AbilityClass.DESTROYER].e;
 
   laser.timeLeft = Math.max(0, laser.timeLeft - deltaTime);
 
