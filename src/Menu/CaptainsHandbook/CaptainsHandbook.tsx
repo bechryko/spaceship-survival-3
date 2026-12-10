@@ -10,7 +10,7 @@ import {
   SpecialAbilityIcon
 } from 'spaceship-survival-3/components';
 import { getCurrentEvent, getEventDescription } from 'spaceship-survival-3/events';
-import { SpecialAbilityId, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
+import { AbilityClass, SpecialAbilityId, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { classNames } from 'spaceship-survival-3/utility';
 import { menuKeybinds } from '../menu-keybinds';
@@ -19,10 +19,30 @@ import StarBackground from '../StarBackground';
 import { HANDBOOK_ENTRIES, HANDBOOK_GROUPS, HandbookEntry } from './handbook-entries';
 import { getEntryStats, HandbookStat } from './handbook-stats';
 
+const spaceshipIconIdWidthMap: Record<string, number> = {
+  [AbilityClass.DESTROYER]: 5,
+  [AbilityClass.SCIENTIST]: 6
+};
+
 /** The picture for an entry, or nothing if it has none (asteroids, for now). */
-function EntryIcon({ entry, color }: { entry: HandbookEntry; color: string }) {
+function EntryIcon({
+  entry,
+  color,
+  modifyWidth = false
+}: {
+  entry: HandbookEntry;
+  color: string;
+  modifyWidth?: boolean;
+}) {
   if (entry.group === 'spaceships') {
-    return <SpaceshipIcon color={color} shape={getSpaceshipDefinition(entry.iconId).shape} flame="static" />;
+    return (
+      <SpaceshipIcon
+        color={color}
+        shape={getSpaceshipDefinition(entry.iconId).shape}
+        widthRem={modifyWidth ? spaceshipIconIdWidthMap[entry.iconId ?? ''] : undefined}
+        flame="static"
+      />
+    );
   }
 
   if (entry.group === 'special-abilities' && entry.iconId) {
@@ -149,14 +169,14 @@ export default function CaptainsHandbook() {
           {hasIcon &&
             (borderlessIcons ? (
               <div className="borderless-icon">
-                <EntryIcon entry={selected} color={color} />
+                <EntryIcon entry={selected} color={color} modifyWidth={true} />
               </div>
             ) : (
               <div
                 className={selected.group === 'spaceships' ? 'handbook-detail-ship' : 'handbook-detail-ability'}
                 style={{ '--ship-color': color } as CSSProperties}
               >
-                <EntryIcon entry={selected} color={color} />
+                <EntryIcon entry={selected} color={color} modifyWidth={true} />
               </div>
             ))}
 
