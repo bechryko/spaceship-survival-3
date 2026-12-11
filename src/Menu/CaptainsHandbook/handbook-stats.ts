@@ -62,7 +62,7 @@ function getSpecialAbilityConditionStats({ conditions }: SpecialAbilityDefinitio
   const stats: HandbookStat[] = [];
 
   if (conditions?.isMultiplayerOnly) {
-    stats.push({ label: 'Game Mode', value: 'Multiplayer Only' });
+    stats.push({ label: 'Availability', value: 'Multiplayer Only' });
   }
 
   return stats;
