@@ -118,11 +118,16 @@
   user-select: none;
 }
 
-.preview-icon svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 0 18px var(--ship-color));
+.preview-icon {
+  display: grid;
+  place-items: center;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 18px var(--ship-color));
+  }
 }
 
 .spaceship-flame {

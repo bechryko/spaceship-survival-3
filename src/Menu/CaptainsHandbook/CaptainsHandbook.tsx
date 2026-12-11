@@ -11,7 +11,7 @@ import {
 } from 'spaceship-survival-3/components';
 import { useSettings } from 'spaceship-survival-3/context';
 import { getCurrentEvent, getEventDescription } from 'spaceship-survival-3/events';
-import { AbilityClass, SpecialAbilityId, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
+import { SpecialAbilityId, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
 import { Page, useCustomNavigation, useEventListener } from 'spaceship-survival-3/hooks';
 import { classNames } from 'spaceship-survival-3/utility';
 import { menuKeybinds } from '../menu-keybinds';
@@ -19,11 +19,6 @@ import { getSpaceshipDefinition } from '../SpaceshipSelect/spaceship-catalog';
 import StarBackground from '../StarBackground';
 import { HANDBOOK_ENTRIES, HANDBOOK_GROUPS, HandbookEntry } from './handbook-entries';
 import { getEntryStats, HandbookStat } from './handbook-stats';
-
-const spaceshipIconIdWidthMap: Record<string, number> = {
-  [AbilityClass.DESTROYER]: 5,
-  [AbilityClass.SCIENTIST]: 6
-};
 
 /** The picture for an entry, or nothing if it has none (asteroids, for now). */
 function EntryIcon({
@@ -40,7 +35,7 @@ function EntryIcon({
       <SpaceshipIcon
         color={color}
         shape={getSpaceshipDefinition(entry.iconId).shape}
-        widthRem={modifyWidth ? spaceshipIconIdWidthMap[entry.iconId ?? ''] : undefined}
+        balanceScale={modifyWidth}
         flame="static"
       />
     );

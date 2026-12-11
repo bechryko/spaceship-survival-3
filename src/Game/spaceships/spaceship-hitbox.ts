@@ -26,7 +26,7 @@ export interface SpaceshipShape {
   width: number;
 }
 
-const DESTROYER_SCALE = 1.2;
+const DESTROYER_SCALE = 1.1;
 // Ship outline, centred on (0, 0) with the nose pointing up.
 const DESTROYER_HULL: Polygon = scaleUp(
   [

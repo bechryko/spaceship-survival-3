@@ -1,16 +1,19 @@
 import { AbilityClass } from './ability-class';
 
+// for the Destroyer's rocket and laser
+const sideXOffset = 18;
+
 export const abilityGlobalConstants = {
   [AbilityClass.DESTROYER]: {
     q: {
-      sideXOffset: 26,
+      sideXOffset,
       launchYOffset: 8,
       rocketSpeed: 800
     },
     e: {
       duration: 2,
       laserWidth: 14,
-      sideXOffset: 26, // same as for rocket
+      sideXOffset,
       launchYOffset: 14
     }
   },

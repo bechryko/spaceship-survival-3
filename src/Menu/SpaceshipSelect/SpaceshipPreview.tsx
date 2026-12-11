@@ -29,7 +29,7 @@ export default function SpaceshipPreview({
       {preview ? (
         <>
           <div className="preview-icon" style={{ '--ship-color': color } as CSSProperties}>
-            <SpaceshipIcon color={color} shape={preview.shape} flame="animated" />
+            <SpaceshipIcon color={color} shape={preview.shape} balanceScale={true} flame="animated" />
           </div>
 
           <div className="preview-details glass-scrollbar">
