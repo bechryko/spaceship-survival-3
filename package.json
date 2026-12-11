@@ -1,7 +1,7 @@
 {
   "name": "spaceship-survival-3",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "homepage": "https://bechryko.github.io/spaceship-survival-3",
   "type": "module",
   "engines": {
