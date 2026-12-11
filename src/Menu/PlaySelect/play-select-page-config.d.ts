@@ -10,6 +10,7 @@ export interface PlaySelectPageConfig {
 interface PlayModeEntry {
   name: string;
   event?: SS3Event;
+  isLimited?: boolean;
   imgName: string;
   imgAlt: string;
   description: string;

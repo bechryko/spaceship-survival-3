@@ -55,6 +55,7 @@ export default function PlaySelect({ config }: Props) {
                   </span>
                 </>
               )}
+              {entry.isLimited && <span className="limited-mode-label">For limited time!</span>}
             </section>
           ))}
       </div>

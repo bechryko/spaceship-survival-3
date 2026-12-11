@@ -162,7 +162,8 @@ export default function Menu() {
                 description: 'Discover the five new asteroid types added with update Beta 0.7!',
                 navigationTo: Page.SPACESHIP_SELECTION,
                 navigationState: { gameConfig: asteroidDiscoveryGameConfig },
-                isHighlighted: true
+                isHighlighted: true,
+                isLimited: true
               },
               {
                 name: 'Danger Belt',
