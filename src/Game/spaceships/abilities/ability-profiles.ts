@@ -235,7 +235,9 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
             initiator.isCharged = false;
           }
         }
-      }
+      },
+      isDisabled: (spaceship: Spaceship, state: GameState) =>
+        !spaceship.alive && !state.entities.some(e => e.active && e.type === EntityType.MINER_DRONE && e.isCharged)
     },
     e: {
       name: 'Drill Mode Switch',

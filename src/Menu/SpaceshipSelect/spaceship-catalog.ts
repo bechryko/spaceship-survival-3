@@ -135,7 +135,8 @@ const SPACESHIP_DESCRIPTIONS: Record<
         longDescription: [
           'Shoots 3 particle beams that cut asteroids along the beam lines. Asteroids cut at least 3 times are destroyed.',
           'The drones repeat this ability, but that uses up their charge.',
-          "Iron asteroids can also be cut, but cutting them at least 3 times doesn't destroy them."
+          "Iron asteroids can also be cut, but cutting them at least 3 times doesn't destroy them.",
+          'Cannot be used if the spaceship is destroyed and there are no charged drones deployed.'
         ]
       },
       {

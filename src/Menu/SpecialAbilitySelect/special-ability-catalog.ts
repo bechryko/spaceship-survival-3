@@ -107,7 +107,8 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
     shortDescription: 'Shoots a particle beam that cuts asteroids it goes through, even Iron ones.',
     longDescription: [
       'Shoots a particle beam forward that cuts through all asteroids, even Iron ones. The remaining pieces have a small sideways velocity, opening a path to pass through.',
-      'All Miner drones deployed will also shoot a single particle beam, if they are charged. This depletes their charge.'
+      'All Miner drones deployed will also shoot a single particle beam, if they are charged. This depletes their charge.',
+      'Cannot be used if the spaceship is destroyed and there are no charged drones deployed.'
     ]
   }
 };

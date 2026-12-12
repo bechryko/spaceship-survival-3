@@ -217,7 +217,9 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
       const initiators: Array<{ x: number; y: number }> = state.entities.filter(
         e => e.active && e.type === EntityType.MINER_DRONE && e.isCharged
       ) as MinerDrone[];
-      initiators.push(spaceship.alive ? spaceship : spaceship.host!);
+      if (spaceship.alive) {
+        initiators.push(spaceship);
+      }
 
       for (const initiator of initiators) {
         spawnEntity<ParticleBeam>(
@@ -240,7 +242,9 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
           initiator.isCharged = false;
         }
       }
-    }
+    },
+    isDisabled: (spaceship: Spaceship, state: GameState) =>
+      !spaceship.alive && !state.entities.some(e => e.active && e.type === EntityType.MINER_DRONE && e.isCharged)
   },
 
   // Christmas gifts

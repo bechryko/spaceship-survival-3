@@ -11,7 +11,9 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
     `The ship's abilities work together very well: the ${abilityProfiles[AbilityClass.SCIENTIST].q.name} takes asteroids apart one after another and builds up knowledge, and the ${abilityProfiles[AbilityClass.SCIENTIST].w.name} buys time when the screen gets crowded, so the ${abilityProfiles[AbilityClass.SCIENTIST].q.name} can finish its work in time. And when you find yourself in a tight situation, the ${abilityProfiles[AbilityClass.SCIENTIST].e.name} can clean the way for you.`,
     `Using ${abilityProfiles[AbilityClass.SCIENTIST].w.name} as soon as you can may sound like a good idea, but having slow and normal speed asteroids come towards you at the same time can be very dangerous. Make sure to use this ability only when you can deal with the slowed asteroids, or in a tight situation as your last resort.`
   ],
-  ['spaceship_' + AbilityClass.MINER]: [],
+  ['spaceship_' + AbilityClass.MINER]: [
+    "Because of all of the Miner's abilities are Devices, it is easy to support the other player while destroyed in multiplayer. However, deploying drones and switching on their drill mode efficiently requires good coordination between the players."
+  ],
 
   // Special abilities
   ['special-ability_' + SpecialAbilityId.STRONGER_ENGINES]: [
