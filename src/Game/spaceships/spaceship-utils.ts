@@ -1,9 +1,9 @@
-import { Asteroid, AsteroidType } from '../asteroids';
-import { GameState } from '../core';
-import { Point, Polygon } from '../models';
+import { type Asteroid, AsteroidType } from '../asteroids';
+import type { GameState } from '../core';
+import type { Point, Polygon } from '../models';
 import { chance } from '../utils';
-import { AbilityProfile } from './abilities';
-import { Spaceship, SpaceshipAbility } from './spaceship';
+import { AbilityClass, type AbilityProfile } from './abilities';
+import type { Spaceship, SpaceshipAbility } from './spaceship';
 import { SpaceshipAbilityType } from './spaceship-ability-type';
 import { findEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
@@ -12,18 +12,32 @@ export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, stat
   if (asteroid.type === AsteroidType.IRON) {
     return false;
   }
+  if (spaceship.abilities.profile.abilityClass === AbilityClass.MINER && asteroid.sizeLevel >= 3) {
+    return true;
+  }
+  if (findEffect(spaceship, SpaceshipEffectType.SHIELD)) {
+    return true;
+  }
 
-  const hasShieldFromShieldGenerator = Boolean(findEffect(spaceship, SpaceshipEffectType.SHIELD));
+  const surviveChance = calculateSurviveChance(spaceship, asteroid, state);
+  return chance(asteroid.type === AsteroidType.ICE_SHARD ? surviveChance * 2 : surviveChance);
+}
 
-  const knowledgeChance = Math.min(
+export const ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER: Record<number, number> = {
+  1: 0.1,
+  2: 0.25
+};
+
+function calculateSurviveChance(spaceship: Spaceship, asteroid: Asteroid, state: GameState): number {
+  let surviveChance = Math.min(
     spaceshipGlobalConstants.maxSurviveChance,
     getEffectiveSpaceshipKnowledge(spaceship, state.players) * spaceshipGlobalConstants.surviveChancePerKnowledge
   );
-  const hasKnowledgeAndSurvive = chance(
-    asteroid.type === AsteroidType.ICE_SHARD ? knowledgeChance * 2 : knowledgeChance
-  );
+  if (spaceship.abilities.profile.abilityClass === AbilityClass.MINER) {
+    surviveChance += ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER[asteroid.sizeLevel] ?? 0;
+  }
 
-  return hasShieldFromShieldGenerator || hasKnowledgeAndSurvive;
+  return surviveChance;
 }
 
 export function getEffectiveSpaceshipKnowledge(spaceship: Spaceship, spaceships: Spaceship[]): number {

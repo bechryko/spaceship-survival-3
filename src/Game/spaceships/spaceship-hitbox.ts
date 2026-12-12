@@ -1,5 +1,6 @@
-import { Polygon } from '../models';
+import type { Polygon } from '../models';
 import { AbilityClass } from './abilities';
+import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
 function scaleUp(polygon: Polygon, scale: number): Polygon {
   return polygon.map(([x, y]) => [x * scale, y * scale]);
@@ -23,8 +24,17 @@ export interface SpaceshipShape {
   panels?: readonly Polygon[];
   /** Small glowing lights. */
   lights?: Polygon;
+  extras?: SpaceshipShapeExtra[];
   width: number;
 }
+
+export type SpaceshipShapeExtra = {
+  type: 'dot';
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+};
 
 const DESTROYER_SCALE = 1.1;
 // Ship outline, centred on (0, 0) with the nose pointing up.
@@ -48,6 +58,8 @@ const DESTROYER_HULL: Polygon = scaleUp(
 );
 
 const SCIENTIST_SCALE = 1.3;
+
+const MINER_SCALE = 1.15;
 
 export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipShape> = {
   [AbilityClass.DESTROYER]: {
@@ -146,5 +158,159 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
       SCIENTIST_SCALE
     ),
     width: 24 * SCIENTIST_SCALE
+  },
+  [AbilityClass.MINER]: {
+    hull: scaleUp(
+      [
+        [-9, -32], // nose, left
+        [9, -32], // nose, right
+        [11, -28],
+        [18, -26], // right emitter pod
+        [22, -26],
+        [24, -20],
+        [24, -10],
+        [30, -4], // right shoulder
+        [32, 10],
+        [28, 18],
+        [24, 28], // right engine block
+        [12, 30],
+        [-12, 30],
+        [-24, 28], // left engine block
+        [-28, 18],
+        [-32, 10],
+        [-30, -4], // left shoulder
+        [-24, -10],
+        [-24, -20],
+        [-22, -26], // left emitter pod
+        [-18, -26],
+        [-11, -28]
+      ],
+      MINER_SCALE
+    ),
+    // The hull pulled in by about 1.5 units all the way round, so grazing the pods or the shoulders isn't punished
+    hitbox: scaleUp(
+      [
+        [-8, -30.5],
+        [8, -30.5],
+        [10, -26.5],
+        [18, -24.5],
+        [21, -24.5],
+        [22.5, -20],
+        [22.5, -9.5],
+        [28.5, -3.5],
+        [30.5, 9.5],
+        [26.5, 17.5],
+        [23, 26.5],
+        [12, 28.5],
+        [-12, 28.5],
+        [-23, 26.5],
+        [-26.5, 17.5],
+        [-30.5, 9.5],
+        [-28.5, -3.5],
+        [-22.5, -9.5],
+        [-22.5, -20],
+        [-21, -24.5],
+        [-18, -24.5],
+        [-10, -26.5]
+      ],
+      MINER_SCALE
+    ),
+    engines: scaleUp(
+      [
+        [-15, 28],
+        [0, 30],
+        [15, 28]
+      ],
+      MINER_SCALE
+    ),
+    cockpit: { cx: 0, cy: -11 * MINER_SCALE, rx: 6 * MINER_SCALE, ry: 4.5 * MINER_SCALE },
+    spine: scaleUp(
+      [
+        [0, -20],
+        [0, 6]
+      ],
+      MINER_SCALE
+    ),
+    panels: [
+      // The cargo container on the back
+      scaleUp(
+        [
+          [-16, 7],
+          [16, 7],
+          [16, 25],
+          [-16, 25]
+        ],
+        MINER_SCALE
+      ),
+      // Armour plates on the shoulders
+      scaleUp(
+        [
+          [-30, -2],
+          [-24, -8],
+          [-24, 8],
+          [-30, 8]
+        ],
+        MINER_SCALE
+      ),
+      scaleUp(
+        [
+          [30, -2],
+          [24, -8],
+          [24, 8],
+          [30, 8]
+        ],
+        MINER_SCALE
+      )
+    ],
+    lights: scaleUp(
+      [
+        [-27, 3],
+        [27, 3],
+        [-14, -11],
+        [14, -11]
+      ],
+      MINER_SCALE
+    ),
+    extras: scaleUpExtras(
+      [
+        {
+          type: 'dot',
+          x: -15,
+          y: -26,
+          r: spaceshipGlobalConstants.particleBeamEmitter.r,
+          color: spaceshipGlobalConstants.particleBeamEmitter.color
+        },
+        {
+          type: 'dot',
+          x: 0,
+          y: -31.5,
+          r: spaceshipGlobalConstants.particleBeamEmitter.r,
+          color: spaceshipGlobalConstants.particleBeamEmitter.color
+        },
+        {
+          type: 'dot',
+          x: 15,
+          y: -26,
+          r: spaceshipGlobalConstants.particleBeamEmitter.r,
+          color: spaceshipGlobalConstants.particleBeamEmitter.color
+        }
+      ],
+      MINER_SCALE
+    ),
+    width: 32 * MINER_SCALE
   }
 };
+
+function scaleUpExtras(extras: SpaceshipShapeExtra[], scale: number): SpaceshipShapeExtra[] {
+  return extras.map(extra => {
+    switch (extra.type) {
+      case 'dot':
+        return {
+          ...extra,
+          x: extra.x * scale,
+          y: extra.y * scale,
+          r: extra.r * scale
+        };
+    }
+  });
+}

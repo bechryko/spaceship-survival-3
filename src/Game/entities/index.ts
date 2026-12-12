@@ -10,6 +10,8 @@ export * from './bomb/bomb-entity.d';
 export * from './christmas-gift/christmas-gift-entity.d';
 export * from './explosion/explosion-entity.d';
 export * from './laser/laser-entity.d';
+export * from './miner-drone/miner-drone-entity.d';
+export * from './particle-beam/particle-beam-entity.d';
 export * from './plasma-jet/plasma-jet-entity.d';
 export * from './platinum-piece/platinum-piece-entity.d';
 export * from './rocket/rocket-entity';
@@ -19,3 +21,4 @@ export * from './shockwave/shockwave-entity.d';
 
 export * from './bomb/detonate-bomb';
 export * from './explosion/explode';
+export * from './miner-drone/find-nearest-miner-drone';

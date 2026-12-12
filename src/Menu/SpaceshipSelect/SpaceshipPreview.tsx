@@ -42,6 +42,16 @@ export default function SpaceshipPreview({
             <p className="preview-description">{preview.description}</p>
 
             <ul className="abilities">
+              {preview.passiveAbility && (
+                <li className="ability">
+                  <span className="ability-key blur-background">-</span>
+                  <div>
+                    <span className="ability-name">{preview.passiveAbility.name}</span>
+                    <span className="ability-cooldown">Passive</span>
+                    <p className="ability-description">{preview.passiveAbility.shortDescription}</p>
+                  </div>
+                </li>
+              )}
               {preview.abilities.map(ability => (
                 <li key={ability.keyName} className="ability">
                   <span className="ability-key blur-background">{displayKeyCode(playerControls[ability.keyName])}</span>

@@ -1,7 +1,8 @@
 import { GAME_HEIGHT } from '../game-size';
 import { between, boundingRadius, clamp01, easeOutBack, hash, polygonPath, teardropPath, withAlpha } from '../utils';
-import { Spaceship } from './spaceship';
+import type { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
+import type { SpaceshipShapeExtra } from './spaceship-hitbox';
 
 export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaceship[], time: number): void {
   for (const spaceship of spaceships) {
@@ -71,11 +72,29 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
     ctx.fill();
 
+    if (spaceship.shape.extras) {
+      drawSpaceshipShapeExtras(ctx, spaceship.shape.extras);
+    }
+
     ctx.restore();
 
     const shieldEffect = findEffect(spaceship, SpaceshipEffectType.SHIELD);
     if (shieldEffect) {
       drawShield(ctx, spaceship, shieldEffect);
+    }
+  }
+}
+
+function drawSpaceshipShapeExtras(ctx: CanvasRenderingContext2D, extras: SpaceshipShapeExtra[]): void {
+  for (const extra of extras) {
+    switch (extra.type) {
+      case 'dot':
+        ctx.fillStyle = extra.color;
+
+        ctx.beginPath();
+        ctx.arc(extra.x, extra.y, extra.r, 0, Math.PI * 2);
+        ctx.fill();
+        break;
     }
   }
 }

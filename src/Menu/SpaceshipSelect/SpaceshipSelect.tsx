@@ -199,7 +199,7 @@ export default function SpaceshipSelect() {
 
         <section className={classNames({ 'player-selection': true, active: activeSelection === 2 && isMultiplayer })}>
           {!isMultiplayer ? (
-            <button className="button add-player blur-background highlighted" onClick={() => setMultiplayer(true)}>
+            <button className="button add-player blur-background" onClick={() => setMultiplayer(true)}>
               <span className="plus-sign">+</span>
               <p>Add player</p>
             </button>
@@ -240,7 +240,11 @@ export default function SpaceshipSelect() {
               <button
                 key={spaceship.id}
                 type="button"
-                className="slot blur-background"
+                className={classNames({
+                  slot: true,
+                  'blur-background': true,
+                  highlighted: spaceship.isHighlighted
+                })}
                 aria-label={spaceship.name}
                 aria-pressed={spaceship.id === selectedId1}
                 onClick={() => selectSpaceship(spaceship.id)}

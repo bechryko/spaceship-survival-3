@@ -1,6 +1,7 @@
 import { AbilityClass, abilityProfiles, SpecialAbilityId } from 'spaceship-survival-3/Game/spaceships';
 
 export const HANDBOOK_TIPS: Record<string, string[]> = {
+  // Spaceships
   ['spaceship_' + AbilityClass.DESTROYER]: [
     'Both of its weapons are mounted on the wings: the rocket launcher on the left and the laser emitter on the right. That means the two sides of the ship are not equal when you line up a shot, and learning which side to put over an asteroid is a big part of mastering it.',
     `The ${abilityProfiles[AbilityClass.DESTROYER].w.name}'s cooldown is much longer than a regular rocket's, so it is worth saving for the moments that count.`,
@@ -10,6 +11,9 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
     `The ship's abilities work together very well: the ${abilityProfiles[AbilityClass.SCIENTIST].q.name} takes asteroids apart one after another and builds up knowledge, and the ${abilityProfiles[AbilityClass.SCIENTIST].w.name} buys time when the screen gets crowded, so the ${abilityProfiles[AbilityClass.SCIENTIST].q.name} can finish its work in time. And when you find yourself in a tight situation, the ${abilityProfiles[AbilityClass.SCIENTIST].e.name} can clean the way for you.`,
     `Using ${abilityProfiles[AbilityClass.SCIENTIST].w.name} as soon as you can may sound like a good idea, but having slow and normal speed asteroids come towards you at the same time can be very dangerous. Make sure to use this ability only when you can deal with the slowed asteroids, or in a tight situation as your last resort.`
   ],
+  ['spaceship_' + AbilityClass.MINER]: [],
+
+  // Special abilities
   ['special-ability_' + SpecialAbilityId.STRONGER_ENGINES]: [
     "This special ability is recommended for beginners. You don't have to pay attention to another ability to activate, and the bonus speed comes in handy in every situation.",
     'Be careful with using Stronger Engines in a spaceship with high Engine Power! Too much speed can make your movement inaccurate, and you can collide with asteroids in thin corridors.'

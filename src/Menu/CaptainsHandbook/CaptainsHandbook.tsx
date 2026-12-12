@@ -186,7 +186,12 @@ export default function CaptainsHandbook() {
         <p className="handbook-summary">{selected.summary}</p>
 
         {stats.length > 0 && (
-          <dl className="handbook-stats">
+          <dl
+            className={classNames({
+              'handbook-stats': true,
+              'spaceship-stats': selected.group === 'spaceships'
+            })}
+          >
             {stats.map(stat => (
               <div key={stat.label} className="handbook-stat">
                 <dt>{stat.label}</dt>

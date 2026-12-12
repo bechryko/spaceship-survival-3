@@ -1,6 +1,6 @@
-import { GameState } from 'spaceship-survival-3/Game/core';
+import type { GameState } from 'spaceship-survival-3/Game/core';
 import { EntityType } from 'spaceship-survival-3/Game/entities';
-import { Point } from 'spaceship-survival-3/Game/models';
+import type { Point } from 'spaceship-survival-3/Game/models';
 import {
   findEffect,
   SpaceshipEffectType,
@@ -8,7 +8,8 @@ import {
   SpecialAbilityId
 } from 'spaceship-survival-3/Game/spaceships';
 import { between, clamp, hash, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
-import { ActiveAsteroidActivity, Asteroid } from '../asteroid';
+import type { ActiveAsteroidActivity, Asteroid } from '../asteroid';
+import { asteroidGlobalConstants } from '../asteroid-global-constants';
 import { getOutlinePoint } from '../asteroid-utils';
 import { pushAsteroid } from '../modify-asteroid';
 
@@ -43,6 +44,33 @@ const PLUME_DUST_COLOR = '#ecfce2';
 
 const VENT_GLOW_INNER_COLOR = '#b3ff81';
 const VENT_GLOW_OUTER_COLOR = '#2a7322';
+
+const BLOWABLE_ENTITY_TYPES = new Set([
+  EntityType.BOMB,
+  EntityType.ROCKET,
+  EntityType.SCIENCE_PROBE,
+  EntityType.MINER_DRONE
+]);
+
+// =====================================================================================
+// Creation
+// =====================================================================================
+
+export function initAsteroidActivity(): ActiveAsteroidActivity {
+  return {
+    isVenting: false,
+    age: 0,
+    duration: between(
+      asteroidGlobalConstants.active.minStartingQuietTime,
+      asteroidGlobalConstants.active.maxStartingQuietTime,
+      {
+        floor: false
+      }
+    ),
+    angle: 0,
+    seed: between(0, 1000)
+  };
+}
 
 // =====================================================================================
 // Tick
@@ -101,18 +129,12 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
     }
   }
 
-  for (const entity of state.entities) {
-    if (
-      !entity.active ||
-      !(
-        entity.type === EntityType.BOMB ||
-        entity.type === EntityType.ROCKET ||
-        entity.type === EntityType.SCIENCE_PROBE
-      )
-    ) {
+  for (const anyEntity of state.entities) {
+    if (!anyEntity.active || !BLOWABLE_ENTITY_TYPES.has(anyEntity.type)) {
       continue;
     }
 
+    const entity = anyEntity as { x: number; y: number };
     const strength = getBlowStrength(vent, angle, blowRange, nozzleHalfWidth, entity.x, entity.y, BLOWN_ENTITY_RADIUS);
     if (strength > 0) {
       entity.x += Math.cos(angle) * ENTITY_PUSH_SPEED * strength * deltaTime;

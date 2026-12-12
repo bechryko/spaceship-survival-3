@@ -3,6 +3,8 @@ import type { Bomb } from './bomb/bomb-entity';
 import type { ChristmasGift } from './christmas-gift/christmas-gift-entity';
 import type { Explosion } from './explosion/explosion-entity';
 import type { Laser } from './laser/laser-entity';
+import type { MinerDrone } from './miner-drone/miner-drone-entity';
+import type { ParticleBeam } from './particle-beam/particle-beam-entity';
 import type { PlasmaJet } from './plasma-jet/plasma-jet-entity';
 import type { PlatinumPiece } from './platinum-piece/platinum-piece-entity';
 import type { Rocket } from './rocket/rocket-entity';
@@ -21,6 +23,8 @@ export type Entity =
   | ShieldTunnel
   | PlatinumPiece
   | AsteroidScanner
+  | MinerDrone
+  | ParticleBeam
 
   // Christmas event
   | ChristmasGift;

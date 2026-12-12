@@ -1,12 +1,14 @@
-import { HSLColor, Range } from '../models';
+import type { HSLColor, Range } from '../models';
 import { between } from '../utils';
-import { Asteroid, AsteroidData, AsteroidType } from './asteroid';
+import { type Asteroid, type AsteroidData, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { createSnowballLook } from './create-asteroid';
+import { initAsteroidActivity } from './level-2';
 
 export interface AsteroidBlueprint {
   type: AsteroidType;
   level: number;
+  sizeLevel?: number;
   velocity: number | Range;
   minSize: number;
   maxSize: number;
@@ -456,6 +458,7 @@ export function createIceShardBlueprint(parent: Asteroid): AsteroidBlueprint {
     ...iceAsteroidBlueprint,
     type: AsteroidType.ICE_SHARD,
     level: 0,
+    sizeLevel: 3,
     minSize: parent.r * 0.25,
     maxSize: parent.r * 0.3,
     sizeIncreases: [],
@@ -546,19 +549,7 @@ export const startingAsteroidDataProvider: Partial<Record<AsteroidType, () => As
     )
   }),
   [AsteroidType.ACTIVE]: () => ({
-    activity: {
-      isVenting: false,
-      age: 0,
-      duration: between(
-        asteroidGlobalConstants.active.minStartingQuietTime,
-        asteroidGlobalConstants.active.maxStartingQuietTime,
-        {
-          floor: false
-        }
-      ),
-      angle: 0,
-      seed: between(0, 1000)
-    }
+    activity: initAsteroidActivity()
   }),
   [AsteroidType.OPAL]: () => ({
     opalState: {

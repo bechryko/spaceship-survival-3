@@ -90,3 +90,46 @@ export function getRegularPolygon(
 
   return points;
 }
+
+/**
+ * How far along the straight path from `from` to `to` (0 at `from`, 1 at `to`) it first touches the polygon, or null
+ * if it never does. It is 0 if the path starts inside. The whole path is tested, so a fast beam can't jump over an asteroid.
+ */
+export function getEntryFraction(polygon: readonly Point[], from: Point, to: Point): number | null {
+  if (isPointInPolygon(from[0], from[1], polygon)) {
+    return 0;
+  }
+
+  const pathX = to[0] - from[0];
+  const pathY = to[1] - from[1];
+  let nearest: number | null = null;
+
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [ax, ay] = polygon[j];
+    const edgeX = polygon[i][0] - ax;
+    const edgeY = polygon[i][1] - ay;
+    const denominator = pathX * edgeY - pathY * edgeX;
+    if (Math.abs(denominator) < 1e-9) continue;
+
+    const toEdgeX = ax - from[0];
+    const toEdgeY = ay - from[1];
+    const along = (toEdgeX * edgeY - toEdgeY * edgeX) / denominator; // along the path
+    const across = (toEdgeX * pathY - toEdgeY * pathX) / denominator; // along the edge
+    if (along >= 0 && along <= 1 && across >= 0 && across <= 1) {
+      nearest = nearest === null ? along : Math.min(nearest, along);
+    }
+  }
+
+  return nearest;
+}
+
+/** The distance from a point to a straight path, to quickly leave out asteroids that are far from it. */
+export function getDistanceToPath(x: number, y: number, from: Point, to: Point): number {
+  const pathX = to[0] - from[0];
+  const pathY = to[1] - from[1];
+  const lengthSquared = pathX * pathX + pathY * pathY;
+  const t =
+    lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((x - from[0]) * pathX + (y - from[1]) * pathY) / lengthSquared));
+
+  return Math.hypot(from[0] + pathX * t - x, from[1] + pathY * t - y);
+}
