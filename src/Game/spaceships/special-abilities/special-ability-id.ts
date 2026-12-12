@@ -7,6 +7,7 @@ export enum SpecialAbilityId {
   REBUILD = 'rebuild',
   SHIELD_TUNNEL = 'shieldTunnel',
   ASTEROID_SCANNER = 'asteroidScanner',
+  PARTICLE_ACCELERATOR = 'particleAccelerator',
 
   // Christmas gift abilities
   SNOWSTORM = 'gift:snowstorm',

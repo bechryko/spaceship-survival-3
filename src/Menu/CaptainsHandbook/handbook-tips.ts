@@ -34,5 +34,9 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
   ['special-ability_' + SpecialAbilityId.ASTEROID_SCANNER]: [
     "If you want to collect asteroid knowledge, but don't want to play with the Scientist ship, this is the ability for you.",
     "Most likely you don't want to use this special ability with the Scientist ship. Its knowledge collection is pretty strong, and other abilities are more useful than a handful of more knowledge for it."
+  ],
+  ['special-ability_' + SpecialAbilityId.PARTICLE_ACCELERATOR]: [
+    'Using this ability with a smaller spaceship makes it possible to zip through the cut opened in the asteroids. But even with a smaller ship, you have to shoot early enough so the cut pieces fly sideways enough.',
+    "Using this special ability with a Miner spaceship might sound good, but there is a catch: it will waste the Miner ship's potential to shoot 3 beams from a drone, if this depletes its charge."
   ]
 };

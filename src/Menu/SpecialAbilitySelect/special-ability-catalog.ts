@@ -100,6 +100,15 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
       `Starts an asteroid scanner that lasts ${specialAbilityGlobalConstants[SpecialAbilityId.ASTEROID_SCANNER].duration} seconds, scanning asteroid in front of the spaceship in a medium-sized cone shape. Scanning an asteroid is continuously giving scan level (approximately ${(1 / entityGlobalConstants.asteroidScanner.scanSpeed).toFixed(2)}s per level), and for each completed scan level an asteroid knowledge is gained for the spaceship.`,
       'The asteroid scan level is cumulative across multiple scanning players, as well as between science probes and asteroid scanners.'
     ]
+  },
+  [SpecialAbilityId.PARTICLE_ACCELERATOR]: {
+    activation: 'active',
+    summary: 'Shoots a particle beam that cuts asteroids in half.',
+    shortDescription: 'Shoots a particle beam that cuts asteroids it goes through, even Iron ones.',
+    longDescription: [
+      'Shoots a particle beam forward that cuts through all asteroids, even Iron ones. The remaining pieces have a small sideways velocity, opening a path to pass through.',
+      'All Miner drones deployed will also shoot a single particle beam, if they are charged. This depletes their charge.'
+    ]
   }
 };
 

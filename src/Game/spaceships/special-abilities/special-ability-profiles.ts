@@ -11,6 +11,8 @@ import {
   Bomb,
   detonateBomb,
   EntityType,
+  MinerDrone,
+  ParticleBeam,
   Rocket,
   RocketVariant,
   ShieldTunnel,
@@ -205,6 +207,39 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
         },
         state
       );
+    }
+  },
+  [SpecialAbilityId.PARTICLE_ACCELERATOR]: {
+    name: 'Particle Accelerator',
+    type: SpaceshipAbilityType.DEVICE,
+    cooldown: 10,
+    callback: (spaceship: Spaceship, state: GameState) => {
+      const initiators: Array<{ x: number; y: number }> = state.entities.filter(
+        e => e.active && e.type === EntityType.MINER_DRONE && e.isCharged
+      ) as MinerDrone[];
+      initiators.push(spaceship.alive ? spaceship : spaceship.host!);
+
+      for (const initiator of initiators) {
+        spawnEntity<ParticleBeam>(
+          {
+            type: EntityType.PARTICLE_BEAM,
+            x: initiator.x,
+            y: initiator.y,
+            originX: initiator.x,
+            originY: initiator.y,
+            angle: 0,
+            age: 0,
+            stoppedFor: null,
+            cut: new WeakSet(),
+            sparks: []
+          },
+          state
+        );
+
+        if ('isCharged' in initiator) {
+          initiator.isCharged = false;
+        }
+      }
     }
   },
 

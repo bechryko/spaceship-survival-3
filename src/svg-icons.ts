@@ -69,6 +69,12 @@ export const svgIconShapes: Record<string, IconShape[]> = {
     { kind: 'circle', cx: 13.4, cy: 6.8, r: 1.7 }
   ],
 
+  specialAbilityParticleAccelerator: [
+    path(
+      'M9.87868 5.63603L10.5858 4.92892C12.9289 2.58577 16.7279 2.58577 19.0711 4.92892C21.4142 7.27207 21.4142 11.0711 19.0711 13.4142L16.9498 15.5355M7.75736 7.75735L5.63604 9.87867M3.51472 12L2.80762 12.7071M14.8284 17.6568L13.4142 19.0711M12.7071 14.1213L12 14.8284M9.87868 16.9497L7.75736 19.0711M9.87868 11.2929L3.51472 17.6568'
+    )
+  ],
+
   christmasGiftSnowstorm: [
     { kind: 'circle', cx: 21, cy: 6, r: 1 },
     { kind: 'circle', cx: 21, cy: 18, r: 1 },

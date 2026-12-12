@@ -9,6 +9,7 @@ export const specialAbilityIconMap: Record<SpecialAbilityId, string> = {
   [SpecialAbilityId.REBUILD]: 'specialAbilityRebuild',
   [SpecialAbilityId.SHIELD_TUNNEL]: 'specialAbilityShieldTunnel',
   [SpecialAbilityId.ASTEROID_SCANNER]: 'specialAbilityAsteroidScanner',
+  [SpecialAbilityId.PARTICLE_ACCELERATOR]: 'specialAbilityParticleAccelerator',
   // Christmas gifts
   [SpecialAbilityId.SNOWSTORM]: 'christmasGiftSnowstorm',
   [SpecialAbilityId.DEFROST_ROCKET]: 'christmasGiftDefrostRocket',
