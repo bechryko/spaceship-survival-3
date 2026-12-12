@@ -1,4 +1,4 @@
-import { Circle, HSLColor, Point, Polygon } from '../models';
+import type { Circle, HSLColor, Point, Polygon } from '../models';
 
 export enum AsteroidType {
   // Level 1
@@ -28,6 +28,7 @@ export interface Asteroid {
   r: number;
   velocity: number;
   velocityHorizontal: number;
+  sizeLevel: number;
   animationClock: number;
   hitbox: {
     angle: number;

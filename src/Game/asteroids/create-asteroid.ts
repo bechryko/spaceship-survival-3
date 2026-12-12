@@ -1,7 +1,7 @@
 import { isEventActive, SS3Event } from 'spaceship-survival-3/events';
-import { GameState } from '../core';
+import type { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
-import { HSLColor, Point, Polygon, Range } from '../models';
+import type { HSLColor, Point, Polygon, Range } from '../models';
 import {
   between,
   chance,
@@ -11,8 +11,15 @@ import {
   randomPointInCircle,
   rotateAndScalePolygon
 } from '../utils';
-import { Asteroid, AsteroidType, ChristmasLightBulb, ChristmasLights, SnowballLook, SnowballSparkle } from './asteroid';
-import { AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
+import {
+  type Asteroid,
+  AsteroidType,
+  type ChristmasLightBulb,
+  type ChristmasLights,
+  type SnowballLook,
+  type SnowballSparkle
+} from './asteroid';
+import { type AsteroidBlueprint, startingAsteroidDataProvider } from './asteroid-blueprints';
 import { createCraters } from './asteroid-craters';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { createAsteroidShape } from './asteroid-hitbox';
@@ -85,6 +92,7 @@ export function createAsteroid(
     r,
     velocity,
     velocityHorizontal,
+    sizeLevel: blueprint.sizeLevel ?? 1,
     animationClock: between(0, 1000),
     hitbox: {
       angle: randomAngle()

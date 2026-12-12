@@ -42,5 +42,18 @@ export const abilityGlobalConstants = {
       minInertia: 0.7,
       maxInertia: 1.6
     }
+  },
+  [AbilityClass.MINER]: {
+    q: {
+      droneYOffset: 10,
+      droneRadius: 16,
+      droneDurability: 2
+    },
+    w: {
+      particleBeamSideAngle: Math.PI / 6
+    },
+    e: {
+      range: 100
+    }
   }
 } as const;

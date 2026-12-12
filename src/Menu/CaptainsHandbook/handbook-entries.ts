@@ -225,6 +225,14 @@ function getSpaceshipEntries(): HandbookEntry[] {
       iconId: spaceshipDefinition.id,
       summary: spaceshipDefinition.description,
       sections: [
+        ...(spaceshipDefinition.passiveAbility
+          ? [
+              {
+                heading: `${spaceshipDefinition.passiveAbility.name} (Passive)`,
+                paragraphs: spaceshipDefinition.passiveAbility.longDescription
+              }
+            ]
+          : []),
         {
           heading: `${spaceshipDefinition.abilities[0].name} (${capitalize(spaceshipDefinition.abilities[0].type)})`,
           paragraphs: spaceshipDefinition.abilities[0].longDescription

@@ -1,6 +1,6 @@
-import { GameState } from '../core';
+import type { GameState } from '../core';
 import { explode } from '../entities';
-import { Asteroid, AsteroidType } from './asteroid';
+import { type Asteroid, AsteroidType } from './asteroid';
 import { onIceAsteroidDestroyed, onPlatinumAsteroidDestroyed } from './level-2';
 import { onSnowballAsteroidDestroyed } from './level-3';
 
@@ -42,10 +42,11 @@ export function destroyAsteroid(
     explosionColor ?? EXPLOSION_COLOR_MAP[asteroid.type]
   );
 
+  const sizeMultiplier = 1 / 2 ** (asteroid.sizeLevel - 1);
   if (!ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS.includes(asteroid.type)) {
-    state.statistics.asteroidsDestroyed++;
+    state.statistics.asteroidsDestroyed += sizeMultiplier;
   }
-  state.statistics.bonusScore.asteroidsDestroyed += ASTEROID_SCORE_VALUE[asteroid.type];
+  state.statistics.bonusScore.asteroidsDestroyed += ASTEROID_SCORE_VALUE[asteroid.type] * sizeMultiplier;
 
   if (asteroid.type === AsteroidType.ICE) {
     onIceAsteroidDestroyed(asteroid, state);

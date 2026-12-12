@@ -1,8 +1,8 @@
-import { GameState } from '../core';
+import type { GameState } from '../core';
 import { setHUDFont } from '../core/hud/hud-drawing-utils';
-import { EntityType, ScienceProbe } from '../entities';
+import { EntityType, type ScienceProbe } from '../entities';
 import { between, drawGlow, hslToHex, polygonPath } from '../utils';
-import { Asteroid, AsteroidType } from './asteroid';
+import { type Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { getAsteroidPolygon } from './asteroid-utils';
 import { drawAsteroidChristmasLights } from './decoration';
@@ -104,6 +104,7 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   ctx.strokeStyle = `hsl(${hue} ${saturation}% ${lightness - 16}%)`;
   ctx.stroke();
 
+  ctx.clip();
   // Craters
   for (const crater of craters) {
     ctx.beginPath();
@@ -203,7 +204,7 @@ const ASTEROID_DEBUG_MOVEMENT_DIRECTION_INDICATOR_R = 30;
 const ASTEROID_DEBUG_INDICATOR_LINE_WIDTH = 1;
 
 function drawAsteroidDebug(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: GameState): void {
-  const { data, scan } = asteroid;
+  const { data, scan, sizeLevel } = asteroid;
   const targetingProbes = state.entities.filter(
     e => e.active && e.type === EntityType.SCIENCE_PROBE && e.target === asteroid
   ) as ScienceProbe[];
@@ -212,6 +213,7 @@ function drawAsteroidDebug(ctx: CanvasRenderingContext2D, asteroid: Asteroid, st
     `${asteroid.velocity.toFixed(1)} / ${asteroid.velocityHorizontal.toFixed(1)}`,
     data.iceShardBreakOffTimer && `iceShardBreakOffTimer: ${data.iceShardBreakOffTimer.toFixed(1)} s`,
     scan && `scan: ${scan.toFixed(1)}`,
+    `size: ${sizeLevel}`,
     data.activity && `next activity toggle: ${(data.activity.duration - data.activity.age).toFixed(1)} s`,
     targetingProbes.length && `targeted by ${targetingProbes.length} science probes`
   ].filter(Boolean) as string[];

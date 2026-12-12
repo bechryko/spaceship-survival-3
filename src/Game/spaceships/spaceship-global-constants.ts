@@ -5,5 +5,9 @@ export const spaceshipGlobalConstants = {
   cargoScoring: {
     scoringInterval: 20, // seconds
     platinumKgBonusScore: 0.01
+  },
+  particleBeamEmitter: {
+    color: '#b9a2ff',
+    r: 2
   }
 } as const;

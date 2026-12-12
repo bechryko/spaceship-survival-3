@@ -1,4 +1,5 @@
 export enum AbilityClass {
   DESTROYER = 'destroyer',
-  SCIENTIST = 'scientist'
+  SCIENTIST = 'scientist',
+  MINER = 'miner'
 }

@@ -84,6 +84,14 @@ export function SpaceshipIcon({ color, shape, balanceScale = false, flame = 'non
       ))}
 
       <ellipse cx={shape.cockpit.cx} cy={shape.cockpit.cy} rx={shape.cockpit.rx} ry={shape.cockpit.ry} fill="#bde0fe" />
+
+      {shape.extras &&
+        shape.extras.map(extra => {
+          switch (extra.type) {
+            case 'dot':
+              return <circle cx={extra.x} cy={extra.y} r={extra.r} fill={extra.color}></circle>;
+          }
+        })}
     </svg>
   );
 }

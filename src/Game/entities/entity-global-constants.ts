@@ -29,5 +29,8 @@ export const entityGlobalConstants = {
     range: 220,
     angle: Math.PI / 3,
     scanSpeed: 1.33
+  },
+  particleBeam: {
+    speed: 3000
   }
 } as const;

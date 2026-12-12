@@ -272,12 +272,18 @@
 }
 
 .handbook-stats {
+  --min-stat-label-cell-width: 10rem;
+
   display: grid;
-  grid-template-columns: minmax(max-content, 12rem) auto;
+  grid-template-columns: minmax(max-content, var(--min-stat-label-cell-width)) auto;
   gap: 0.4rem;
   margin: 0 0 1rem;
   padding: 0.9rem 0;
   border-block: 1px solid rgba(255, 255, 255, 0.12);
+
+  &.spaceship-stats {
+    --min-stat-label-cell-width: 15rem;
+  }
 }
 
 .handbook-stat {

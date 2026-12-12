@@ -3,7 +3,10 @@ import { GameState } from 'spaceship-survival-3/Game/core';
 import {
   entityGlobalConstants,
   EntityType,
+  findNearestMinerDrone,
   Laser,
+  MinerDrone,
+  ParticleBeam,
   PlasmaJet,
   Rocket,
   ScienceProbe,
@@ -163,6 +166,84 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
           abilityGlobalConstants[AbilityClass.SCIENTIST].e.cooldownMultiplier *
           state.cooldownMultiplier;
       }
+    }
+  },
+  [AbilityClass.MINER]: {
+    abilityClass: AbilityClass.MINER,
+    speedLevel: 1,
+    q: {
+      name: 'Miner Drone',
+      type: SpaceshipAbilityType.DEVICE,
+      cooldown: 3.5,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        const constants = abilityGlobalConstants[AbilityClass.MINER].q;
+
+        spawnEntity<MinerDrone>(
+          {
+            type: EntityType.MINER_DRONE,
+            x: spaceship.x,
+            y: spaceship.y - constants.droneYOffset,
+            r: constants.droneRadius,
+            age: 0,
+            teethAngle: 0,
+            teethSpeed: 0,
+            durability: constants.droneDurability,
+            isCharged: true,
+            isDrilling: false,
+            drilled: new WeakSet()
+          },
+          state
+        );
+      }
+    },
+    w: {
+      name: 'Particle Beam',
+      type: SpaceshipAbilityType.DEVICE,
+      cooldown: 12,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        const initiators: Array<{ x: number; y: number }> = state.entities.filter(
+          e => e.active && e.type === EntityType.MINER_DRONE && e.isCharged
+        ) as MinerDrone[];
+        if (spaceship.alive) {
+          initiators.push(spaceship);
+        }
+
+        const sideAngle = abilityGlobalConstants[AbilityClass.MINER].w.particleBeamSideAngle;
+
+        for (const initiator of initiators) {
+          for (let angle = -sideAngle; angle <= sideAngle; angle += sideAngle) {
+            spawnEntity<ParticleBeam>(
+              {
+                type: EntityType.PARTICLE_BEAM,
+                x: initiator.x,
+                y: initiator.y,
+                originX: initiator.x,
+                originY: initiator.y,
+                angle,
+                age: 0,
+                stoppedFor: null,
+                cut: new WeakSet(),
+                sparks: []
+              },
+              state
+            );
+          }
+
+          if ('isCharged' in initiator) {
+            initiator.isCharged = false;
+          }
+        }
+      }
+    },
+    e: {
+      name: 'Drill Mode Switch',
+      type: SpaceshipAbilityType.DEVICE,
+      cooldown: 1,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        findNearestMinerDrone(spaceship.alive ? spaceship : spaceship.host!, state)!.isDrilling = true;
+      },
+      isDisabled: (spaceship: Spaceship, state: GameState) =>
+        !findNearestMinerDrone(spaceship.alive ? spaceship : spaceship.host!, state)
     }
   }
 };

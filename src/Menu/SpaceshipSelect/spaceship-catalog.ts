@@ -1,9 +1,10 @@
-import { PlayerControlsSettings } from 'spaceship-survival-3/context';
+import type { PlayerControlsSettings } from 'spaceship-survival-3/context';
 import { entityGlobalConstants } from 'spaceship-survival-3/Game/entities';
 import {
+  ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER,
   AbilityClass,
   SpaceshipAbilityType,
-  SpaceshipShape,
+  type SpaceshipShape,
   SpecialAbilityId,
   abilityGlobalConstants,
   abilityProfiles,
@@ -17,12 +18,14 @@ export interface SpaceshipDefinition {
   description: string;
   speedLevel: number;
   difficultyLevel: number;
+  passiveAbility?: SpaceshipPassiveAbilityInfo;
   abilities: readonly SpaceshipAbilityInfo[];
   suggestedSpecialAbilities: string[];
   shape: SpaceshipShape;
+  isHighlighted?: boolean;
 }
 
-export interface SpaceshipAbilityInfo {
+interface SpaceshipAbilityInfo {
   type: SpaceshipAbilityType;
   keyName: keyof PlayerControlsSettings;
   name: string;
@@ -31,17 +34,21 @@ export interface SpaceshipAbilityInfo {
   cooldown: number;
 }
 
+type SpaceshipPassiveAbilityInfo = Pick<SpaceshipAbilityInfo, 'name' | 'shortDescription' | 'longDescription'>;
+
 const SPACESHIP_DESCRIPTIONS: Record<
   AbilityClass,
   {
     name: string;
     description: string;
     difficultyLevel: number;
+    passiveAbility?: SpaceshipPassiveAbilityInfo;
     abilities: Array<{
       shortDescription: string;
       longDescription: string[];
     }>;
     suggestedSpecialAbilities: string[];
+    isHighlighted?: boolean;
   }
 > = {
   [AbilityClass.DESTROYER]: {
@@ -72,7 +79,7 @@ const SPACESHIP_DESCRIPTIONS: Record<
     suggestedSpecialAbilities: [SpecialAbilityId.BOMB, SpecialAbilityId.SHIELD_GENERATOR]
   },
   [AbilityClass.SCIENTIST]: {
-    name: 'Scientist Ship',
+    name: 'Scientist Lab-ship',
     description:
       'A spaceship to bring scientists closer to understanding our universe. Its storage is loaded with probes ready to uncover the mysteries of asteroids.',
     difficultyLevel: 3,
@@ -100,32 +107,91 @@ const SPACESHIP_DESCRIPTIONS: Record<
       }
     ],
     suggestedSpecialAbilities: [SpecialAbilityId.URGENT_ORDERS]
+  },
+  [AbilityClass.MINER]: {
+    name: 'PASM-77 "Miner"',
+    description:
+      "The Particle Accelerator Supported Miner is the newest model of high-tech asteroid miner spaceships. It's slow and bulky, but is excellent at getting rid of asteroids.",
+    difficultyLevel: 4,
+    passiveAbility: {
+      name: 'Reinforced Hull',
+      shortDescription: `The ship is immune against asteroids that have been cut 2 times, and has a bonus ${ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER[1] * 100}% chance against uncut asteroids and ${ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER[2] * 100}% chance against asteroids cut once.`,
+      longDescription: [
+        `The Miner's hull is reinforced so it has an extra chance of surviving asteroid hits. It has a bonus ${ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER[1] * 100}% chance against uncut asteroids, ${ASTEROID_SIZE_LEVEL_SURVIVE_CHANCE_MAP_FOR_MINER[2] * 100}% chance against asteroids cut once and is immune against ice shards and asteroids cut 2 times.`
+      ]
+    },
+    abilities: [
+      {
+        shortDescription: `Deploys a drone that destroys the first ${abilityGlobalConstants[AbilityClass.MINER].q.droneDurability} asteroids touches it.`,
+        longDescription: [
+          `Deploys a miner drone that is hovering in place, but destroying non-Iron asteroids touched. It has a durability of ${abilityGlobalConstants[AbilityClass.MINER].q.droneDurability}, and loses one for each asteroid destroyed.`,
+          'The drone, similarly to the Miner, is immune to ice shards and asteroids cut 2 times.',
+          'When deployed, its particle accelerator is charged, and its drill mode is off.'
+        ]
+      },
+      {
+        shortDescription:
+          'Shoot 3 particle beams from the ship and all charged drones that cut asteroids. Asteroids cut at least 3 times are destroyed.',
+        longDescription: [
+          'Shoots 3 particle beams that cut asteroids along the beam lines. Asteroids cut at least 3 times are destroyed.',
+          'The drones repeat this ability, but that uses up their charge.',
+          "Iron asteroids can also be cut, but cutting them at least 3 times doesn't destroy them."
+        ]
+      },
+      {
+        shortDescription:
+          "Turns a nearby drone's drill mode on. The drone then starts flying upwards, drilling in any asteroid it touches, destroying it if it reaches its center and pushing back nearby asteroids.",
+        longDescription: [
+          "Turns a nearby drone's drill mode on. The drone then starts flying upwards, slowly drilling in any asteroid it touches, destroying it if it reaches the asteroid's center and pushing back nearby asteroids. If it goes past the asteroid's center, it leaves the rock on the other side, leaving it cut in 2 parts, and continues flying upwards.",
+          'Drones can drill into Iron asteroids, but they cannot destroy them at their center, they just continue drilling.',
+          `Drilling drones can also use ${abilityProfiles[AbilityClass.MINER].q.name} as long as they still have a charge.`,
+          'Drilling drones have infinite durability, but after some time they leave the screen at the top, losing signal from the Miner and getting never to be seen again.'
+        ]
+      }
+    ],
+    suggestedSpecialAbilities: [],
+    isHighlighted: true
   }
 };
 
-export const SPACESHIP_CATALOG: readonly SpaceshipDefinition[] = Object.entries(SPACESHIP_DESCRIPTIONS).map(
-  ([key, { name, description, difficultyLevel, abilities: abilityDescriptions, suggestedSpecialAbilities }]) => {
-    const abilityClass = key as AbilityClass;
+export const SPACESHIP_CATALOG: readonly SpaceshipDefinition[] = Object.entries(SPACESHIP_DESCRIPTIONS)
+  .map(
+    ([
+      key,
+      {
+        name,
+        description,
+        difficultyLevel,
+        passiveAbility,
+        abilities: abilityDescriptions,
+        suggestedSpecialAbilities,
+        isHighlighted
+      }
+    ]) => {
+      const abilityClass = key as AbilityClass;
 
-    return {
-      id: abilityClass,
-      name: name,
-      description,
-      speedLevel: abilityProfiles[abilityClass].speedLevel,
-      difficultyLevel,
-      abilities: (['q', 'w', 'e'] as const).map((key, idx) => ({
-        type: abilityProfiles[abilityClass][key].type,
-        keyName: ('ability' + (idx + 1)) as keyof PlayerControlsSettings,
-        name: abilityProfiles[abilityClass][key].name,
-        shortDescription: abilityDescriptions[idx].shortDescription,
-        longDescription: abilityDescriptions[idx].longDescription,
-        cooldown: abilityProfiles[abilityClass][key].cooldown
-      })),
-      suggestedSpecialAbilities,
-      shape: spaceshipAbilityClassShipShapeMap[abilityClass]
-    };
-  }
-);
+      return {
+        id: abilityClass,
+        name: name,
+        description,
+        speedLevel: abilityProfiles[abilityClass].speedLevel,
+        difficultyLevel,
+        passiveAbility,
+        abilities: (['q', 'w', 'e'] as const).map((key, idx) => ({
+          type: abilityProfiles[abilityClass][key].type,
+          keyName: ('ability' + (idx + 1)) as keyof PlayerControlsSettings,
+          name: abilityProfiles[abilityClass][key].name,
+          shortDescription: abilityDescriptions[idx].shortDescription,
+          longDescription: abilityDescriptions[idx].longDescription,
+          cooldown: abilityProfiles[abilityClass][key].cooldown
+        })),
+        suggestedSpecialAbilities,
+        shape: spaceshipAbilityClassShipShapeMap[abilityClass],
+        isHighlighted
+      };
+    }
+  )
+  .sort((s1, s2) => s1.difficultyLevel - s2.difficultyLevel);
 
 export const SPACESHIP_GRID_COLUMNS = 5;
 export const SPACESHIP_GRID_ROWS = 2;
