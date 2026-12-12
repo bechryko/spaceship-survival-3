@@ -1,9 +1,15 @@
-import { type Asteroid, AsteroidType, destroyAsteroid, pushAsteroid } from 'spaceship-survival-3/Game/asteroids';
+import {
+  type Asteroid,
+  AsteroidType,
+  carveAsteroid,
+  destroyAsteroid,
+  pushAsteroid
+} from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { clamp, randomAngle } from 'spaceship-survival-3/Game/utils';
+import { entityGlobalConstants } from '../entity-global-constants';
 import { explode } from '../explosion/explode';
 import { getDistanceToAsteroid } from '../hit-tests';
-import { cutAsteroid } from '../particle-beam/asteroid-cutting';
 import type { MinerDrone } from './miner-drone-entity';
 
 const MINER_DRONE_EXPLOSION_MULTIPLIER = 1;
@@ -22,6 +28,8 @@ const MINER_DRONE_DRILL_BLAST_MIN_STRENGTH = 0.25;
 const MINER_DRONE_OFFSCREEN_MARGIN = 40;
 
 const MINER_DRONE_DRILL_ASTEROID_SLOW = 85;
+/** How big the bite it takes out of an asteroid is, compared with the drone's own radius. */
+const MINER_DRONE_CARVE_SIZE = 1.3;
 
 export function tickMinerDrone(drone: MinerDrone, state: GameState, deltaTime: number): void {
   drone.age += deltaTime;
@@ -59,68 +67,79 @@ function tickSittingDrone(drone: MinerDrone, state: GameState): void {
   }
 }
 
+/**
+ * The drone in drill mode flies up, fast. The first asteroid its outline touches, it starts boring into, slowly. When it
+ * is level with the middle of the asteroid, it has reached the centre if it is in the middle sideways: the asteroid
+ * explodes, the other asteroids around it are pushed back, and the drone is used up. If not, it cuts the asteroid
+ * in two along its path and flies on, fast again, to the next one. An iron asteroid crushes it.
+ */
 function tickDrillingDrone(drone: MinerDrone, state: GameState, deltaTime: number): void {
-  // Something else may have destroyed the asteroid it was boring into
-  if (drone.drillTarget && !drone.drillTarget.active) {
-    delete drone.drillTarget;
+  drone.timeSinceLastDrill += deltaTime;
+
+  const drillTargets: Asteroid[] = [];
+
+  for (const asteroid of state.asteroids) {
+    if (!asteroid.active) {
+      continue;
+    }
+
+    const distance = getDistanceToAsteroid(asteroid, drone.x, drone.y);
+    if (distance <= drone.r) {
+      drillTargets.push(asteroid);
+
+      if (!drone.drilledBefore.has(asteroid)) {
+        drone.drilledBefore.add(asteroid);
+        asteroid.velocity -= MINER_DRONE_DRILL_ASTEROID_SLOW;
+      }
+    }
   }
 
-  if (!drone.drillTarget) {
+  if (!drillTargets.length) {
     drone.y -= MINER_DRONE_DRILL_FLY_SPEED * deltaTime;
 
-    if (drone.y < -MINER_DRONE_OFFSCREEN_MARGIN) {
+    if (
+      drone.timeSinceLastDrill >= entityGlobalConstants.minerDrone.drillStopTime &&
+      drone.y < -MINER_DRONE_OFFSCREEN_MARGIN
+    ) {
       drone.active = false;
       return;
     }
-
-    // The first asteroid it touches (the closest, if it touches several at once)
-    let touched: Asteroid | null = null;
-    let touchedDistance = Infinity;
-    for (const asteroid of state.asteroids) {
-      if (!asteroid.active || drone.drilled.has(asteroid)) {
-        continue;
-      }
-
-      const distance = getDistanceToAsteroid(asteroid, drone.x, drone.y);
-      if (distance <= drone.r && distance < touchedDistance) {
-        touched = asteroid;
-        touchedDistance = distance;
-      }
-    }
-
-    if (!touched) {
-      return;
-    }
-
-    drone.drillTarget = touched;
-    touched.velocity -= MINER_DRONE_DRILL_ASTEROID_SLOW;
   } else {
     drone.y -= MINER_DRONE_DRILL_SPEED * deltaTime;
   }
 
-  const target = drone.drillTarget;
+  for (const target of drillTargets) {
+    // Whenever it touches the outline it bites a hole out of it. Inside the rock the outline is soon ahead of it again, so it digs a tunnel.
+    if (getDistanceToAsteroid(target, drone.x, drone.y) <= drone.r) {
+      const { didDrill } = carveAsteroid(
+        target,
+        drone.x,
+        drone.y,
+        drone.r * MINER_DRONE_CARVE_SIZE,
+        state,
+        MINER_DRONE_EXPLOSION_MULTIPLIER
+      );
 
-  // Still on its way in: the centre is above it
-  if (drone.y > target.y) {
-    return;
-  }
+      if (didDrill) {
+        drone.timeSinceLastDrill = 0;
+      }
 
-  const tolerance = Math.max(MINER_DRONE_DRILL_CENTER_TOLERANCE_MIN, target.r * MINER_DRONE_DRILL_CENTER_TOLERANCE);
-  if (target.type !== AsteroidType.IRON && Math.abs(drone.x - target.x) <= tolerance) {
-    blowUpAtCenter(drone, target, state);
-    return;
-  }
+      if (!target.active) {
+        continue;
+      }
+    }
 
-  // Not in the middle: it cuts through, and flies on
-  drone.drilled.add(target);
-  const result = cutAsteroid(target, { x: drone.x, y: drone.y, angle: 0 }, state, MINER_DRONE_EXPLOSION_MULTIPLIER);
-  if (result) {
-    for (const piece of result.pieces) {
-      drone.drilled.add(piece);
+    // Still on its way in: the centre is above it
+    if (drone.y > target.y) {
+      continue;
+    }
+
+    const tolerance = Math.max(MINER_DRONE_DRILL_CENTER_TOLERANCE_MIN, target.r * MINER_DRONE_DRILL_CENTER_TOLERANCE);
+    if (target.type !== AsteroidType.IRON && Math.abs(drone.x - target.x) <= tolerance) {
+      blowUpAtCenter(drone, target, state);
+      continue;
     }
   }
-
-  delete drone.drillTarget;
 }
 
 function blowUpAtCenter(drone: MinerDrone, target: Asteroid, state: GameState): void {

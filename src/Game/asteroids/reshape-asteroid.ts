@@ -6,16 +6,38 @@ import {
   getAsteroidPolygon,
   pushAsteroid
 } from 'spaceship-survival-3/Game/asteroids';
-import { initAsteroidActivity } from 'spaceship-survival-3/Game/asteroids/level-2';
 import { GameState } from 'spaceship-survival-3/Game/core';
 import { Point, Polygon } from 'spaceship-survival-3/Game/models';
-import { between } from 'spaceship-survival-3/Game/utils';
+import { between, getSignedArea, rotateAndScalePolygon, subtractPolygon } from 'spaceship-survival-3/Game/utils';
+import { initAsteroidActivity } from './level-2';
+
+// =====================================================================================
+// Constants
+// =====================================================================================
 
 const CUT_MIN_PIECE_RADIUS = 10;
 const CUT_MIN_PIECE_AREA = 200;
 
 const CUT_ASTEROID_MIN_SPEED = 20;
 const CUT_ASTEROID_MAX_SPEED = 45;
+
+/** The bite is a rough circle with this many corners... */
+const CARVE_BLOB_VERTICES = 8;
+/** ...and each corner is this fraction of the radius nearer or farther than it should be, at random. */
+const CARVE_ROUGHNESS = 0.3;
+/** Corners of the new outline closer together than this are joined, so the outline doesn't fill up with tiny edges. */
+const CARVE_MIN_VERTEX_SPACING = 4;
+/** The most times a bite is tried again with a different rough shape, when the outlines are too awkward for the first. */
+const CARVE_MAX_ATTEMPTS = 6;
+/** A lump cut off by a bite is kept as a piece if it has at least this much area. */
+const CARVE_MIN_LUMP_AREA = 200;
+
+const CARVED_ASTEROID_MIN_SPEED = 20;
+const CARVED_ASTEROID_MAX_SPEED = 45;
+
+// =====================================================================================
+// Cutting
+// =====================================================================================
 
 interface CutResult {
   destroyed: boolean;
@@ -60,7 +82,7 @@ export function cutAsteroid(
     [positive, across],
     [negative, [-across[0], -across[1]] as Point]
   ] as const) {
-    const piece = createPiece(asteroid, side);
+    const piece = createAsteroidPiece(asteroid, side);
     if (piece) {
       pieces.push(piece);
       state.asteroids.push(piece);
@@ -68,7 +90,7 @@ export function cutAsteroid(
       pushAsteroid(
         piece,
         state,
-        between(CUT_ASTEROID_MIN_SPEED, CUT_ASTEROID_MAX_SPEED),
+        between(CUT_ASTEROID_MIN_SPEED, CUT_ASTEROID_MAX_SPEED, { floor: false }),
         Math.atan2(pushDirection[1], pushDirection[0])
       );
     }
@@ -171,7 +193,7 @@ function getCentroid(points: readonly Point[]): Point {
  * away from the cut, in `pushDirection`, by a random speed.
  * Returns null if the piece is too small.
  */
-function createPiece(parent: Asteroid, worldPolygon: readonly Point[]): Asteroid | null {
+export function createAsteroidPiece(parent: Asteroid, worldPolygon: readonly Point[]): Asteroid | null {
   if (worldPolygon.length < 3 || getArea(worldPolygon) < CUT_MIN_PIECE_AREA) {
     return null;
   }
@@ -221,4 +243,131 @@ function createPiece(parent: Asteroid, worldPolygon: readonly Point[]): Asteroid
   };
 
   return piece;
+}
+
+// =====================================================================================
+// Carving
+// =====================================================================================
+
+interface CarveResult {
+  /** Lumps the bite cut off the asteroid, which are asteroids of their own now (already added to the game). */
+  pieces: Asteroid[];
+  didDrill?: boolean;
+}
+
+/**
+ * Takes a rough bite out of the asteroid's outline, centred on (x, y) and about `radius` big. The outline of the
+ * asteroid is changed (and its craters that were in the bite removed). If the bite leaves the asteroid in several
+ * lumps, the biggest stays the asteroid and the others become pieces, one level higher. If nothing of the asteroid
+ * is left, it is destroyed. A bite that isn't touching the outline does nothing, as a polygon can't have a hole.
+ */
+export function carveAsteroid(
+  asteroid: Asteroid,
+  x: number,
+  y: number,
+  radius: number,
+  state: GameState,
+  destroyExplosionMultiplier: number = 1
+): CarveResult {
+  const outline = getAsteroidPolygon(asteroid);
+
+  let parts: Point[][] | null = null;
+  for (let attempt = 0; attempt < CARVE_MAX_ATTEMPTS && !parts; attempt++) {
+    parts = subtractPolygon(outline, createRoughBlob(x, y, radius));
+  }
+
+  if (!parts) {
+    return { pieces: [] };
+  }
+
+  // The bite didn't touch the outline, so there is nothing to change
+  if (parts.length === 1 && parts[0] === outline) {
+    return { pieces: [] };
+  }
+
+  if (parts.length === 0) {
+    destroyAsteroid(asteroid, state, destroyExplosionMultiplier);
+    return { pieces: [], didDrill: true };
+  }
+
+  const lumps = parts
+    .map(part => removeCloseCorners(part))
+    .filter(part => part.length >= 3)
+    .sort((a, b) => Math.abs(getSignedArea(b)) - Math.abs(getSignedArea(a)));
+  if (lumps.length === 0) {
+    destroyAsteroid(asteroid, state, destroyExplosionMultiplier);
+    return { pieces: [], didDrill: true };
+  }
+
+  const pieces: Asteroid[] = [];
+  for (const lump of lumps.slice(1)) {
+    if (Math.abs(getSignedArea(lump)) < CARVE_MIN_LUMP_AREA) {
+      continue;
+    }
+
+    const piece = createAsteroidPiece(asteroid, lump);
+    if (piece) {
+      asteroid.sizeLevel++;
+      delete asteroid.data.christmasLights;
+
+      pieces.push(piece);
+      state.asteroids.push(piece);
+
+      pushAsteroid(
+        piece,
+        state,
+        between(CARVED_ASTEROID_MIN_SPEED, CARVED_ASTEROID_MAX_SPEED, { floor: false }),
+        Math.atan2(piece.y - asteroid.y, piece.x - asteroid.x)
+      );
+    }
+  }
+
+  setOutline(asteroid, lumps[0]);
+
+  return { pieces, didDrill: true };
+}
+
+/** A rough circle: corners all the way round, each a little nearer or farther than the radius. */
+function createRoughBlob(x: number, y: number, radius: number): Point[] {
+  const turn = between(0, Math.PI * 2, { floor: false });
+
+  return Array.from({ length: CARVE_BLOB_VERTICES }, (_, i) => {
+    const angle = turn + (i / CARVE_BLOB_VERTICES) * Math.PI * 2;
+    const reach = radius * (1 + between(-CARVE_ROUGHNESS, CARVE_ROUGHNESS, { floor: false }));
+    return [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach] as Point;
+  });
+}
+
+/** An outline without the corners that are almost on top of the one before. */
+function removeCloseCorners(points: readonly Point[]): Point[] {
+  const kept: Point[] = [];
+
+  for (const point of points) {
+    const last = kept[kept.length - 1];
+    if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) >= CARVE_MIN_VERTEX_SPACING) {
+      kept.push(point);
+    }
+  }
+
+  while (
+    kept.length > 3 &&
+    Math.hypot(kept[0][0] - kept[kept.length - 1][0], kept[0][1] - kept[kept.length - 1][1]) < CARVE_MIN_VERTEX_SPACING
+  ) {
+    kept.pop();
+  }
+
+  return kept;
+}
+
+/** Gives the asteroid the outline `worldPolygon` (in game coordinates), and drops the craters that are no longer on rock. */
+function setOutline(asteroid: Asteroid, worldPolygon: readonly Point[]): void {
+  const cos = Math.cos(-asteroid.hitbox.angle);
+  const sin = Math.sin(-asteroid.hitbox.angle);
+
+  asteroid.hitbox.shape = worldPolygon.map(([x, y]) => {
+    const dx = (x - asteroid.x) / asteroid.r;
+    const dy = (y - asteroid.y) / asteroid.r;
+    return [dx * cos - dy * sin, dx * sin + dy * cos] as Point;
+  });
+  asteroid.hitbox.rotatedScaledShape = rotateAndScalePolygon(asteroid.hitbox.shape, asteroid.hitbox.angle, asteroid.r);
 }

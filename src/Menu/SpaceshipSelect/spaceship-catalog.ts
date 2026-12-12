@@ -122,7 +122,7 @@ const SPACESHIP_DESCRIPTIONS: Record<
     },
     abilities: [
       {
-        shortDescription: `Deploys a drone that destroys the first ${abilityGlobalConstants[AbilityClass.MINER].q.droneDurability} asteroids touches it.`,
+        shortDescription: `Deploys a drone that destroys the first ${abilityGlobalConstants[AbilityClass.MINER].q.droneDurability} asteroids that touch it.`,
         longDescription: [
           `Deploys a miner drone that is hovering in place, but destroying non-Iron asteroids touched. It has a durability of ${abilityGlobalConstants[AbilityClass.MINER].q.droneDurability}, and loses one for each asteroid destroyed.`,
           'The drone, similarly to the Miner, is immune to ice shards and asteroids cut 2 times.',
@@ -140,10 +140,11 @@ const SPACESHIP_DESCRIPTIONS: Record<
       },
       {
         shortDescription:
-          "Turns a nearby drone's drill mode on. The drone then starts flying upwards, drilling in any asteroid it touches, destroying it if it reaches its center and pushing back nearby asteroids.",
+          "Turns a nearby drone's drill mode on. The drone then starts flying upwards, drilling a tunnel in any asteroid it touches, destroying it if it reaches its center and pushing back nearby asteroids.",
         longDescription: [
-          "Turns a nearby drone's drill mode on. The drone then starts flying upwards, slowly drilling in any asteroid it touches, destroying it if it reaches the asteroid's center and pushing back nearby asteroids. If it goes past the asteroid's center, it leaves the rock on the other side, leaving it cut in 2 parts, and continues flying upwards.",
+          "Turns a nearby drone's drill mode on. The drone then starts flying upwards, slowly drilling a tunnel in any asteroid it touches, destroying it if it reaches the asteroid's center and pushing back nearby asteroids. If it goes past the asteroid's center, it leaves the rock on the other side, leaving it cut in 2 parts, and continues flying upwards.",
           'Drones can drill into Iron asteroids, but they cannot destroy them at their center, they just continue drilling.',
+          'A drone can drill into any number of overlapping asteroids at the same time.',
           `Drilling drones can also use ${abilityProfiles[AbilityClass.MINER].q.name} as long as they still have a charge.`,
           'Drilling drones have infinite durability, but after some time they leave the screen at the top, losing signal from the Miner and getting never to be seen again.'
         ]

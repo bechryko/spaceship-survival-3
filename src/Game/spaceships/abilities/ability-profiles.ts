@@ -190,7 +190,9 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
             durability: constants.droneDurability,
             isCharged: true,
             isDrilling: false,
-            drilled: new WeakSet()
+            timeSinceLastDrill: Infinity,
+            drillTargets: [],
+            drilledBefore: new WeakSet()
           },
           state
         );

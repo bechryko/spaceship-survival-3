@@ -13,6 +13,7 @@ export interface MinerDrone {
   durability: number;
   isCharged: boolean;
   isDrilling: boolean;
-  drillTarget?: Asteroid;
-  drilled: WeakSet<Asteroid>;
+  timeSinceLastDrill: number;
+  drillTargets: Asteroid[];
+  drilledBefore: WeakSet<Asteroid>;
 }

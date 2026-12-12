@@ -1,10 +1,9 @@
-import { type Asteroid, getAsteroidPolygon } from 'spaceship-survival-3/Game/asteroids';
+import { type Asteroid, cutAsteroid, getAsteroidPolygon } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import type { Point } from 'spaceship-survival-3/Game/models';
 import { getDistanceToPath, getEntryFraction } from 'spaceship-survival-3/Game/utils';
 import { entityGlobalConstants } from '../entity-global-constants';
-import { cutAsteroid } from './asteroid-cutting';
 import type { ParticleBeam } from './particle-beam-entity';
 
 /** How far outside the screen a beam can be before it is gone. */

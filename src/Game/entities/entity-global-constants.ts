@@ -30,6 +30,9 @@ export const entityGlobalConstants = {
     angle: Math.PI / 3,
     scanSpeed: 1.33
   },
+  minerDrone: {
+    drillStopTime: 0.1
+  },
   particleBeam: {
     speed: 3000
   }

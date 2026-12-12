@@ -1,5 +1,6 @@
 import { AbilityClass, abilityGlobalConstants, spaceshipGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import { hash, withAlpha } from 'spaceship-survival-3/Game/utils';
+import { entityGlobalConstants } from '../entity-global-constants';
 import { MinerDrone } from './miner-drone-entity';
 
 const MINER_DRONE_DEPLOY_TIME = 0.35; // seconds of the animation as it is dropped off
@@ -34,7 +35,7 @@ export function drawMinerDrone(ctx: CanvasRenderingContext2D, drone: MinerDrone)
   }
 
   // The flame that pushes a drilling drone up, behind it
-  if (drone.isDrilling && !drone.drillTarget) {
+  if (drone.isDrilling) {
     const length = 20 + 8 * Math.sin(drone.age * 45);
     const flame = ctx.createLinearGradient(0, r * 0.6, 0, r * 0.6 + length);
     flame.addColorStop(0, 'rgba(255, 240, 180, 0.95)');
@@ -50,7 +51,7 @@ export function drawMinerDrone(ctx: CanvasRenderingContext2D, drone: MinerDrone)
   }
 
   // Sparks and dust thrown off the front while it bores into an asteroid
-  if (drone.drillTarget) {
+  if (drone.timeSinceLastDrill < entityGlobalConstants.minerDrone.drillStopTime) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 14; i++) {
