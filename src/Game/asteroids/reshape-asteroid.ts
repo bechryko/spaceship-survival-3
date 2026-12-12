@@ -1,5 +1,6 @@
 import {
   Asteroid,
+  AsteroidData,
   asteroidGlobalConstants,
   AsteroidType,
   destroyAsteroid,
@@ -213,17 +214,26 @@ export function createAsteroidPiece(parent: Asteroid, worldPolygon: readonly Poi
     ([x, y]) => [(x / r) * cos - (y / r) * sin, (x / r) * sin + (y / r) * cos] as const
   );
 
-  const data = { ...parent.data };
+  const data: AsteroidData = JSON.parse(JSON.stringify(parent.data));
   delete data.christmasLights;
-  if (data.activity) {
-    data.activity = initAsteroidActivity();
-  }
   if (data.iceShardBreakOffTimer) {
     data.iceShardBreakOffTimer = between(
       asteroidGlobalConstants.iceAsteroid.minBreakOffTime,
       asteroidGlobalConstants.iceAsteroid.maxBreakOffTime,
       { floor: false }
     );
+  }
+  if (data.activity) {
+    data.activity = initAsteroidActivity();
+  }
+  if (data.opalState?.veins) {
+    data.opalState.veins = data.opalState.veins.map(vein => ({
+      ...vein,
+      x1: vein.x1 + dx,
+      y1: vein.y1 + dy,
+      x2: vein.x2 + dx,
+      y2: vein.y2 + dy
+    }));
   }
 
   const piece: Asteroid = {
