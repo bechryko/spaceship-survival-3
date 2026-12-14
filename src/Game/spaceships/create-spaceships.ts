@@ -45,6 +45,10 @@ export function createSpaceships(
       y: GAME_HEIGHT - 70,
       speed: speedLevelMap[abilityClassProfile.speedLevel],
       velocityHorizontal: 0,
+      cargo: {
+        platinum: 0,
+        biomass: 0
+      },
       effects: [],
       abilities: {
         profile: abilityProfiles[abilityClass],

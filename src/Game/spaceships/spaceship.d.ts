@@ -10,8 +10,9 @@ export interface Spaceship {
   y: number;
   speed: number;
   velocityHorizontal: number;
-  cargo?: {
+  cargo: {
     platinum: number;
+    biomass: number;
   };
   effects: SpaceshipEffect[];
   abilities: SpaceshipAbilities;

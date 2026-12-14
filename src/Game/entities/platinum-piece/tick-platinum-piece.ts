@@ -1,6 +1,6 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { addToCargo, getSpaceshipPolygon } from 'spaceship-survival-3/Game/spaceships';
+import { getSpaceshipPolygon } from 'spaceship-survival-3/Game/spaceships';
 import { entityGlobalConstants } from '../entity-global-constants';
 import { isPolygonTouchingCircle } from '../hit-tests';
 import type { PlatinumPiece } from './platinum-piece-entity';
@@ -21,7 +21,7 @@ export function tickPlatinumPiece(piece: PlatinumPiece, state: GameState, deltaT
         r: piece.weight * entityGlobalConstants.platinumPiece.weightSizeMultiplier
       })
     ) {
-      addToCargo(player, 'platinum', piece.weight);
+      player.cargo.platinum += piece.weight;
       piece.active = false;
       return;
     }

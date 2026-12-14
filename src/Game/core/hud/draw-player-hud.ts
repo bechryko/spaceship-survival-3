@@ -1,8 +1,13 @@
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { Spaceship, SpaceshipAbilityType, specialAbilityProfiles } from 'spaceship-survival-3/Game/spaceships';
+import {
+  getCargoWeight,
+  type Spaceship,
+  SpaceshipAbilityType,
+  specialAbilityProfiles
+} from 'spaceship-survival-3/Game/spaceships';
 import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
-import { GameState } from '../game-state';
+import type { GameState } from '../game-state';
 import { drawKnowledgeBookHUDIcon, drawStorageHUDIcon } from './draw-hud-icons';
 import { setHUDFont } from './hud-drawing-utils';
 
@@ -15,11 +20,31 @@ interface AbilityHudSlot {
   disabled?: boolean;
 }
 
-const ABILITY_HUD_TOP_MARGIN = 5;
-const ABILITY_HUD_X_MARGIN = 10;
-const ABILITY_HUD_PLAYER_INDICATOR_OFFSET = 7;
+// ---------- The panel: one big glass panel for each player ----------
+const HUD_MARGIN_X = 10;
+const HUD_MARGIN_TOP = 8;
+const HUD_PADDING = 10;
+const HUD_BORDER_RADIUS = 16;
+const HUD_FILL_COLOR = 'rgba(14, 20, 44, 0.5)'; // keeps it readable over bright parts of the background
+const HUD_GLASS_TOP_COLOR = 'rgba(255, 255, 255, 0.14)';
+const HUD_GLASS_BOTTOM_COLOR = 'rgba(255, 255, 255, 0.04)';
+const HUD_BORDER_COLOR = 'rgba(255, 255, 255, 0.2)';
+const HUD_HIGHLIGHT_COLOR = 'rgba(255, 255, 255, 0.28)'; // the thin light line along the inside of the top edge
+const HUD_SHADOW_COLOR = 'rgba(0, 0, 0, 0.35)';
+const HUD_SHADOW_BLUR = 16;
+const HUD_SHADOW_OFFSET_Y = 5;
+const HUD_DIVIDER_COLOR = 'rgba(255, 255, 255, 0.14)';
+const HUD_SECTION_GAP = 12; // between the abilities and the divider, and between the divider and the indicators
+
+/** The player's color: a bar along the top edge of the panel, with a soft glow. */
+const HUD_ACCENT_HEIGHT = 3;
+const HUD_ACCENT_INSET = 24; // from each end of the top edge
+const HUD_ACCENT_GLOW_BLUR = 8;
+const HUD_ACCENT_GLOW_ALPHA = 0.8;
+
+// ---------- The ability slots ----------
 const ABILITY_HUD_SLOT_SIZE = 44;
-const ABILITY_HUD_SLOT_GAP = 15;
+const ABILITY_HUD_SLOT_GAP = 12;
 const ABILITY_HUD_SLOT_BORDER_RADIUS = 10;
 const ABILITY_HUD_SLOT_DEFAULT_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.1)';
 const ABILITY_HUD_SLOT_ACTIVE_BACKGROUND_COLOR = 'rgba(255, 77, 109, 0.35)';
@@ -45,232 +70,339 @@ const ABILITY_HUD_MISSING_ICON_MARGIN = 8;
 const ABILITY_HUD_MISSING_ICON_COLOR = '#914848';
 const ABILITY_HUD_MISSING_ICON_WIDTH = 3;
 
-const ABILITY_HUD_ICONS_TOP_MARGIN = 8;
-const ABILITY_HUD_ICONS_WIDTH = 24;
-const ABILITY_HUD_ICONS_HEIGHT = 17;
-const ABILITY_HUD_ICONS_TEXT_GAP = 4;
-const ABILITY_HUD_ICONS_TEXT_WEIGHT = 700;
-const ABILITY_HUD_ICONS_TEXT_SIZE = 14;
+// ---------- The indicators next to the abilities: knowledge and cargo ----------
+const INDICATOR_WIDTH = 100; // fixed, so the panel doesn't change size as the numbers do
+const INDICATOR_GAP = 8; // between the two
+const INDICATOR_PADDING = 9;
+const INDICATOR_BORDER_RADIUS = 10;
+const INDICATOR_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.06)';
+const INDICATOR_BORDER_COLOR = 'rgba(255, 255, 255, 0.12)';
+const INDICATOR_ICON_WIDTH = 24;
+const INDICATOR_ICON_HEIGHT = 17;
+const INDICATOR_ICON_TEXT_GAP = 6;
+const INDICATOR_TEXT_WEIGHT = 700;
+const INDICATOR_TEXT_SIZE = 14;
+const INDICATOR_TEXT_COLOR = '#e8f1f2';
+const INDICATOR_EMPTY_TEXT_COLOR = 'rgba(232, 241, 242, 0.45)'; // when there is nothing (0)
+const INDICATOR_EMPTY_ICON_ALPHA = 0.5;
 
 export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: GameState): void {
-  const { index, abilities } = player;
+  const isFirstPlayer = player.index === 0;
+  const slots = getAbilitySlots(player, state);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // How many lines the names under the slots take decides how tall everything is
+  setHUDFont(ctx, ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT, ABILITY_HUD_SLOT_NAME_TEXT_SIZE);
+  const labelLines = slots.map(slot =>
+    slot ? splitIntoLines(ctx, slot.label, ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_GAP / 2) : null
+  );
+  const nameLines = Math.max(
+    1,
+    ...labelLines.map(lines => (lines === null ? 1 : (lines.match(/\n/g) ?? []).length + 1))
+  );
+
+  const abilitiesWidth = slots.length * ABILITY_HUD_SLOT_SIZE + (slots.length - 1) * ABILITY_HUD_SLOT_GAP;
+  const contentHeight =
+    ABILITY_HUD_SLOT_SIZE +
+    ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN +
+    (nameLines - 1) * ABILITY_HUD_SLOT_NAME_LINE_HEIGHT +
+    ABILITY_HUD_SLOT_NAME_TEXT_SIZE / 2;
+
+  const panelWidth = HUD_PADDING + abilitiesWidth + HUD_SECTION_GAP * 2 + INDICATOR_WIDTH + HUD_PADDING;
+  const panelHeight = HUD_ACCENT_HEIGHT + HUD_PADDING + contentHeight + HUD_PADDING;
+  const panelX = isFirstPlayer ? HUD_MARGIN_X : GAME_WIDTH - HUD_MARGIN_X - panelWidth;
+  const panelY = HUD_MARGIN_TOP;
+  const contentTop = panelY + HUD_ACCENT_HEIGHT + HUD_PADDING;
+
+  const abilitiesX = isFirstPlayer ? panelX + HUD_PADDING : panelX + panelWidth - HUD_PADDING - abilitiesWidth;
+  const indicatorsX = isFirstPlayer ? abilitiesX + abilitiesWidth + HUD_SECTION_GAP * 2 : panelX + HUD_PADDING;
+  const dividerX = isFirstPlayer
+    ? abilitiesX + abilitiesWidth + HUD_SECTION_GAP
+    : indicatorsX + INDICATOR_WIDTH + HUD_SECTION_GAP;
+
+  drawGlassPanel(ctx, panelX, panelY, panelWidth, panelHeight, player.color);
+
+  slots.forEach((slot, i) => {
+    drawAbilitySlot(
+      ctx,
+      slot,
+      labelLines[i],
+      abilitiesX + i * (ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_GAP),
+      contentTop
+    );
+  });
+
+  ctx.beginPath();
+  ctx.moveTo(dividerX, contentTop + 2);
+  ctx.lineTo(dividerX, contentTop + contentHeight - 2);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = HUD_DIVIDER_COLOR;
+  ctx.stroke();
+
+  // The two indicators
+  const indicatorHeight = (contentHeight - INDICATOR_GAP) / 2;
+  const cargoWeight = getCargoWeight(player);
+
+  drawIndicator(
+    ctx,
+    indicatorsX,
+    contentTop,
+    indicatorHeight,
+    String(player.asteroidKnowledge),
+    player.asteroidKnowledge <= 0,
+    (cx, cy) => drawKnowledgeBookHUDIcon(ctx, cx, cy, INDICATOR_ICON_WIDTH, INDICATOR_ICON_HEIGHT, player.color)
+  );
+  drawIndicator(
+    ctx,
+    indicatorsX,
+    contentTop + indicatorHeight + INDICATOR_GAP,
+    indicatorHeight,
+    `${Math.floor(cargoWeight)} kg`,
+    cargoWeight < 1,
+    (cx, cy) => drawStorageHUDIcon(ctx, cx, cy, INDICATOR_ICON_WIDTH, INDICATOR_ICON_HEIGHT, player.color)
+  );
+
+  ctx.restore();
+}
+
+/** The four slots: Q, W, E, and the special ability on R, or nothing if the player has none. */
+function getAbilitySlots(player: Spaceship, state: GameState): Array<AbilityHudSlot | null> {
+  const { abilities } = player;
   const slots: Array<AbilityHudSlot | null> = [
-    {
-      key: displayKeyCode(abilities.q.key),
-      label: abilities.profile.q.name,
-      remaining: abilities.q.cooldownTimer,
-      total: abilities.profile.q.cooldown * state.cooldownMultiplier,
-      active: abilities.q.activeTimer,
-      disabled:
-        (!player.alive && player.abilities.profile.q.type === SpaceshipAbilityType.EQUIPMENT) ||
-        player.abilities.profile.q.isDisabled?.(player, state)
-    },
-    {
-      key: displayKeyCode(abilities.w.key),
-      label: abilities.profile.w.name,
-      remaining: abilities.w.cooldownTimer,
-      total: abilities.profile.w.cooldown * state.cooldownMultiplier,
-      active: abilities.w.activeTimer,
-      disabled:
-        (!player.alive && player.abilities.profile.w.type === SpaceshipAbilityType.EQUIPMENT) ||
-        player.abilities.profile.w.isDisabled?.(player, state)
-    },
-    {
-      key: displayKeyCode(abilities.e.key),
-      label: abilities.profile.e.name,
-      remaining: abilities.e.cooldownTimer,
-      total: abilities.profile.e.cooldown * state.cooldownMultiplier,
-      active: abilities.e.activeTimer,
-      disabled:
-        (!player.alive && player.abilities.profile.e.type === SpaceshipAbilityType.EQUIPMENT) ||
-        player.abilities.profile.e.isDisabled?.(player, state)
-    }
+    getAbilitySlot(player, state, 'q'),
+    getAbilitySlot(player, state, 'w'),
+    getAbilitySlot(player, state, 'e')
   ];
-  if (player.abilities.specialProfile) {
+
+  if (abilities.specialProfile) {
     slots.push({
       key: displayKeyCode(abilities.r.key),
-      label: specialAbilityProfiles[player.abilities.special!].name,
+      label: specialAbilityProfiles[abilities.special!].name,
       remaining: abilities.r.cooldownTimer,
-      total: player.abilities.specialProfile.cooldown * state.cooldownMultiplier,
+      total: abilities.specialProfile.cooldown * state.cooldownMultiplier,
       active: abilities.r.activeTimer,
       disabled:
-        (!player.alive && player.abilities.specialProfile!.type === SpaceshipAbilityType.EQUIPMENT) ||
-        player.abilities.specialProfile!.isDisabled?.(player, state)
+        (!player.alive && abilities.specialProfile.type === SpaceshipAbilityType.EQUIPMENT) ||
+        abilities.specialProfile.isDisabled?.(player, state)
     });
   } else {
     slots.push(null);
   }
 
-  const totalWidth = slots.length * ABILITY_HUD_SLOT_SIZE + (slots.length - 1) * ABILITY_HUD_SLOT_GAP;
-  const hudX = index === 0 ? ABILITY_HUD_X_MARGIN : GAME_WIDTH - ABILITY_HUD_X_MARGIN - totalWidth;
+  return slots;
+}
 
+/** The slot of one of the three abilities every ship has. */
+function getAbilitySlot(player: Spaceship, state: GameState, ability: 'q' | 'w' | 'e'): AbilityHudSlot {
+  const { abilities } = player;
+  const profile = abilities.profile[ability];
+
+  return {
+    key: displayKeyCode(abilities[ability].key),
+    label: profile.name,
+    remaining: abilities[ability].cooldownTimer,
+    total: profile.cooldown * state.cooldownMultiplier,
+    active: abilities[ability].activeTimer,
+    disabled: (!player.alive && profile.type === SpaceshipAbilityType.EQUIPMENT) || profile.isDisabled?.(player, state)
+  };
+}
+
+/** The big glass panel: a dark tint so it can be read over anything, a glass shine, a thin light border and a highlight along the top. */
+function drawGlassPanel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  accentColor: string
+): void {
   ctx.save();
 
-  // Player indicator: a thin bar above the slots with the player color
-  ctx.fillStyle = player.color;
   ctx.beginPath();
-  ctx.roundRect(hudX, ABILITY_HUD_TOP_MARGIN, totalWidth, 3, 1.5);
+  ctx.roundRect(x, y, width, height, HUD_BORDER_RADIUS);
+
+  // The shadow is cast by the tint, so the glass on top of it can be see-through
+  ctx.shadowColor = HUD_SHADOW_COLOR;
+  ctx.shadowBlur = HUD_SHADOW_BLUR;
+  ctx.shadowOffsetY = HUD_SHADOW_OFFSET_Y;
+  ctx.fillStyle = HUD_FILL_COLOR;
   ctx.fill();
 
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'transparent';
+  const glass = ctx.createLinearGradient(x, y, x + width * 0.4, y + height);
+  glass.addColorStop(0, HUD_GLASS_TOP_COLOR);
+  glass.addColorStop(1, HUD_GLASS_BOTTOM_COLOR);
+  ctx.fillStyle = glass;
+  ctx.fill();
 
-  const totalTopMargin = ABILITY_HUD_TOP_MARGIN + ABILITY_HUD_PLAYER_INDICATOR_OFFSET;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = HUD_BORDER_COLOR;
+  ctx.stroke();
 
-  slots.forEach((slot, i) => {
-    const x = hudX + i * (ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_GAP);
-    const cx = x + ABILITY_HUD_SLOT_SIZE / 2;
-    const cy = totalTopMargin + ABILITY_HUD_SLOT_SIZE / 2;
-    const isActive = slot ? slot.active > 0 : false;
-    const isCoolingDown = slot ? slot.remaining > 0 && !isActive : false;
-    const isDisabled = slot ? slot.disabled && !isCoolingDown : true;
+  // The light line just inside the top edge
+  ctx.beginPath();
+  ctx.moveTo(x + HUD_BORDER_RADIUS, y + 1.5);
+  ctx.lineTo(x + width - HUD_BORDER_RADIUS, y + 1.5);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = HUD_HIGHLIGHT_COLOR;
+  ctx.stroke();
 
-    // Glass background
-    ctx.beginPath();
-    ctx.roundRect(x, totalTopMargin, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_BORDER_RADIUS);
-    ctx.fillStyle = isDisabled
-      ? ABILITY_HUD_SLOT_DISABLED_BACKGROUND_COLOR
-      : isActive
-        ? ABILITY_HUD_SLOT_ACTIVE_BACKGROUND_COLOR
-        : ABILITY_HUD_SLOT_DEFAULT_BACKGROUND_COLOR;
-    ctx.fill();
-
-    // Cooldown sweep
-    if (slot && isCoolingDown && slot.total) {
-      ctx.save();
-
-      ctx.clip();
-      const start = -Math.PI / 2;
-      ctx.fillStyle = ABILITY_HUD_SLOT_COOLDOWN_OVERLAY_COLOR;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, ABILITY_HUD_SLOT_SIZE, start, start + Math.PI * 2 * (slot.remaining / slot.total));
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    // Border: bright when ready or active, faint while cooling down or when disabled
-    ctx.beginPath();
-    ctx.roundRect(x, totalTopMargin, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_BORDER_RADIUS);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = isDisabled
-      ? ABILITY_HUD_SLOT_DISABLED_BORDER_COLOR
-      : isActive
-        ? ABILITY_HUD_SLOT_ACTIVE_BORDER_COLOR
-        : isCoolingDown
-          ? ABILITY_HUD_SLOT_COOLDOWN_BORDER_COLOR
-          : ABILITY_HUD_SLOT_READY_BORDER_COLOR;
-    ctx.stroke();
-
-    if (slot) {
-      // Centre text: key when ready, seconds left while cooling down or active
-      ctx.fillStyle = isDisabled
-        ? ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR
-        : isActive
-          ? ABILITY_HUD_SLOT_ACTIVE_TEXT_COLOR
-          : isCoolingDown
-            ? ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR
-            : ABILITY_HUD_SLOT_READY_TEXT_COLOR;
-      setHUDFont(ctx, ABILITY_HUD_SLOT_TEXT_WEIGHT, ABILITY_HUD_SLOT_TEXT_SIZE);
-      const timeText = isActive ? slot.active.toFixed(1) : isCoolingDown ? String(Math.ceil(slot.remaining)) : slot.key;
-      ctx.fillText(timeText.replaceAll(String(Infinity), '∞'), cx, cy + 1);
-
-      // Small ability name under the slot
-      ctx.fillStyle = isDisabled ? ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR : ABILITY_HUD_SLOT_NAME_TEXT_COLOR;
-      setHUDFont(ctx, ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT, ABILITY_HUD_SLOT_NAME_TEXT_SIZE);
-      fillMultilineText(
-        ctx,
-        splitIntoLines(ctx, slot.label, ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_GAP / 2),
-        cx,
-        totalTopMargin + ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN,
-        { lineHeight: ABILITY_HUD_SLOT_NAME_LINE_HEIGHT }
-      );
-    } else {
-      // X if there is no ability
-      ctx.save();
-
-      ctx.beginPath();
-      ctx.moveTo(x + ABILITY_HUD_MISSING_ICON_MARGIN, totalTopMargin + ABILITY_HUD_MISSING_ICON_MARGIN);
-      ctx.lineTo(
-        x - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE,
-        totalTopMargin - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE
-      );
-      ctx.moveTo(
-        x - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE,
-        totalTopMargin + ABILITY_HUD_MISSING_ICON_MARGIN
-      );
-      ctx.lineTo(
-        x + ABILITY_HUD_MISSING_ICON_MARGIN,
-        totalTopMargin - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE
-      );
-
-      ctx.lineCap = 'round';
-      ctx.lineWidth = ABILITY_HUD_MISSING_ICON_WIDTH;
-      ctx.strokeStyle = ABILITY_HUD_MISSING_ICON_COLOR;
-      ctx.stroke();
-
-      ctx.restore();
-    }
-  });
-
-  const nameLines = Math.max(...slots.map(slot => (slot ? slot.label.split(' ').length : 0)));
-  const namesBottom =
-    totalTopMargin +
-    ABILITY_HUD_SLOT_SIZE +
-    ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN +
-    (nameLines - 1) * ABILITY_HUD_SLOT_NAME_LINE_HEIGHT +
-    ABILITY_HUD_SLOT_NAME_TEXT_SIZE / 2;
-  const iconLineCy = namesBottom + ABILITY_HUD_ICONS_TOP_MARGIN + ABILITY_HUD_ICONS_HEIGHT / 2;
-
-  if (player.asteroidKnowledge > 0) {
-    ctx.save();
-
-    const countText = String(player.asteroidKnowledge);
-    setHUDFont(ctx, ABILITY_HUD_ICONS_TEXT_WEIGHT, ABILITY_HUD_ICONS_TEXT_SIZE);
-    const groupWidth = ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP + ctx.measureText(countText).width;
-    const groupLeft = hudX + totalWidth / 2 - groupWidth / 2;
-
-    drawKnowledgeBookHUDIcon(
-      ctx,
-      groupLeft + ABILITY_HUD_ICONS_WIDTH / 2,
-      iconLineCy,
-      ABILITY_HUD_ICONS_WIDTH,
-      ABILITY_HUD_ICONS_HEIGHT,
-      player.color
-    );
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = ABILITY_HUD_SLOT_READY_TEXT_COLOR;
-    ctx.fillText(countText, groupLeft + ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP, iconLineCy + 1);
-
-    ctx.restore();
-  }
-
-  if (player.cargo) {
-    const countText = `${player.cargo.platinum} kg`;
-    setHUDFont(ctx, ABILITY_HUD_ICONS_TEXT_WEIGHT, ABILITY_HUD_ICONS_TEXT_SIZE);
-    const groupWidth = ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP + ctx.measureText(countText).width;
-    const groupLeft = hudX + totalWidth - groupWidth;
-
-    ctx.save();
-
-    drawStorageHUDIcon(
-      ctx,
-      groupLeft + ABILITY_HUD_ICONS_WIDTH / 2,
-      iconLineCy,
-      ABILITY_HUD_ICONS_WIDTH,
-      ABILITY_HUD_ICONS_HEIGHT,
-      player.color
-    );
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = ABILITY_HUD_SLOT_READY_TEXT_COLOR;
-    ctx.fillText(countText, groupLeft + ABILITY_HUD_ICONS_WIDTH + ABILITY_HUD_ICONS_TEXT_GAP, iconLineCy + 1);
-
-    ctx.restore();
-  }
+  // The player's color: a bar along the top, glowing a little
+  ctx.shadowColor = accentColor;
+  ctx.shadowBlur = HUD_ACCENT_GLOW_BLUR;
+  ctx.globalAlpha = HUD_ACCENT_GLOW_ALPHA;
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.roundRect(x + HUD_ACCENT_INSET, y, width - HUD_ACCENT_INSET * 2, HUD_ACCENT_HEIGHT, HUD_ACCENT_HEIGHT / 2);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.roundRect(x + HUD_ACCENT_INSET, y, width - HUD_ACCENT_INSET * 2, HUD_ACCENT_HEIGHT, HUD_ACCENT_HEIGHT / 2);
+  ctx.fill();
 
   ctx.restore();
+}
+
+/** One ability slot with its key, its cooldown or active time, and its name below. */
+function drawAbilitySlot(
+  ctx: CanvasRenderingContext2D,
+  slot: AbilityHudSlot | null,
+  labelLines: string | null,
+  x: number,
+  top: number
+): void {
+  const cx = x + ABILITY_HUD_SLOT_SIZE / 2;
+  const cy = top + ABILITY_HUD_SLOT_SIZE / 2;
+  const isActive = slot ? slot.active > 0 : false;
+  const isCoolingDown = slot ? slot.remaining > 0 && !isActive : false;
+  const isDisabled = slot ? slot.disabled && !isCoolingDown : true;
+
+  // Glass background
+  ctx.beginPath();
+  ctx.roundRect(x, top, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_BORDER_RADIUS);
+  ctx.fillStyle = isDisabled
+    ? ABILITY_HUD_SLOT_DISABLED_BACKGROUND_COLOR
+    : isActive
+      ? ABILITY_HUD_SLOT_ACTIVE_BACKGROUND_COLOR
+      : ABILITY_HUD_SLOT_DEFAULT_BACKGROUND_COLOR;
+  ctx.fill();
+
+  // Cooldown sweep
+  if (slot && isCoolingDown && slot.total) {
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.roundRect(x, top, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_BORDER_RADIUS);
+    ctx.clip();
+    const start = -Math.PI / 2;
+    ctx.fillStyle = ABILITY_HUD_SLOT_COOLDOWN_OVERLAY_COLOR;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, ABILITY_HUD_SLOT_SIZE, start, start + Math.PI * 2 * (slot.remaining / slot.total));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Border: bright when ready or active, faint while cooling down or when disabled
+  ctx.beginPath();
+  ctx.roundRect(x, top, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_SIZE, ABILITY_HUD_SLOT_BORDER_RADIUS);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = isDisabled
+    ? ABILITY_HUD_SLOT_DISABLED_BORDER_COLOR
+    : isActive
+      ? ABILITY_HUD_SLOT_ACTIVE_BORDER_COLOR
+      : isCoolingDown
+        ? ABILITY_HUD_SLOT_COOLDOWN_BORDER_COLOR
+        : ABILITY_HUD_SLOT_READY_BORDER_COLOR;
+  ctx.stroke();
+
+  if (slot) {
+    // Centre text: key when ready, seconds left while cooling down or active
+    ctx.fillStyle = isDisabled
+      ? ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR
+      : isActive
+        ? ABILITY_HUD_SLOT_ACTIVE_TEXT_COLOR
+        : isCoolingDown
+          ? ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR
+          : ABILITY_HUD_SLOT_READY_TEXT_COLOR;
+    setHUDFont(ctx, ABILITY_HUD_SLOT_TEXT_WEIGHT, ABILITY_HUD_SLOT_TEXT_SIZE);
+    const timeText = isActive ? slot.active.toFixed(1) : isCoolingDown ? String(Math.ceil(slot.remaining)) : slot.key;
+    ctx.fillText(timeText.replaceAll(String(Infinity), '∞'), cx, cy + 1);
+
+    // Small ability name under the slot
+    ctx.fillStyle = isDisabled ? ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR : ABILITY_HUD_SLOT_NAME_TEXT_COLOR;
+    setHUDFont(ctx, ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT, ABILITY_HUD_SLOT_NAME_TEXT_SIZE);
+    fillMultilineText(ctx, labelLines!, cx, top + ABILITY_HUD_SLOT_SIZE + ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN, {
+      lineHeight: ABILITY_HUD_SLOT_NAME_LINE_HEIGHT
+    });
+  } else {
+    // X if there is no ability
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.moveTo(x + ABILITY_HUD_MISSING_ICON_MARGIN, top + ABILITY_HUD_MISSING_ICON_MARGIN);
+    ctx.lineTo(
+      x - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE,
+      top - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE
+    );
+    ctx.moveTo(x - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE, top + ABILITY_HUD_MISSING_ICON_MARGIN);
+    ctx.lineTo(x + ABILITY_HUD_MISSING_ICON_MARGIN, top - ABILITY_HUD_MISSING_ICON_MARGIN + ABILITY_HUD_SLOT_SIZE);
+
+    ctx.lineCap = 'round';
+    ctx.lineWidth = ABILITY_HUD_MISSING_ICON_WIDTH;
+    ctx.strokeStyle = ABILITY_HUD_MISSING_ICON_COLOR;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+/**
+ * One indicator: a small glass pill with an icon and a value. The icon is drawn by `drawIcon`, which is given the
+ * middle of where the icon goes. With nothing to show (`isEmpty`) it is dimmed, but it is always there.
+ */
+function drawIndicator(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  height: number,
+  text: string,
+  isEmpty: boolean,
+  drawIcon: (iconCenterX: number, iconCenterY: number) => void
+): void {
+  const centerY = y + height / 2;
+
+  ctx.beginPath();
+  ctx.roundRect(x, y, INDICATOR_WIDTH, height, INDICATOR_BORDER_RADIUS);
+  ctx.fillStyle = INDICATOR_BACKGROUND_COLOR;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = INDICATOR_BORDER_COLOR;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.globalAlpha = isEmpty ? INDICATOR_EMPTY_ICON_ALPHA : 1;
+  drawIcon(x + INDICATOR_PADDING + INDICATOR_ICON_WIDTH / 2, centerY);
+  ctx.restore();
+
+  // The value, shrunk if it is too long for the room it has
+  const textLeft = x + INDICATOR_PADDING + INDICATOR_ICON_WIDTH + INDICATOR_ICON_TEXT_GAP;
+  const room = INDICATOR_WIDTH - (textLeft - x) - INDICATOR_PADDING;
+  setHUDFont(ctx, INDICATOR_TEXT_WEIGHT, INDICATOR_TEXT_SIZE);
+  const width = ctx.measureText(text).width;
+  if (width > room) {
+    setHUDFont(ctx, INDICATOR_TEXT_WEIGHT, (INDICATOR_TEXT_SIZE * room) / width);
+  }
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = isEmpty ? INDICATOR_EMPTY_TEXT_COLOR : INDICATOR_TEXT_COLOR;
+  ctx.fillText(text, textLeft, centerY + 1);
+  ctx.textAlign = 'center';
 }
