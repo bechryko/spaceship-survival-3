@@ -5,6 +5,14 @@
     text-align: start;
     padding-left: 6rem;
   }
+
+  .slot svg {
+    --size: 55%;
+
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+  }
 }
 
 .loadout-container {

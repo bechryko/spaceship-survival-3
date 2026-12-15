@@ -121,7 +121,8 @@ export default function CaptainsHandbook() {
                       'blur-background': true,
                       'handbook-slot': group.icons,
                       'handbook-chip': !group.icons,
-                      'asteroid-icon': group.id === 'asteroids'
+                      'asteroid-icon': group.id === 'asteroids',
+                      'spaceship-icon': group.id === 'spaceships'
                     })}
                     aria-label={entry.name}
                     title={entry.name}

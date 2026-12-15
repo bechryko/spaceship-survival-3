@@ -103,10 +103,12 @@
     --size: 85%;
   }
 
-  & svg {
-    position: relative; /* above the hover highlight */
-    width: var(--size, 55%);
-    height: var(--size, 55%);
+  &.spaceship-icon svg {
+    --size: auto;
+
+    position: absolute;
+    aspect-ratio: 1;
+    inset: 0.4rem;
   }
 
   &[aria-pressed='true'] {
@@ -115,6 +117,12 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.25),
       0 0 0 2px rgba(207, 227, 255, 0.35),
       0 0 24px rgba(207, 227, 255, 0.35);
+  }
+
+  svg {
+    position: relative; /* above the hover highlight */
+    width: var(--size, 55%);
+    height: var(--size, 55%);
   }
 
   .active-event-label {

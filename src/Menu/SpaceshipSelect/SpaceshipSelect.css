@@ -335,14 +335,6 @@
     outline-offset: 3px;
   }
 
-  & svg {
-    --size: 55%;
-
-    position: relative;
-    width: var(--size);
-    height: var(--size);
-  }
-
   &[aria-pressed='true'] {
     border-color: rgba(207, 227, 255, 0.9);
     box-shadow:
@@ -350,6 +342,12 @@
       0 0 0 2px rgba(207, 227, 255, 0.35),
       0 0 24px rgba(207, 227, 255, 0.35);
   }
+}
+
+.spaceship-screen .slot svg {
+  position: absolute;
+  inset: 0.6rem;
+  aspect-ratio: 1;
 }
 
 .slot-empty,
