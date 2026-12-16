@@ -1,3 +1,5 @@
+import { lighten, withAlpha } from 'spaceship-survival-3/Game/utils';
+
 const ABILITY_HUD_KNOWLEDGE_OUTLINE_COLOR = 'rgba(0, 0, 0, 0.4)';
 const ABILITY_HUD_KNOWLEDGE_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
 
@@ -197,4 +199,53 @@ function drawBiomassHUDIconLeaf(ctx: CanvasRenderingContext2D, color: string): v
   ctx.strokeStyle = BIOMASS_HUD_ICON_DETAIL_COLOR;
   ctx.stroke();
   ctx.lineWidth = 1;
+}
+
+const LIGHTNING_HUD_ICON_DESIGN_WIDTH = 24;
+const LIGHTNING_HUD_ICON_DESIGN_HEIGHT = 17;
+const LIGHTNING_HUD_ICON_COLOR = '#7b86ff';
+const LIGHTNING_HUD_ICON_OUTLINE_COLOR = '#220062';
+const LIGHTNING_HUD_ICON_HIGHLIGHT_COLOR = '#ffffff';
+const LIGHTNING_HUD_ICON_LIGHT_AMOUNT = 0.45;
+
+export function drawElectricityHUDIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  width: number,
+  height: number
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(width / LIGHTNING_HUD_ICON_DESIGN_WIDTH, height / LIGHTNING_HUD_ICON_DESIGN_HEIGHT);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // The bolt: lighter at the top, the color at the bottom
+  const body = ctx.createLinearGradient(0, -8.2, 0, 8.2);
+  body.addColorStop(0, lighten(LIGHTNING_HUD_ICON_COLOR, LIGHTNING_HUD_ICON_LIGHT_AMOUNT));
+  body.addColorStop(1, LIGHTNING_HUD_ICON_COLOR);
+  ctx.beginPath();
+  ctx.moveTo(3.4, -8.5);
+  ctx.lineTo(-5.2, 1.2);
+  ctx.lineTo(-0.6, 1.2);
+  ctx.lineTo(-3.8, 8.5);
+  ctx.lineTo(5.8, -2.4);
+  ctx.lineTo(1.1, -2.4);
+  ctx.closePath();
+  ctx.fillStyle = body;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = withAlpha(LIGHTNING_HUD_ICON_OUTLINE_COLOR, 0.4);
+  ctx.stroke();
+
+  // A light line along the upper left edge of the bolt
+  ctx.beginPath();
+  ctx.moveTo(2.8, -6.6);
+  ctx.lineTo(-3.4, 0.2);
+  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = withAlpha(LIGHTNING_HUD_ICON_HIGHLIGHT_COLOR, 0.5);
+  ctx.stroke();
+
+  ctx.restore();
 }

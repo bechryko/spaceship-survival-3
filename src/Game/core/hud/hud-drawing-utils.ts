@@ -69,7 +69,6 @@ export function drawKeySlot(
 }
 
 // ---------- The indicators next to the abilities: knowledge and cargo ----------
-export const INDICATOR_WIDTH = 100; // fixed, so the panel doesn't change size as the numbers do
 const INDICATOR_PADDING = 9;
 const INDICATOR_BORDER_RADIUS = 10;
 const INDICATOR_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.06)';
@@ -88,6 +87,7 @@ export function drawIndicator(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
+  width: number,
   height: number,
   text: string,
   isEmpty: boolean,
@@ -96,7 +96,7 @@ export function drawIndicator(
 ): void {
   const centerY = y + height / 2;
 
-  drawGlassPanel(ctx, x + INDICATOR_WIDTH / 2, centerY, INDICATOR_WIDTH, height, text, {
+  drawGlassPanel(ctx, x + width / 2, centerY, width, height, text, {
     drawBorder: isStandalone,
     borderColor: isStandalone ? HUD_BORDER_COLOR : INDICATOR_BORDER_COLOR,
     borderRadius: isStandalone ? OPTIONAL_INDICATORS_BORDER_RADIUS : INDICATOR_BORDER_RADIUS,

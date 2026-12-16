@@ -11,7 +11,12 @@ import {
 import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import type { GameState } from '../game-state';
-import { drawBiomassHUDIcon, drawKnowledgeBookHUDIcon, drawStorageHUDIcon } from './draw-hud-icons';
+import {
+  drawBiomassHUDIcon,
+  drawElectricityHUDIcon,
+  drawKnowledgeBookHUDIcon,
+  drawStorageHUDIcon
+} from './draw-hud-icons';
 import {
   drawIndicator,
   HUD_BORDER_COLOR,
@@ -22,7 +27,6 @@ import {
   HUD_SHADOW_COLOR,
   HUD_SHADOW_OFFSET_Y,
   INDICATOR_ICON_WIDTH,
-  INDICATOR_WIDTH,
   setHUDFont
 } from './hud-drawing-utils';
 
@@ -78,11 +82,13 @@ const ABILITY_HUD_MISSING_ICON_MARGIN = 8;
 const ABILITY_HUD_MISSING_ICON_COLOR = '#914848';
 const ABILITY_HUD_MISSING_ICON_WIDTH = 3;
 
+const INDICATOR_WIDTH = 100;
 const INDICATOR_GAP = 8;
 const INDICATOR_ICON_HEIGHT = 17;
 const OPTIONAL_INDICATORS_TOP_GAP = 10;
 
 interface OptionalIndicator {
+  width?: number;
   isVisible: (player: Spaceship) => boolean;
   getText: (player: Spaceship, state: GameState) => string;
   isEmpty?: (player: Spaceship) => boolean;
@@ -96,6 +102,7 @@ const OPTIONAL_INDICATORS: OptionalIndicator[] = [
     drawIcon: drawBiomassHUDIcon
   },
   {
+    width: 75,
     isVisible: player => player.abilities.special === SpecialAbilityId.COIL_OVERCHARGE,
     getText: (player, state) => {
       const overcharge = getOvercharge(player, state);
@@ -103,7 +110,7 @@ const OPTIONAL_INDICATORS: OptionalIndicator[] = [
       return `${charge}%`;
     },
     isEmpty: player => !player.alive,
-    drawIcon: () => {}
+    drawIcon: drawElectricityHUDIcon
   }
 ];
 
@@ -171,6 +178,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
     ctx,
     indicatorsX,
     contentTop,
+    INDICATOR_WIDTH,
     indicatorHeight,
     String(player.asteroidKnowledge),
     player.asteroidKnowledge <= 0,
@@ -180,6 +188,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
     ctx,
     indicatorsX,
     contentTop + indicatorHeight + INDICATOR_GAP,
+    INDICATOR_WIDTH,
     indicatorHeight,
     `${Math.floor(cargoWeight)} kg`,
     cargoWeight < 1,
@@ -187,20 +196,24 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
   );
 
   const optionalTop = panelY + panelHeight + OPTIONAL_INDICATORS_TOP_GAP;
-  OPTIONAL_INDICATORS.filter(indicator => indicator.isVisible(player)).forEach((indicator, i) => {
-    const offset = i * (INDICATOR_WIDTH + INDICATOR_GAP);
-    const x = isFirstPlayer ? panelX + offset : panelX + panelWidth - INDICATOR_WIDTH - offset;
+  let offset = 0;
+  OPTIONAL_INDICATORS.filter(indicator => indicator.isVisible(player)).forEach(indicator => {
+    const width = indicator.width ?? INDICATOR_WIDTH;
+    const x = isFirstPlayer ? panelX + offset : panelX + panelWidth - width - offset;
 
     drawIndicator(
       ctx,
       x,
       optionalTop,
+      width,
       indicatorHeight,
       indicator.getText(player, state),
       indicator.isEmpty ? indicator.isEmpty(player) : false,
       (cx, cy) => indicator.drawIcon(ctx, cx, cy, INDICATOR_ICON_WIDTH, INDICATOR_ICON_HEIGHT),
       true
     );
+
+    offset += width + INDICATOR_GAP;
   });
 
   ctx.restore();

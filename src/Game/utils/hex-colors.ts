@@ -6,6 +6,7 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+/** A color mixed with black: 0 is the color itself, 1 is black. Takes and gives hex colors. */
 export function darken(hex: string, amount = 0.15): string {
   const [r, g, b] = hexToRgb(hex);
 
@@ -14,6 +15,7 @@ export function darken(hex: string, amount = 0.15): string {
   return `#${[r, g, b].map(channel => darkenChannel(channel).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** A color mixed with white: 0 is the color itself, 1 is white. Takes and gives hex colors. */
 export function lighten(hex: string, amount = 0.15): string {
   const [r, g, b] = hexToRgb(hex);
 
