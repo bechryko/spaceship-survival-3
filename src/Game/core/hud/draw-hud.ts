@@ -7,10 +7,7 @@ import { GameState, GameStatus } from '../game-state';
 import { drawDebugControlKeys, drawDebugHUD, drawFps } from './draw-debug-hud';
 import { drawOverlays } from './draw-overlays';
 import { drawPlayerHud } from './draw-player-hud';
-import { HUD_FONT_SIZE, HUD_TEXT_COLOR } from './hud-constants';
-import { setHUDFont } from './hud-drawing-utils';
-
-const ASTEROID_COUNTER_MARGIN_Y = 22;
+import { drawGlassPanel } from './hud-drawing-utils';
 
 export function drawHUD(
   ctx: CanvasRenderingContext2D,
@@ -19,7 +16,7 @@ export function drawHUD(
   isQuickPlay: boolean,
   fpsCounter: FpsCounter | null
 ): void {
-  if (state.status === GameStatus.PLAYING) {
+  if (state.status !== GameStatus.OVER) {
     drawAsteroidCounter(ctx, state.statistics.asteroidsSpawned);
   }
 
@@ -40,11 +37,25 @@ export function drawHUD(
   }
 }
 
+const ASTEROID_COUNTER_MARGIN_Y = 10;
+const ASTEROID_COUNTER_WIDTH = 180;
+const ASTEROID_COUNTER_HEIGHT = 40;
+const ASTEROID_COUNTER_BORDER_RADIUS = 14;
+
 function drawAsteroidCounter(ctx: CanvasRenderingContext2D, asteroidsSpawned: number): void {
-  ctx.textAlign = 'center';
-  ctx.fillStyle = HUD_TEXT_COLOR;
-  setHUDFont(ctx, 600, HUD_FONT_SIZE);
-  ctx.fillText(`Asteroids: ${asteroidsSpawned}`, GAME_WIDTH / 2, ASTEROID_COUNTER_MARGIN_Y);
+  const cx = GAME_WIDTH / 2;
+
+  drawGlassPanel(
+    ctx,
+    cx,
+    ASTEROID_COUNTER_MARGIN_Y + ASTEROID_COUNTER_HEIGHT / 2,
+    ASTEROID_COUNTER_WIDTH,
+    ASTEROID_COUNTER_HEIGHT,
+    `Asteroids: ${asteroidsSpawned}`,
+    {
+      borderRadius: ASTEROID_COUNTER_BORDER_RADIUS
+    }
+  );
 }
 
 function drawObstructiveEffects(ctx: CanvasRenderingContext2D, state: GameState): void {

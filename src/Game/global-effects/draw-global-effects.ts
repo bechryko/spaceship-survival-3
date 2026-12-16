@@ -1,7 +1,7 @@
-import { coreGlobalConstants, GameState } from '../core';
-import { GAME_WIDTH } from '../game-size';
+import { coreGlobalConstants, type GameState } from '../core';
+import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { clamp01, easeOutCubic, withAlpha } from '../utils';
-import { DifficultyMilestoneState, Snowfall, SnowfallLayer } from './global-effects';
+import type { DifficultyMilestoneState, Snowfall, SnowfallLayer } from './global-effects';
 
 export function drawGlobalEffects(ctx: CanvasRenderingContext2D, state: GameState): void {
   const { globalEffects } = state;
@@ -18,11 +18,10 @@ const DIFFICULTY_NOTICE_POP_IN_TIME = 0.25;
 const DIFFICULTY_NOTICE_FADE_OUT_TIME = 0.45;
 const DIFFICULTY_NOTICE_MIN_FLASH_ALPHA = 0.3;
 const DIFFICULTY_NOTICE_FLASHES_PER_SECOND = 2;
-const DIFFICULTY_NOTICE_FONT_SIZE = 22;
-const DIFFICULTY_NOTICE_PADDING_X = 26;
-const DIFFICULTY_NOTICE_PADDING_Y = 12;
+const DIFFICULTY_NOTICE_FONT_SIZE = 30;
+const DIFFICULTY_NOTICE_PADDING_X = 32;
+const DIFFICULTY_NOTICE_PADDING_Y = 16;
 const DIFFICULTY_NOTICE_EDGE_MARGIN = 20;
-const DIFFICULTY_NOTICE_Y = 56;
 const DIFFICULTY_NOTICE_BACKGROUND_COLOR = 'rgba(18, 27, 45, 0.6)';
 const DIFFICULTY_NOTICE_BORDER_COLOR = 'rgba(255, 209, 102, 0.45)';
 const DIFFICULTY_NOTICE_TEXT_COLOR = '#ffd166';
@@ -52,7 +51,7 @@ function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyMi
   const pillHeight = DIFFICULTY_NOTICE_FONT_SIZE + DIFFICULTY_NOTICE_PADDING_Y * 2;
   const fit = Math.min(1, (GAME_WIDTH - DIFFICULTY_NOTICE_EDGE_MARGIN * 2) / (pillWidth * scale)); // long messages shrink instead of running off
 
-  ctx.translate(GAME_WIDTH / 2, DIFFICULTY_NOTICE_Y);
+  ctx.translate(GAME_WIDTH / 2, GAME_HEIGHT / 2);
   ctx.scale(scale * fit, scale * fit);
   ctx.globalAlpha = fade;
 
