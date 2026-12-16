@@ -26,35 +26,16 @@ const CRATER_RIM_WIDTH = 3;
 const CRATER_RIM_START_ANGLE = -0.2;
 const CRATER_RIM_END_ANGLE = 2.1;
 
-const STARGRAZING_ASTEROID_GLOW_R_MULTIPLIER = 3;
-const STARGRAZING_ASTEROID_TAIL_START_COLOR = 'rgba(195, 195, 195, 0.7)';
-const STARGRAZING_ASTEROID_TAIL_END_COLOR = 'rgba(255, 255, 255, 0)';
-const STARGRAZING_ASTEROID_TAIL_FLICKER = 0.1;
-const STARGRAZING_ASTEROID_WARNING_GLOW_COLOR = '#d6d6d6';
-const STARGRAZING_ASTEROID_WARNING_GLOW_FLICKER = 0.075;
+const ASTEROID_SPEED_TAIL_THRESHOLD = 1000;
+const ASTEROID_SPEED_TAIL_MIN_LENGTH = 5;
+const ASTEROID_SPEED_TAIL_FLICKER = 0.05;
+const ASTEROID_SPEED_TAIL_START_COLOR = 'rgba(195, 195, 195, 0.7)';
+const ASTEROID_SPEED_TAIL_END_COLOR = 'rgba(255, 255, 255, 0)';
 
 function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: GameState): void {
   const time = state.statistics.time;
 
   switch (asteroid.type) {
-    case AsteroidType.STARGRAZING:
-      {
-        const flicker = between(1 - STARGRAZING_ASTEROID_TAIL_FLICKER, 1 + STARGRAZING_ASTEROID_TAIL_FLICKER, {
-          floor: false,
-          seed: time
-        });
-
-        drawTail(
-          ctx,
-          asteroid.x,
-          asteroid.y,
-          asteroid.r * 2 * (1 - asteroidGlobalConstants.stargrazingAsteroid.maxReachIn),
-          asteroid.r * asteroidGlobalConstants.stargrazingAsteroid.tailLength * flicker,
-          STARGRAZING_ASTEROID_TAIL_START_COLOR,
-          STARGRAZING_ASTEROID_TAIL_END_COLOR
-        );
-      }
-      break;
     case AsteroidType.CHRISTMAS_SNOWBALL:
       drawSnowball(ctx, asteroid);
       return;
@@ -66,8 +47,24 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   const { x, y, r, color, craters } = asteroid;
   const { hue, saturation, lightness } = color;
 
-  ctx.save();
+  const speed = Math.hypot(asteroid.velocity, asteroid.velocityHorizontal);
+  if (speed >= ASTEROID_SPEED_TAIL_THRESHOLD) {
+    const flicker = between(1 - ASTEROID_SPEED_TAIL_FLICKER, 1 + ASTEROID_SPEED_TAIL_FLICKER, {
+      floor: false,
+      seed: time
+    });
 
+    drawTail(
+      ctx,
+      asteroid.x,
+      asteroid.y,
+      asteroid.r * 2 * (1 - asteroidGlobalConstants.stargrazingAsteroid.maxReachIn),
+      asteroid.r * ((ASTEROID_SPEED_TAIL_MIN_LENGTH / ASTEROID_SPEED_TAIL_THRESHOLD) * speed) * flicker,
+      Math.atan2(-asteroid.velocity, asteroid.velocityHorizontal)
+    );
+  }
+
+  ctx.save();
   // Glow, if the asteroid has
   if (asteroid.glow) {
     drawGlow(
@@ -137,6 +134,10 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
   }
 }
 
+const STARGRAZING_ASTEROID_GLOW_R_MULTIPLIER = 3;
+const STARGRAZING_ASTEROID_WARNING_GLOW_COLOR = '#d6d6d6';
+const STARGRAZING_ASTEROID_WARNING_GLOW_FLICKER = 0.075;
+
 function drawAsteroidEffects(ctx: CanvasRenderingContext2D, asteroids: Asteroid[], time: number): void {
   for (const asteroid of asteroids) {
     if (!asteroid.active) {
@@ -172,22 +173,22 @@ function drawTail(
   y: number,
   width: number,
   height: number,
-  startColor: string,
-  endColor: string
+  rotation: number
 ): void {
   ctx.save();
 
-  // teardropPath(ctx, x, y, width / 2, height, -1);
+  ctx.translate(x, y);
+  ctx.rotate(rotation + Math.PI / 2);
 
   ctx.beginPath();
-  ctx.moveTo(x - width / 2, y);
-  ctx.lineTo(x + width / 2, y);
-  ctx.lineTo(x, y - height);
+  ctx.moveTo(-width / 2, 0);
+  ctx.lineTo(+width / 2, 0);
+  ctx.lineTo(0, -height);
   ctx.closePath();
 
-  const body = ctx.createLinearGradient(x, y, x, y - height);
-  body.addColorStop(0, startColor);
-  body.addColorStop(1, endColor);
+  const body = ctx.createLinearGradient(0, 0, 0, -height);
+  body.addColorStop(0, ASTEROID_SPEED_TAIL_START_COLOR);
+  body.addColorStop(1, ASTEROID_SPEED_TAIL_END_COLOR);
   ctx.fillStyle = body;
   ctx.fill();
 
