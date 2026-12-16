@@ -56,5 +56,11 @@ export const entityGlobalConstants = {
   },
   overcharge: {
     maxCharge: 1200
+  },
+  chemicalCloud: {
+    fadeTime: 0.6,
+    puffStartRadius: 6,
+    puffEndRadius: 50,
+    spaceshipNoseOffset: 28
   }
 } as const;

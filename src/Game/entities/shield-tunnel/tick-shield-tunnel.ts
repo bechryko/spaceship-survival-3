@@ -1,4 +1,4 @@
-import { AsteroidType, destroyAsteroid } from 'spaceship-survival-3/Game/asteroids';
+import { destroyAsteroid, hasIronImmunity } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
 import { entityGlobalConstants } from '../entity-global-constants';
@@ -36,7 +36,7 @@ export function tickShieldTunnel(shieldTunnel: ShieldTunnel, state: GameState, d
       continue;
     }
 
-    if (asteroid.type === AsteroidType.IRON) {
+    if (hasIronImmunity(asteroid)) {
       hitByIron ??= {
         x: Math.min(shieldTunnel.x2, Math.max(shieldTunnel.x1, asteroid.x)),
         y: Math.min(bottom, Math.max(top, asteroid.y))

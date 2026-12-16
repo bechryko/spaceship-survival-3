@@ -82,8 +82,6 @@ function getAsteroidSpawnTimer(state: GameState): number {
   return slow + (fast - slow) * clamp01(progress);
 }
 
-const IRON_ASTEROID_PUSH_FORCE_MULTIPLIER = 0.25;
-
 export function pushAsteroid(asteroid: Asteroid, state: GameState, force: number, angle: number): void {
   if (asteroid.type === AsteroidType.CHRISTMAS_BULB && force > 0) {
     destroyAsteroid(
@@ -93,9 +91,6 @@ export function pushAsteroid(asteroid: Asteroid, state: GameState, force: number
       hslToHex(asteroid.color)
     );
     return;
-  }
-  if (asteroid.type === AsteroidType.IRON) {
-    force *= IRON_ASTEROID_PUSH_FORCE_MULTIPLIER;
   }
 
   asteroid.velocity += Math.sin(angle) * force;

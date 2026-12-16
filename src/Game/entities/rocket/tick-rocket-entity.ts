@@ -2,6 +2,7 @@ import {
   AsteroidType,
   createCentralPush,
   destroyAsteroid,
+  hasIronImmunity,
   pushAsteroid,
   regularAsteroidBlueprint,
   transformAsteroid,
@@ -45,10 +46,7 @@ export function tickRocket(rocket: Rocket, deltaTime: number, state: GameState):
       return;
     }
 
-    if (
-      !isBiomass ||
-      (chance(entityGlobalConstants.rocket.biomass.destroyChance) && target.type !== AsteroidType.IRON)
-    ) {
+    if (!isBiomass || (chance(entityGlobalConstants.rocket.biomass.destroyChance) && !hasIronImmunity(target))) {
       const explosionRadiusMultiplier = isPowerful
         ? ROCKET_POWERFUL_EXPLOSION_RADIUS_MULTIPLIER
         : ROCKET_EXPLOSION_RADIUS_MULTIPLIER;

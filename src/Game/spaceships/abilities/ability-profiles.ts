@@ -1,8 +1,8 @@
-import type { Asteroid } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import {
   type BioJelly,
   type CelluloseShield,
+  ChemicalCloud,
   entityGlobalConstants,
   EntityType,
   findNearestMinerDrone,
@@ -13,11 +13,9 @@ import {
   type Rocket,
   RocketVariant,
   type ScienceProbe,
-  type Shockwave,
   spawnEntity
 } from 'spaceship-survival-3/Game/entities';
 import { countCelluloseShields } from 'spaceship-survival-3/Game/entities/cellulose-shield/cellulose-shield-utils';
-import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import type { Spaceship } from '../spaceship';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
 import type { AbilityClassProfile } from './abilities';
@@ -113,25 +111,30 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
       }
     },
     w: {
-      name: 'Shockwave',
+      name: 'Neutralizer Chemicals',
       type: SpaceshipAbilityType.EQUIPMENT,
-      cooldown: 12,
+      cooldown: 20,
       callback: (spaceship: Spaceship, state: GameState) => {
-        const speedMultiplier = abilityGlobalConstants[AbilityClass.SCIENTIST].w.shockwaveSlow;
+        const { chemicalColors, duration } = abilityGlobalConstants[AbilityClass.SCIENTIST].w;
 
-        spawnEntity<Shockwave>(
+        spawnEntity<ChemicalCloud>(
           {
-            type: EntityType.SHOCKWAVE,
-            x: spaceship.x,
-            y: spaceship.y,
-            speed: abilityGlobalConstants[AbilityClass.SCIENTIST].w.shockwaveSpeed,
-            radius: 0,
-            maxRadius: Math.max(GAME_WIDTH, GAME_HEIGHT),
-            affected: new WeakSet(),
-            look: 'normal',
-            contactCallback: (_: Shockwave, asteroid: Asteroid) => {
-              asteroid.velocity *= speedMultiplier;
-              asteroid.velocityHorizontal *= speedMultiplier;
+            type: EntityType.CHEMICAL_CLOUD,
+            owner: spaceship,
+            colors: chemicalColors,
+            age: 0,
+            duration,
+            unreleased: 0,
+            puffs: [],
+            tickAsteroidInside: asteroid => {
+              if (asteroid.disabled) {
+                return;
+              }
+
+              asteroid.disabled = true;
+
+              delete asteroid.data.activity;
+              delete asteroid.data.iceShardBreakOffTimer;
             }
           },
           state

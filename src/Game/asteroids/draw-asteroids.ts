@@ -122,14 +122,14 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: 
 
   ctx.restore();
 
-  if (asteroid.data.opalState) {
+  if (asteroid.type === AsteroidType.OPAL) {
     drawOpalAsteroid(ctx, asteroid);
-  }
-  if (asteroid.data.christmasLights) {
-    drawAsteroidChristmasLights(ctx, asteroid);
   }
   if (asteroid.data.activity) {
     drawActiveAsteroidActivity(ctx, asteroid);
+  }
+  if (asteroid.data.christmasLights) {
+    drawAsteroidChristmasLights(ctx, asteroid);
   }
 
   if (state.debug.asteroidDebug) {

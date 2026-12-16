@@ -72,7 +72,11 @@ export function initAsteroidActivity(): ActiveAsteroidActivity {
 // =====================================================================================
 
 export function tickActiveAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): void {
-  const activity = asteroid.data.activity!;
+  const activity = asteroid.data.activity;
+  if (!activity) {
+    return;
+  }
+
   activity.age += deltaTime;
 
   if (!activity.isVenting) {
@@ -165,7 +169,10 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
 
 export function drawActiveAsteroidActivity(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
   const { r } = asteroid;
-  const activity = asteroid.data.activity!;
+  const activity = asteroid.data.activity;
+  if (!activity) {
+    return;
+  }
 
   if (activity.isVenting) {
     const [ventX, ventY] = getVent(asteroid, activity);

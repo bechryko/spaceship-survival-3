@@ -158,7 +158,11 @@ function hexagonPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, radi
 
 /** The pieces of glass flying apart from where the iron asteroid hit, each one a hexagon of the grid. */
 function drawShatter(ctx: CanvasRenderingContext2D, tunnel: ShieldTunnel, bounds: ShieldTunnelBounds): void {
-  const shatter = tunnel.shatter!;
+  const shatter = tunnel.shatter;
+  if (!shatter) {
+    return;
+  }
+
   const t = clamp01(shatter.age / SHIELD_TUNNEL_SHATTER_DURATION);
   const fly = 1 - (1 - t) ** 2; // fast at first, slowing down
   const fade = (1 - t) ** 1.4;

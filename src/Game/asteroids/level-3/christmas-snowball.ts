@@ -60,7 +60,10 @@ const SNOWBALL_SPARKLE_SPEED = 2.2;
 
 export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
   const { x, y, r, hitbox } = asteroid;
-  const look = asteroid.data.snowballLook!;
+  const look = asteroid.data.snowballLook;
+  if (!look) {
+    return;
+  }
 
   ctx.save();
 

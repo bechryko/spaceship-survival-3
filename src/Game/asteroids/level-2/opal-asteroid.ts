@@ -213,7 +213,10 @@ function growVein(
 // =====================================================================================
 
 export function tickOpalAsteroid(asteroid: Asteroid, deltaTime: number): void {
-  const opalState = asteroid.data.opalState!;
+  const opalState = asteroid.data.opalState;
+  if (!opalState) {
+    return;
+  }
 
   opalState.timer -= deltaTime;
   if (opalState.timer > 0) {
@@ -248,7 +251,10 @@ export function tickOpalAsteroid(asteroid: Asteroid, deltaTime: number): void {
 export function drawOpalAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
   const { x, y, r, hitbox } = asteroid;
   const { rotatedScaledShape } = hitbox;
-  const opalState = asteroid.data.opalState!;
+  const opalState = asteroid.data.opalState;
+  if (!opalState) {
+    return;
+  }
 
   ctx.save();
 
@@ -318,7 +324,11 @@ function drawVeins(
  * depend on where the asteroid is. Draw it last in the frame, over the HUD. It draws nothing while the opal is quiet.
  */
 export function drawOpalShine(ctx: CanvasRenderingContext2D, asteroid: Asteroid, opalAsteroidCount: number): void {
-  const opalState = asteroid.data.opalState!;
+  const opalState = asteroid.data.opalState;
+  if (!opalState) {
+    return;
+  }
+
   const intensity = getOpalShineIntensity(opalState);
   if (intensity <= 0) {
     return;

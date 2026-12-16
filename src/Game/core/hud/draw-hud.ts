@@ -59,7 +59,9 @@ function drawAsteroidCounter(ctx: CanvasRenderingContext2D, asteroidsSpawned: nu
 }
 
 function drawObstructiveEffects(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const opalAsteroids = state.asteroids.filter(asteroid => asteroid.active && asteroid.type === AsteroidType.OPAL);
+  const opalAsteroids = state.asteroids.filter(
+    asteroid => asteroid.active && asteroid.type === AsteroidType.OPAL && !asteroid.disabled
+  );
   for (const asteroid of opalAsteroids) {
     drawOpalShine(ctx, asteroid, opalAsteroids.length);
   }

@@ -10,7 +10,7 @@ import {
 import { GameState } from 'spaceship-survival-3/Game/core';
 import { Point, Polygon } from 'spaceship-survival-3/Game/models';
 import { between, getSignedArea, rotateAndScalePolygon, subtractPolygon } from 'spaceship-survival-3/Game/utils';
-import { initAsteroidActivity } from './level-2';
+import { hasIronImmunity, initAsteroidActivity } from './level-2';
 
 // =====================================================================================
 // Constants
@@ -72,7 +72,7 @@ export function cutAsteroid(
     return null; // the line doesn't pass through the asteroid
   }
 
-  if (asteroid.sizeLevel >= 3 && asteroid.type !== AsteroidType.IRON) {
+  if (asteroid.sizeLevel >= 3 && !hasIronImmunity(asteroid)) {
     destroyAsteroid(asteroid, state, destroyExplosionMultiplier);
     return { destroyed: true, pieces: [] };
   }

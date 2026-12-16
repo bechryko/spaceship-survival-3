@@ -1,4 +1,4 @@
-import { type Asteroid, AsteroidType } from '../asteroids';
+import { type Asteroid, AsteroidType, hasIronImmunity } from '../asteroids';
 import type { GameState } from '../core';
 import type { Point, Polygon } from '../models';
 import { chance } from '../utils';
@@ -9,7 +9,7 @@ import { findEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
 export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, state: GameState): boolean {
-  if (asteroid.type === AsteroidType.IRON) {
+  if (hasIronImmunity(asteroid)) {
     return false;
   }
   if (spaceship.abilities.profile.abilityClass === AbilityClass.MINER && asteroid.sizeLevel >= 3) {

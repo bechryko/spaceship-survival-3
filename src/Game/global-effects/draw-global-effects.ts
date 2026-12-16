@@ -28,7 +28,10 @@ const DIFFICULTY_NOTICE_TEXT_COLOR = '#ffd166';
 const DIFFICULTY_NOTICE_GLOW_COLOR = 'rgba(255, 209, 102, 0.9)';
 
 function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyMilestoneState): void {
-  const notice = state.current!;
+  const notice = state.current;
+  if (!notice) {
+    return;
+  }
 
   const { text, age } = notice;
   const appear = clamp01(age / DIFFICULTY_NOTICE_POP_IN_TIME);

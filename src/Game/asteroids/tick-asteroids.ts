@@ -103,19 +103,21 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
     }
   });
 
-  switch (asteroid.type) {
-    case AsteroidType.ICE:
-      tickIceAsteroid(asteroid, state, deltaTime);
-      break;
-    case AsteroidType.ACTIVE:
-      tickActiveAsteroid(asteroid, state, deltaTime);
-      break;
-    case AsteroidType.MAGNETIC:
-      tickMagneticAsteroid(asteroid, state, deltaTime);
-      break;
-    case AsteroidType.OPAL:
-      tickOpalAsteroid(asteroid, deltaTime);
-      break;
+  if (!asteroid.disabled) {
+    switch (asteroid.type) {
+      case AsteroidType.ICE:
+        tickIceAsteroid(asteroid, state, deltaTime);
+        break;
+      case AsteroidType.ACTIVE:
+        tickActiveAsteroid(asteroid, state, deltaTime);
+        break;
+      case AsteroidType.MAGNETIC:
+        tickMagneticAsteroid(asteroid, state, deltaTime);
+        break;
+      case AsteroidType.OPAL:
+        tickOpalAsteroid(asteroid, deltaTime);
+        break;
+    }
   }
 
   return hitIndexes;

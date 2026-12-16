@@ -43,8 +43,9 @@ export interface Asteroid {
     color: HSLColor<number>;
   };
   verticalCullRadiusMultiplier: number;
-  active: boolean;
   scan: number;
+  active: boolean;
+  disabled?: boolean;
   data: AsteroidData;
 }
 

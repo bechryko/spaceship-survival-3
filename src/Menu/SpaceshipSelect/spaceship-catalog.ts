@@ -104,9 +104,9 @@ const SPACESHIP_DESCRIPTIONS: Record<
         ]
       },
       {
-        shortDescription: `Creates a shockwave to slow down all asteroids on the screen to ${abilityGlobalConstants[AbilityClass.SCIENTIST].w.shockwaveSlow * 100}% of their current speed.`,
+        shortDescription: `Releases chemicals forward for ${abilityGlobalConstants[AbilityClass.SCIENTIST].w.duration} seconds. Asteroids that go inside lose their abilities.`,
         longDescription: [
-          `Sends out a shockwave to slow down all asteroids on the screen to ${abilityGlobalConstants[AbilityClass.SCIENTIST].w.shockwaveSlow * 100}% of their current speed. This includes vertical and horizontal velocity as well.`
+          `Releases chemicals forward for ${abilityGlobalConstants[AbilityClass.SCIENTIST].w.duration} seconds that stay on the screen for a few seconds. Asteroids that go inside the cloud lose all their abilities.`
         ]
       },
       {

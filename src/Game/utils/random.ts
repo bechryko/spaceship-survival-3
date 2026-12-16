@@ -37,7 +37,7 @@ export function between(min: number, max: number, config: Partial<BetweenConfig>
   return result;
 }
 
-export function choose<T>(array: T[], seed?: number): T {
+export function choose<T>(array: readonly T[], seed?: number): T {
   if (array.length === 0) {
     throw new Error('Cannot choose randomly from an empty array.');
   }

@@ -23,12 +23,12 @@ export const abilityGlobalConstants = {
       noseOffset: 32
     },
     w: {
-      shockwaveSlow: 0.4,
-      shockwaveSpeed: 1600
+      duration: 5,
+      chemicalColors: ['#ff6565', '#ff7949', '#ffab3e']
     },
     e: {
       maxDuration: 6,
-      cooldownMultiplier: 4,
+      cooldownMultiplier: 3,
       rampIn: 0.2,
       rampOut: 0.25,
       noseOffset: 32,

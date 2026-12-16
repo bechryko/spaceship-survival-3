@@ -1,8 +1,8 @@
 import {
   type Asteroid,
-  AsteroidType,
   destroyAsteroid,
   getAsteroidPolygon,
+  hasIronImmunity,
   pushAsteroid
 } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
@@ -63,7 +63,7 @@ function getLaserTopY(beam: LaserBeam, asteroids: Asteroid[]): number {
   let topY = 0;
 
   for (const asteroid of asteroids) {
-    if (!asteroid.active || asteroid.type !== AsteroidType.IRON) {
+    if (!asteroid.active || !hasIronImmunity(asteroid)) {
       continue;
     }
 

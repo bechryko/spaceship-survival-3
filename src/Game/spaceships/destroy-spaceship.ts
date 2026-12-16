@@ -7,7 +7,7 @@ const SPACESHIP_EXPLOSION_RADIUS = 150;
 
 export function destroySpaceship(spaceship: Spaceship, state: GameState): void {
   spaceship.alive = false;
-  const aliveSpaceship = state.players.find(spaceship => spaceship.alive)!;
+  const aliveSpaceship = state.players.find(spaceship => spaceship.alive);
   spaceship.host = aliveSpaceship;
 
   spaceship.effects = spaceship.effects.filter(effect => !isFinite(effect.duration));

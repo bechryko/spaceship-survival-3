@@ -117,6 +117,7 @@ export function tickScienceProbe(probe: ScienceProbe, state: GameState, deltaTim
 
       if (
         target.type === AsteroidType.MAGNETIC &&
+        !target.disabled &&
         Math.floor(previousProgress / PROBE_ANALYSIS_FREEZE_INTERVAL) !==
           Math.floor(target.scan / PROBE_ANALYSIS_FREEZE_INTERVAL) &&
         chance(PROBE_ANALYSIS_FREEZE_CHANCE)

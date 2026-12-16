@@ -13,10 +13,14 @@ const ICE_ASTEROID_ICE_SHARD_MIN_VELOCITY = 45;
 const ICE_ASTEROID_ICE_SHARD_MAX_VELOCITY = 75;
 
 export function tickIceAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): void {
-  asteroid.data.iceShardBreakOffTimer! = Math.max(0, asteroid.data.iceShardBreakOffTimer! - deltaTime);
+  if (asteroid.data.iceShardBreakOffTimer === undefined) {
+    return;
+  }
 
-  if (asteroid.data.iceShardBreakOffTimer! === 0) {
-    asteroid.data.iceShardBreakOffTimer! = between(
+  asteroid.data.iceShardBreakOffTimer = Math.max(0, asteroid.data.iceShardBreakOffTimer! - deltaTime);
+
+  if (asteroid.data.iceShardBreakOffTimer === 0) {
+    asteroid.data.iceShardBreakOffTimer = between(
       asteroidGlobalConstants.iceAsteroid.minBreakOffTime,
       asteroidGlobalConstants.iceAsteroid.maxBreakOffTime,
       { floor: false }

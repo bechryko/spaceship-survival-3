@@ -365,7 +365,7 @@ function getAsteroidEntries(): HandbookEntry[] {
         {
           heading: 'How to deal with them',
           paragraphs: [
-            'The only thing that is good against an Iron asteroid is a push. Blasts from a bomb, a long laser treatment or the stream of the plasma jet can shove them aside, and the shockwave can slow them down. Otherwise, the answer is simply to steer around them.',
+            'The only thing that is good against an Iron asteroid is a push. Blasts from a bomb, a long laser treatment or the stream of the plasma jet can shove them aside, and the bio-jelly can slow them down. Otherwise, the answer is simply to steer around them.',
             'Because of their slower speed it is wise to destroy asteroids around them if you can, because letting an Iron asteroid team up with a regular one from behind it can be devastating.'
           ],
           isList: true

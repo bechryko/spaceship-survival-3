@@ -1,8 +1,8 @@
 import {
   type Asteroid,
-  AsteroidType,
   carveAsteroid,
   destroyAsteroid,
+  hasIronImmunity,
   pushAsteroid
 } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
@@ -135,7 +135,7 @@ function tickDrillingDrone(drone: MinerDrone, state: GameState, deltaTime: numbe
     }
 
     const tolerance = Math.max(MINER_DRONE_DRILL_CENTER_TOLERANCE_MIN, target.r * MINER_DRONE_DRILL_CENTER_TOLERANCE);
-    if (target.type !== AsteroidType.IRON && Math.abs(drone.x - target.x) <= tolerance) {
+    if (!hasIronImmunity(target) && Math.abs(drone.x - target.x) <= tolerance) {
       blowUpAtCenter(drone, target, state);
       continue;
     }

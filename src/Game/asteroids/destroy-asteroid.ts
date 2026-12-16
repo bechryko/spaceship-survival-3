@@ -1,7 +1,7 @@
 import type { GameState } from '../core';
 import { explode } from '../entities';
 import { type Asteroid, AsteroidType } from './asteroid';
-import { onIceAsteroidDestroyed, onPlatinumAsteroidDestroyed } from './level-2';
+import { hasIronImmunity, onIceAsteroidDestroyed, onPlatinumAsteroidDestroyed } from './level-2';
 import { onSnowballAsteroidDestroyed } from './level-3';
 
 const EXPLOSION_COLOR_MAP: Partial<Record<AsteroidType, string>> = {
@@ -30,7 +30,7 @@ export function destroyAsteroid(
   explosionRadiusMultiplier = 1,
   explosionColor?: string
 ): boolean {
-  if (asteroid.type === AsteroidType.IRON) {
+  if (hasIronImmunity(asteroid)) {
     return false;
   }
 
@@ -48,12 +48,14 @@ export function destroyAsteroid(
   }
   state.statistics.bonusScore.asteroidsDestroyed += ASTEROID_SCORE_VALUE[asteroid.type] * sizeMultiplier;
 
-  if (asteroid.type === AsteroidType.ICE) {
-    onIceAsteroidDestroyed(asteroid, state);
-  } else if (asteroid.type === AsteroidType.CHRISTMAS_SNOWBALL) {
-    onSnowballAsteroidDestroyed(asteroid, state);
-  } else if (asteroid.type === AsteroidType.PLATINUM) {
-    onPlatinumAsteroidDestroyed(asteroid, state);
+  if (!asteroid.disabled) {
+    if (asteroid.type === AsteroidType.ICE) {
+      onIceAsteroidDestroyed(asteroid, state);
+    } else if (asteroid.type === AsteroidType.CHRISTMAS_SNOWBALL) {
+      onSnowballAsteroidDestroyed(asteroid, state);
+    } else if (asteroid.type === AsteroidType.PLATINUM) {
+      onPlatinumAsteroidDestroyed(asteroid, state);
+    }
   }
 
   asteroid.active = false;

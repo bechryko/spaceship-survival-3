@@ -1,4 +1,4 @@
-import { AsteroidType, destroyAsteroid, getAsteroidPolygon } from 'spaceship-survival-3/Game/asteroids';
+import { destroyAsteroid, getAsteroidPolygon, hasIronImmunity } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import type { Point } from 'spaceship-survival-3/Game/models';
 import type { Spaceship } from 'spaceship-survival-3/Game/spaceships';
@@ -65,7 +65,7 @@ export function tickCelluloseShield(layer: CelluloseShield, state: GameState, de
       continue;
     }
 
-    if (asteroid.type === AsteroidType.IRON) {
+    if (hasIronImmunity(asteroid)) {
       layer.burstFor = 0;
       return;
     }
