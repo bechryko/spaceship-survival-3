@@ -6,7 +6,9 @@ export * from './spawn-entity';
 export * from './tick-entities';
 
 export * from './asteroid-scanner/asteroid-scanner-entity.d';
+export * from './bio-jelly/bio-jelly-entity.d';
 export * from './bomb/bomb-entity.d';
+export * from './cellulose-shield/cellulose-shield-entity.d';
 export * from './christmas-gift/christmas-gift-entity.d';
 export * from './explosion/explosion-entity.d';
 export * from './laser/laser-entity.d';

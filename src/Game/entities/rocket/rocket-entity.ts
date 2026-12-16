@@ -6,11 +6,12 @@ export interface Rocket {
   x: number;
   y: number;
   speed: number;
-  variant?: RocketVariant;
+  variant: RocketVariant;
 }
 
 export enum RocketVariant {
   NORMAL,
   POWERFUL,
-  DEFROST
+  DEFROST,
+  BIOMASS
 }

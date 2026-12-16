@@ -36,6 +36,10 @@ export function clamp01(value: number): number {
   return clamp(value, 0, 1);
 }
 
+export function easeOut(t: number): number {
+  return 1 - (1 - t) ** 3;
+}
+
 /** Rises past 1 and settles back: a "pop" when something appears. 0 at t = 0, 1 at t = 1. */
 export function easeOutBack(t: number): number {
   const c1 = 1.70158;
@@ -95,4 +99,8 @@ export function clearObject<T extends object>(obj: T): void {
   for (const variableKey in obj) {
     delete obj[variableKey];
   }
+}
+
+export function getRadiusFromArea(area: number): number {
+  return Math.sqrt(Math.max(0, area) / Math.PI);
 }

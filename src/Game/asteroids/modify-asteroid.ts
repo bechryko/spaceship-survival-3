@@ -1,6 +1,7 @@
 import type { GameState } from '../core';
+import { getDistanceToAsteroid } from '../entities/hit-tests';
 import type { HSLColor, Polygon, Range } from '../models';
-import { clamp01, getNumberOrRangeValue, hslToHex, rotateAndScalePolygon } from '../utils';
+import { clamp01, getNumberOrRangeValue, hslToHex, randomAngle, rotateAndScalePolygon } from '../utils';
 import { type Asteroid, type AsteroidData, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { AsteroidCreationModifiers, createAsteroid } from './create-asteroid';
@@ -99,4 +100,34 @@ export function pushAsteroid(asteroid: Asteroid, state: GameState, force: number
 
   asteroid.velocity += Math.sin(angle) * force;
   asteroid.velocityHorizontal += Math.cos(angle) * force;
+}
+
+const CENTER_CLOSENESS_DISTANCE = 3;
+
+export function createCentralPush(
+  x: number,
+  y: number,
+  state: GameState,
+  radius: number,
+  blastSpeed: number,
+  minSpeedMultiplier: number = 0
+): void {
+  for (const asteroid of state.asteroids) {
+    if (!asteroid.active) {
+      continue;
+    }
+
+    const dx = asteroid.x - x;
+    const dy = asteroid.y - y;
+    const isCenterClose = dx ** 2 + dy ** 2 <= CENTER_CLOSENESS_DISTANCE ** 2;
+
+    const edgeDistance = getDistanceToAsteroid(asteroid, x, y);
+    if (edgeDistance > radius) {
+      continue;
+    }
+
+    const strength = 1 - (edgeDistance / radius) * (1 - minSpeedMultiplier);
+    const angle = isCenterClose ? randomAngle() : Math.atan2(dy, dx);
+    pushAsteroid(asteroid, state, blastSpeed * strength, angle);
+  }
 }

@@ -10,5 +10,10 @@ export const spaceshipGlobalConstants = {
   particleBeamEmitter: {
     color: '#b9a2ff',
     r: 2
+  },
+  biomassGeneration: {
+    startingAmount: 20,
+    idle: 4,
+    moving: 2
   }
 } as const;

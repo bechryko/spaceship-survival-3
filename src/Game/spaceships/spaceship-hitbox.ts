@@ -1,4 +1,4 @@
-import type { Polygon } from '../models';
+import type { Point, Polygon } from '../models';
 import { AbilityClass } from './abilities';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
@@ -28,13 +28,15 @@ export interface SpaceshipShape {
   width: number;
 }
 
-export type SpaceshipShapeExtra = {
-  type: 'dot';
-  x: number;
-  y: number;
-  r: number;
-  color: string;
-};
+export type SpaceshipShapeExtra =
+  | { type: 'dot'; x: number; y: number; r: number; color: string }
+  | { type: 'dome'; x: number; y: number; r: number; kind: DomeKind; floorColor: string; plantColor: string };
+
+type DomeKind = 'canopy' | 'crops' | 'animals' | 'lab' | 'flowers';
+
+// =====================================================================================
+// Destroyer
+// =====================================================================================
 
 const DESTROYER_SCALE = 1.1;
 // Ship outline, centred on (0, 0) with the nose pointing up.
@@ -57,9 +59,92 @@ const DESTROYER_HULL: Polygon = scaleUp(
   DESTROYER_SCALE
 );
 
+// =====================================================================================
+// Scientist
+// =====================================================================================
+
 const SCIENTIST_SCALE = 1.3;
 
+// =====================================================================================
+// Miner
+// =====================================================================================
+
 const MINER_SCALE = 1.15;
+
+// =====================================================================================
+// Biogenesis
+// =====================================================================================
+
+const HULL_LOBES = 5; // one for each dome around the middle
+const HULL_RADIUS = 29.8;
+const HULL_LOBE_DEPTH = 1.6; // how far the lobes stand out of the round hull
+const HULL_CORNERS = 60;
+const HITBOX_CORNERS = 24;
+const HITBOX_RADIUS = 28.5; // a little inside the hull: the hull is never nearer than 28.2 to the middle
+const DOME_RING_DISTANCE = 21.2; // from the middle to the centres of the domes around it
+const DOME_RING_RADIUS = 7.4;
+const CENTER_DOME_RADIUS = 13.5;
+
+/** The lobes are at the top and then every 72 degrees. This is the direction of lobe `index`, in radians. */
+function getLobeAngle(index: number): number {
+  return -Math.PI / 2 + (index / HULL_LOBES) * Math.PI * 2;
+}
+
+/** A round hull with five gentle lobes, the one in front first. */
+function createBiogenesisHull(): Point[] {
+  return Array.from({ length: HULL_CORNERS }, (_, i) => {
+    const angle = -Math.PI / 2 + (i / HULL_CORNERS) * Math.PI * 2;
+    const radius = HULL_RADIUS + HULL_LOBE_DEPTH * Math.cos(HULL_LOBES * (angle + Math.PI / 2));
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+  });
+}
+
+/** A circle, with its corners spread evenly all the way round. */
+function createRoundHitbox(radius: number): Point[] {
+  return Array.from({ length: HITBOX_CORNERS }, (_, i) => {
+    const angle = -Math.PI / 2 + (i / HITBOX_CORNERS) * Math.PI * 2;
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+  });
+}
+
+function createBiogenesisRingDome(
+  index: number,
+  kind: DomeKind,
+  floorColor: string,
+  plantColor: string
+): SpaceshipShapeExtra {
+  const angle = getLobeAngle(index);
+  return {
+    type: 'dome',
+    x: Math.cos(angle) * DOME_RING_DISTANCE,
+    y: Math.sin(angle) * DOME_RING_DISTANCE,
+    r: DOME_RING_RADIUS,
+    kind,
+    floorColor,
+    plantColor
+  };
+}
+
+function createBiogenesisCenterDome(): SpaceshipShapeExtra {
+  return {
+    type: 'dome',
+    x: 0,
+    y: 1,
+    r: CENTER_DOME_RADIUS,
+    kind: 'canopy',
+    floorColor: '#2d6a33',
+    plantColor: '#58c06a'
+  };
+}
+
+const BRIDGE_ANGLE = getLobeAngle(0);
+const BIOGENESIS_HULL_UNITS = createBiogenesisHull();
+
+const BIOGENESIS_SCALE = 1.05;
+
+// =====================================================================================
+// Shape map
+// =====================================================================================
 
 export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipShape> = {
   [AbilityClass.DESTROYER]: {
@@ -298,6 +383,42 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
       MINER_SCALE
     ),
     width: 32 * MINER_SCALE
+  },
+  [AbilityClass.BIOGENESIS]: {
+    hull: scaleUp(BIOGENESIS_HULL_UNITS, BIOGENESIS_SCALE),
+    hitbox: scaleUp(createRoundHitbox(HITBOX_RADIUS), BIOGENESIS_SCALE),
+    engines: scaleUp(
+      [
+        [-10.5, 27.5],
+        [10.5, 27.5]
+      ],
+      BIOGENESIS_SCALE
+    ),
+    cockpit: {
+      cx: Math.cos(BRIDGE_ANGLE) * DOME_RING_DISTANCE * BIOGENESIS_SCALE,
+      cy: Math.sin(BRIDGE_ANGLE) * DOME_RING_DISTANCE * BIOGENESIS_SCALE,
+      rx: 5.2 * BIOGENESIS_SCALE,
+      ry: 4.2 * BIOGENESIS_SCALE
+    },
+    lights: scaleUp(
+      [1, 2, 3, 4, 5].map(i => {
+        // In the dips between the lobes
+        const angle = getLobeAngle(0) + ((i - 0.5) / HULL_LOBES) * Math.PI * 2;
+        return [Math.cos(angle) * 29, Math.sin(angle) * 29] as Point;
+      }),
+      BIOGENESIS_SCALE
+    ),
+    extras: scaleUpExtras(
+      [
+        createBiogenesisCenterDome(),
+        createBiogenesisRingDome(1, 'crops', '#8a6a2a', '#e2c14a'),
+        createBiogenesisRingDome(2, 'animals', '#4f9a4f', '#f1ead8'),
+        createBiogenesisRingDome(3, 'lab', '#23415a', '#b677ff'),
+        createBiogenesisRingDome(4, 'flowers', '#3f8f4a', '#ff8fb8')
+      ],
+      BIOGENESIS_SCALE
+    ),
+    width: Math.max(...BIOGENESIS_HULL_UNITS.map(([x]) => x)) * BIOGENESIS_SCALE
   }
 };
 
@@ -305,6 +426,7 @@ function scaleUpExtras(extras: SpaceshipShapeExtra[], scale: number): SpaceshipS
   return extras.map(extra => {
     switch (extra.type) {
       case 'dot':
+      case 'dome':
         return {
           ...extra,
           x: extra.x * scale,

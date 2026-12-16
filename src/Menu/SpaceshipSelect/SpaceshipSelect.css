@@ -198,6 +198,30 @@
   grid-template-columns: 2rem 1fr;
   gap: 0.75rem;
   align-items: start;
+
+  ul {
+    font-weight: bold;
+    padding-left: 0.25rem;
+    list-style: none;
+
+    li {
+      position: relative;
+      padding-left: 20px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0.25rem;
+        top: 0.45rem;
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-left: 8px solid #ffffff;
+        opacity: 0.8;
+      }
+    }
+  }
 }
 
 .ability-key {
@@ -231,10 +255,11 @@
   opacity: calc(0.6 * 0.7);
 }
 
-.ability-description {
+.ability-description,
+.ability-description-highlight {
   margin: 0.15rem 0 0;
   font-size: 0.9rem;
-  opacity: 0.8;
+  opacity: 0.75;
 }
 
 @media (max-width: 40rem) {

@@ -1,22 +1,26 @@
-import { Asteroid } from 'spaceship-survival-3/Game/asteroids';
-import { GameState } from 'spaceship-survival-3/Game/core';
+import type { Asteroid } from 'spaceship-survival-3/Game/asteroids';
+import type { GameState } from 'spaceship-survival-3/Game/core';
 import {
+  type BioJelly,
+  type CelluloseShield,
   entityGlobalConstants,
   EntityType,
   findNearestMinerDrone,
-  Laser,
-  MinerDrone,
-  ParticleBeam,
-  PlasmaJet,
-  Rocket,
-  ScienceProbe,
-  Shockwave,
+  type Laser,
+  type MinerDrone,
+  type ParticleBeam,
+  type PlasmaJet,
+  type Rocket,
+  RocketVariant,
+  type ScienceProbe,
+  type Shockwave,
   spawnEntity
 } from 'spaceship-survival-3/Game/entities';
+import { countCelluloseShields } from 'spaceship-survival-3/Game/entities/cellulose-shield/cellulose-shield-utils';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { Spaceship } from '../spaceship';
+import type { Spaceship } from '../spaceship';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
-import { AbilityClassProfile } from './abilities';
+import type { AbilityClassProfile } from './abilities';
 import { AbilityClass } from './ability-class';
 import { abilityGlobalConstants } from './ability-global-constants';
 
@@ -36,7 +40,8 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
             type: EntityType.ROCKET,
             x: spaceship.x - constants.sideXOffset,
             y: spaceship.y + constants.launchYOffset,
-            speed: constants.rocketSpeed
+            speed: constants.rocketSpeed,
+            variant: RocketVariant.NORMAL
           },
           state
         );
@@ -78,6 +83,7 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
   [AbilityClass.SCIENTIST]: {
     abilityClass: AbilityClass.SCIENTIST,
     speedLevel: 2,
+    startingKnowledge: 10,
     q: {
       name: 'Science Probe',
       type: SpaceshipAbilityType.DEVICE,
@@ -248,6 +254,104 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
       },
       isDisabled: (spaceship: Spaceship, state: GameState) =>
         !findNearestMinerDrone(spaceship.alive ? spaceship : spaceship.host!, state)
+    }
+  },
+  [AbilityClass.BIOGENESIS]: {
+    abilityClass: AbilityClass.BIOGENESIS,
+    speedLevel: 2,
+    startingKnowledge: 30,
+    q: {
+      name: 'Biomass Rocket',
+      type: SpaceshipAbilityType.DEVICE,
+      cooldown: 0.5,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        const constants = abilityGlobalConstants[AbilityClass.BIOGENESIS].q;
+
+        spaceship.cargo.biomass -= abilityGlobalConstants[AbilityClass.BIOGENESIS].q.biomassCost;
+
+        spawnEntity<Rocket>(
+          {
+            type: EntityType.ROCKET,
+            x: spaceship.x,
+            y: spaceship.y + constants.launchYOffset,
+            speed: constants.rocketSpeed,
+            variant: RocketVariant.BIOMASS
+          },
+          state
+        );
+      },
+      isDisabled: (spaceship: Spaceship) =>
+        spaceship.cargo.biomass < abilityGlobalConstants[AbilityClass.BIOGENESIS].q.biomassCost
+    },
+    w: {
+      name: 'Cellulose Shield',
+      type: SpaceshipAbilityType.DEVICE,
+      cooldown: 0.5,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        const { biomassCost, supportingRange } = abilityGlobalConstants[AbilityClass.BIOGENESIS].w;
+
+        spaceship.cargo.biomass -= biomassCost;
+
+        const caster = spaceship.alive ? spaceship : spaceship.host!;
+        let owner = spaceship;
+        for (const other of state.players) {
+          if (
+            !other.alive ||
+            other === spaceship ||
+            (spaceship.x - other.x) ** 2 + (spaceship.y - other.y) ** 2 > supportingRange ** 2
+          ) {
+            continue;
+          }
+
+          if (
+            countCelluloseShields(other, state) < countCelluloseShields(owner, state) &&
+            (owner === spaceship ||
+              (spaceship.x - other.x) ** 2 + (spaceship.y - other.y) ** 2 <
+                (spaceship.x - owner.x) ** 2 + (spaceship.y - owner.y) ** 2)
+          ) {
+            owner = other;
+          }
+        }
+
+        spawnEntity<CelluloseShield>(
+          {
+            type: EntityType.CELLULOSE_SHIELD,
+            owner,
+            age: 0,
+            distance: entityGlobalConstants.celluloseShield.initialDistance,
+            x: caster.x
+          },
+          state
+        );
+      },
+      isDisabled: (spaceship: Spaceship) =>
+        spaceship.cargo.biomass < abilityGlobalConstants[AbilityClass.BIOGENESIS].w.biomassCost
+    },
+    e: {
+      name: 'Bio-Jelly',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 0.5,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        const { startingRadius, startingYInset } = entityGlobalConstants.bioJelly;
+        const area = Math.PI * startingRadius ** 2;
+
+        spaceship.cargo.biomass -= abilityGlobalConstants[AbilityClass.BIOGENESIS].e.biomassCost;
+
+        spawnEntity<BioJelly>(
+          {
+            type: EntityType.BIO_JELLY,
+            x: spaceship.x,
+            y: spaceship.y - startingRadius + startingYInset,
+            age: 0,
+            area,
+            shownArea: area,
+            caught: new Set()
+          },
+          state
+        );
+      },
+      isDisabled: (spaceship: Spaceship) =>
+        spaceship.cargo.biomass < abilityGlobalConstants[AbilityClass.BIOGENESIS].e.biomassCost
     }
   }
 };

@@ -55,5 +55,19 @@ export const abilityGlobalConstants = {
     e: {
       range: 100
     }
+  },
+  [AbilityClass.BIOGENESIS]: {
+    q: {
+      biomassCost: 15,
+      launchYOffset: -14,
+      rocketSpeed: 500
+    },
+    w: {
+      biomassCost: 30,
+      supportingRange: 100
+    },
+    e: {
+      biomassCost: 40
+    }
   }
 } as const;

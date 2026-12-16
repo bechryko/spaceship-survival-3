@@ -2,7 +2,9 @@ import type { GameState } from '../core';
 import { EntityType } from './entity-type';
 
 import { tickAsteroidScanner } from './asteroid-scanner/tick-asteroid-scanner-entity';
+import { tickBioJelly } from './bio-jelly/tick-bio-jelly-entity';
 import { tickBomb } from './bomb/tick-bomb-entity';
+import { tickCelluloseShield } from './cellulose-shield/tick-cellulose-shield-entity';
 import { tickChristmasGift } from './christmas-gift/tick-christmas-gift-entity';
 import { tickExplosion } from './explosion/tick-explosion-entity';
 import { tickLaser } from './laser/tick-laser-entity';
@@ -57,6 +59,12 @@ export function tickEntities(state: GameState, deltaTime: number): void {
         break;
       case EntityType.PARTICLE_BEAM:
         tickParticleBeam(entity, state, deltaTime);
+        break;
+      case EntityType.CELLULOSE_SHIELD:
+        tickCelluloseShield(entity, state, deltaTime);
+        break;
+      case EntityType.BIO_JELLY:
+        tickBioJelly(entity, state, deltaTime);
         break;
 
       // Christmas event

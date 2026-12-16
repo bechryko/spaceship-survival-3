@@ -11,6 +11,8 @@ export enum EntityType {
   ASTEROID_SCANNER,
   MINER_DRONE,
   PARTICLE_BEAM,
+  CELLULOSE_SHIELD,
+  BIO_JELLY,
 
   // Christmas event
   CHRISTMAS_GIFT

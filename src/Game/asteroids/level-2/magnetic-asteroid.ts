@@ -1,5 +1,5 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
-import { EntityType, type Entity } from 'spaceship-survival-3/Game/entities';
+import { EntityType, RocketVariant, type Entity } from 'spaceship-survival-3/Game/entities';
 import { AsteroidType, type Asteroid } from '../asteroid';
 
 const PULLABLE_ASTEROID_TYPES = new Set([AsteroidType.MAGNETIC, AsteroidType.IRON]);
@@ -30,7 +30,7 @@ export function tickMagneticAsteroid(asteroid: Asteroid, state: GameState, delta
 
 function isEntityAttractable(entity: Entity): boolean {
   return (
-    entity.type === EntityType.ROCKET ||
+    (entity.type === EntityType.ROCKET && entity.variant !== RocketVariant.BIOMASS) ||
     (entity.type === EntityType.SCIENCE_PROBE && entity.phase !== 'analyzing') ||
     entity.type === EntityType.MINER_DRONE
   );

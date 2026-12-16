@@ -18,6 +18,7 @@ export interface SpaceshipDefinition {
   description: string;
   speedLevel: number;
   difficultyLevel: number;
+  startingKnowledge?: number;
   passiveAbility?: SpaceshipPassiveAbilityInfo;
   abilities: readonly SpaceshipAbilityInfo[];
   suggestedSpecialAbilities: string[];
@@ -30,11 +31,20 @@ interface SpaceshipAbilityInfo {
   keyName: keyof PlayerControlsSettings;
   name: string;
   shortDescription: string;
+  selectionHighlights?: string[];
   longDescription: string[];
   cooldown: number;
 }
 
-type SpaceshipPassiveAbilityInfo = Pick<SpaceshipAbilityInfo, 'name' | 'shortDescription' | 'longDescription'>;
+type SpaceshipPassiveAbilityInfo = Pick<
+  SpaceshipAbilityInfo,
+  'name' | 'shortDescription' | 'selectionHighlights' | 'longDescription'
+>;
+
+type SpaceshipAbilityDescription = Pick<
+  SpaceshipAbilityInfo,
+  'shortDescription' | 'selectionHighlights' | 'longDescription'
+>;
 
 const SPACESHIP_DESCRIPTIONS: Record<
   AbilityClass,
@@ -43,10 +53,7 @@ const SPACESHIP_DESCRIPTIONS: Record<
     description: string;
     difficultyLevel: number;
     passiveAbility?: SpaceshipPassiveAbilityInfo;
-    abilities: Array<{
-      shortDescription: string;
-      longDescription: string[];
-    }>;
+    abilities: SpaceshipAbilityDescription[];
     suggestedSpecialAbilities: string[];
     isHighlighted?: boolean;
   }
@@ -153,6 +160,53 @@ const SPACESHIP_DESCRIPTIONS: Record<
     ],
     suggestedSpecialAbilities: [],
     isHighlighted: true
+  },
+  [AbilityClass.BIOGENESIS]: {
+    name: 'Biogenesis Ship',
+    description:
+      '"The Biogenesis Ark will be the future of humanity in distant galaxies!" Or, for now, just a gene-modified plant-growing ship that produces so much biomass that rockets, shields and all kinds of tools can be created from them.',
+    difficultyLevel: 2,
+    passiveAbility: {
+      name: 'Agriculture',
+      shortDescription: `The ship is producing ${spaceshipGlobalConstants.biomassGeneration.idle} biomass per seconds, or ${spaceshipGlobalConstants.biomassGeneration.moving} per seconds while moving. It starts with ${spaceshipGlobalConstants.biomassGeneration.startingAmount} biomass in its cargo.`,
+      longDescription: [
+        `The plants growing on the ship produce ${spaceshipGlobalConstants.biomassGeneration.idle} biomass per seconds. Each unit of biomass weighs ${spaceshipGlobalConstants.biomassUnitWeight} kg.`,
+        `While the ship is moving, biomass has to be spent on fuel, so only ${spaceshipGlobalConstants.biomassGeneration.moving} is produced per seconds.`,
+        `The spaceship starts with ${spaceshipGlobalConstants.biomassGeneration.startingAmount} units of biomass in its cargo.`
+      ]
+    },
+    abilities: [
+      {
+        shortDescription: `Shoots a rocket that has ${entityGlobalConstants.rocket.biomass.destroyChance * 100}% chance to destroy the first asteroid hit. If unsuccessful, pushes away nearby asteroids.`,
+        selectionHighlights: [`Biomass cost: ${abilityGlobalConstants[AbilityClass.BIOGENESIS].q.biomassCost}`],
+        longDescription: [
+          `Shoots a weaker biomass rocket that moves slower than a regular one and has ${entityGlobalConstants.rocket.biomass.destroyChance * 100}% chance to destroy the first asteroid it hits.`,
+          "If it doesn't destroy the asteroid it hits, it explodes in a small radius that pushes away nearby asteroids.",
+          `It costs ${abilityGlobalConstants[AbilityClass.BIOGENESIS].q.biomassCost} biomass to use.`
+        ]
+      },
+      {
+        shortDescription: `Deploys a shield in front of the ship that protects from the first asteroid it collides with, and for ${entityGlobalConstants.celluloseShield.hitDelay}s after it. Any number of shields can be stacked. Can be given to nearby players with less layers of shield than you.`,
+        selectionHighlights: [`Biomass cost: ${abilityGlobalConstants[AbilityClass.BIOGENESIS].w.biomassCost}`],
+        longDescription: [
+          `Deploys a cellulose shield in front of the ship that protects from the first asteroid it collides with. After the hit for ${entityGlobalConstants.celluloseShield.hitDelay} seconds the shield is still active and protecting, then falls apart.`,
+          "Activating the ability while already having a cellulose shield deploys it in front of the previous one, and this can be stacked any number of times, however each shield's arc is larger, so it is easier to be hit.",
+          'If activated while being nearby another player who has less layers of cellulose shield than you will give them the new layer of shield.',
+          `It costs ${abilityGlobalConstants[AbilityClass.BIOGENESIS].w.biomassCost} biomass to use.`
+        ]
+      },
+      {
+        shortDescription:
+          'Shoots a biomass gel that slows down asteroids to a very slow speed when getting in contact with it.',
+        selectionHighlights: [`Biomass cost: ${abilityGlobalConstants[AbilityClass.BIOGENESIS].e.biomassCost}`],
+        longDescription: [
+          'Shoots a biomass gel that slows down asteroids getting in contact with it to a certain, very slow speed. Each asteroid drains its area, depending on its size.',
+          `It costs ${abilityGlobalConstants[AbilityClass.BIOGENESIS].e.biomassCost} biomass to use.`
+        ]
+      }
+    ],
+    suggestedSpecialAbilities: [SpecialAbilityId.SHIELD_GENERATOR, SpecialAbilityId.PARTICLE_ACCELERATOR],
+    isHighlighted: true
   }
 };
 
@@ -171,21 +225,24 @@ export const SPACESHIP_CATALOG: readonly SpaceshipDefinition[] = Object.entries(
       }
     ]) => {
       const abilityClass = key as AbilityClass;
+      const profile = abilityProfiles[abilityClass];
 
       return {
         id: abilityClass,
         name: name,
         description,
-        speedLevel: abilityProfiles[abilityClass].speedLevel,
+        speedLevel: profile.speedLevel,
         difficultyLevel,
+        startingKnowledge: profile.startingKnowledge,
         passiveAbility,
         abilities: (['q', 'w', 'e'] as const).map((key, idx) => ({
-          type: abilityProfiles[abilityClass][key].type,
+          type: profile[key].type,
           keyName: ('ability' + (idx + 1)) as keyof PlayerControlsSettings,
-          name: abilityProfiles[abilityClass][key].name,
+          name: profile[key].name,
           shortDescription: abilityDescriptions[idx].shortDescription,
+          selectionHighlights: abilityDescriptions[idx].selectionHighlights,
           longDescription: abilityDescriptions[idx].longDescription,
-          cooldown: abilityProfiles[abilityClass][key].cooldown
+          cooldown: profile[key].cooldown
         })),
         suggestedSpecialAbilities,
         shape: spaceshipAbilityClassShipShapeMap[abilityClass],

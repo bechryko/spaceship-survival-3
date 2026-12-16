@@ -4,7 +4,7 @@ const ROCKET_FLAME_Y_OFFSET = 6;
 
 export function drawRocket(ctx: CanvasRenderingContext2D, rocket: Rocket): void {
   const { flameTopColor, flameBottomColor, noseColor, flameWidth, flameHeight, bodyColor, finColor } =
-    rocketVariantStyleMap[rocket.variant ?? RocketVariant.NORMAL];
+    rocketVariantStyleMap[rocket.variant];
 
   ctx.save();
   ctx.translate(rocket.x, rocket.y);
@@ -82,6 +82,15 @@ const rocketVariantStyleMap: Record<RocketVariant, RocketStyle> = {
     bodyColor: '#e8f1f2',
     finColor: '#9db4c0',
     flameWidth: 4,
+    flameHeight: 20
+  },
+  [RocketVariant.BIOMASS]: {
+    flameTopColor: 'rgba(29, 220, 0, 0.9)',
+    flameBottomColor: 'rgba(204, 255, 196, 0)',
+    noseColor: '#000000',
+    bodyColor: '#007906',
+    finColor: '#9bfb67',
+    flameWidth: 5,
     flameHeight: 20
   }
 };

@@ -6,6 +6,7 @@ import { AbilityClass } from './ability-class';
 export interface AbilityClassProfile extends Record<SpaceshipAbilityIndex, AbilityProfile> {
   abilityClass: AbilityClass;
   speedLevel: number;
+  startingKnowledge?: number;
 }
 
 export interface AbilityProfile {

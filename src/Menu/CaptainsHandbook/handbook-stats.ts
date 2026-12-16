@@ -28,6 +28,14 @@ export function getEntryStats(entry: HandbookEntry, settings: Settings): Handboo
     return [
       { label: 'Engine power', value: `${ship.speedLevel}`, isEnginePower: true },
       { label: 'Difficulty level', value: `${ship.difficultyLevel}`, isDifficultyLevel: true },
+      ...(ship.startingKnowledge
+        ? [
+            {
+              label: 'Starting Asteroid Knowledge',
+              value: String(ship.startingKnowledge)
+            }
+          ]
+        : []),
       ...ship.abilities.map(ability => ({
         label: `${displayKeyCode(controls.player1[ability.keyName])} / ${displayKeyCode(controls.player2[ability.keyName])} · ${ability.name}`,
         value: `${ability.cooldown}s cooldown`

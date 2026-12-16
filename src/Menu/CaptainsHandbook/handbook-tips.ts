@@ -14,6 +14,11 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
   ['spaceship_' + AbilityClass.MINER]: [
     "Because of all of the Miner's abilities are Devices, it is easy to support the other player while destroyed in multiplayer. However, deploying drones and switching on their drill mode efficiently requires good coordination between the players."
   ],
+  ['spaceship_' + AbilityClass.BIOGENESIS]: [
+    'Generating and hoarding biomass is the key to long survival and tools to escape tight situations. Being idle and saving up biomass can generate enough for clearing out massive waves of asteroids.',
+    `The ${abilityProfiles[AbilityClass.BIOGENESIS].q.name} can be very handy even if it doesn't destroy an asteroid: pushing them away can be as valuable, if not better.`,
+    `The extra duration of ${abilityProfiles[AbilityClass.BIOGENESIS].w.name} is useful when facing multiple large asteroids, so they can be destroyed once. However, against Iron asteroids the shield shatters immediately, so be careful against them!`
+  ],
 
   // Special abilities
   ['special-ability_' + SpecialAbilityId.STRONGER_ENGINES]: [

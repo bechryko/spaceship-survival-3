@@ -1,5 +1,6 @@
-import { Polygon } from 'spaceship-survival-3/Game/models';
-import { SpaceshipShape } from 'spaceship-survival-3/Game/spaceships';
+import type { Polygon } from 'spaceship-survival-3/Game/models';
+import type { SpaceshipShape } from 'spaceship-survival-3/Game/spaceships';
+import SpaceshipDomeExtra from './SpaceshipDomeExtra';
 
 const toPoints = (points: Polygon): string => points.map(([x, y]) => `${x},${y}`).join(' ');
 
@@ -90,6 +91,8 @@ export function SpaceshipIcon({ color, shape, balanceScale = false, flame = 'non
           switch (extra.type) {
             case 'dot':
               return <circle cx={extra.x} cy={extra.y} r={extra.r} fill={extra.color}></circle>;
+            case 'dome':
+              return <SpaceshipDomeExtra dome={extra} />;
           }
         })}
     </svg>

@@ -33,7 +33,7 @@ export function drawFps(ctx: CanvasRenderingContext2D, counter: FpsCounter, isGa
   ctx.restore();
 }
 
-const DEBUG_STATISTICS_TOP_MARGIN = GAME_HEIGHT * 0.3;
+const DEBUG_STATISTICS_TOP_MARGIN = GAME_HEIGHT * 0.35;
 const DEBUG_STATISTICS_GAP = 5;
 const DEBUG_STATISTICS_FONT_SIZE = 12;
 

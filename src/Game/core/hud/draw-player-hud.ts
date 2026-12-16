@@ -1,5 +1,6 @@
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import {
+  AbilityClass,
   getCargoWeight,
   type Spaceship,
   SpaceshipAbilityType,
@@ -8,7 +9,7 @@ import {
 import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import type { GameState } from '../game-state';
-import { drawKnowledgeBookHUDIcon, drawStorageHUDIcon } from './draw-hud-icons';
+import { drawBiomassHUDIcon, drawKnowledgeBookHUDIcon, drawStorageHUDIcon } from './draw-hud-icons';
 import { setHUDFont } from './hud-drawing-utils';
 
 interface AbilityHudSlot {
@@ -85,6 +86,24 @@ const INDICATOR_TEXT_SIZE = 14;
 const INDICATOR_TEXT_COLOR = '#e8f1f2';
 const INDICATOR_EMPTY_TEXT_COLOR = 'rgba(232, 241, 242, 0.45)'; // when there is nothing (0)
 const INDICATOR_EMPTY_ICON_ALPHA = 0.5;
+
+const OPTIONAL_INDICATORS_TOP_GAP = 10;
+const OPTIONAL_INDICATORS_BORDER_RADIUS = 16;
+
+interface OptionalIndicator {
+  isVisible: (player: Spaceship) => boolean;
+  getText: (player: Spaceship) => string;
+  isEmpty?: (player: Spaceship) => boolean;
+  drawIcon: (ctx: CanvasRenderingContext2D, cx: number, cy: number, width: number, height: number) => void;
+}
+
+const OPTIONAL_INDICATORS: OptionalIndicator[] = [
+  {
+    isVisible: player => player.abilities.profile.abilityClass === AbilityClass.BIOGENESIS,
+    getText: player => `${Math.floor(player.cargo.biomass)} unit`,
+    drawIcon: drawBiomassHUDIcon
+  }
+];
 
 export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, state: GameState): void {
   const isFirstPlayer = player.index === 0;
@@ -164,6 +183,23 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
     cargoWeight < 1,
     (cx, cy) => drawStorageHUDIcon(ctx, cx, cy, INDICATOR_ICON_WIDTH, INDICATOR_ICON_HEIGHT, player.color)
   );
+
+  const optionalTop = panelY + panelHeight + OPTIONAL_INDICATORS_TOP_GAP;
+  OPTIONAL_INDICATORS.filter(indicator => indicator.isVisible(player)).forEach((indicator, i) => {
+    const offset = i * (INDICATOR_WIDTH + INDICATOR_GAP);
+    const x = isFirstPlayer ? panelX + offset : panelX + panelWidth - INDICATOR_WIDTH - offset;
+
+    drawIndicator(
+      ctx,
+      x,
+      optionalTop,
+      indicatorHeight,
+      indicator.getText(player),
+      indicator.isEmpty ? indicator.isEmpty(player) : false,
+      (cx, cy) => indicator.drawIcon(ctx, cx, cy, INDICATOR_ICON_WIDTH, INDICATOR_ICON_HEIGHT),
+      true
+    );
+  });
 
   ctx.restore();
 }
@@ -375,16 +411,39 @@ function drawIndicator(
   height: number,
   text: string,
   isEmpty: boolean,
-  drawIcon: (iconCenterX: number, iconCenterY: number) => void
+  drawIcon: (iconCenterX: number, iconCenterY: number) => void,
+  isStandalone: boolean = false
 ): void {
   const centerY = y + height / 2;
+  const borderRadius = isStandalone ? OPTIONAL_INDICATORS_BORDER_RADIUS : INDICATOR_BORDER_RADIUS;
+
+  // Outside the panel, an indicator has to be a little glass panel of its own
+  if (isStandalone) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, INDICATOR_WIDTH, height, borderRadius);
+    ctx.shadowColor = HUD_SHADOW_COLOR;
+    ctx.shadowBlur = HUD_SHADOW_BLUR / 2;
+    ctx.shadowOffsetY = HUD_SHADOW_OFFSET_Y / 2;
+    ctx.fillStyle = HUD_FILL_COLOR;
+    ctx.fill();
+    ctx.restore();
+
+    const glass = ctx.createLinearGradient(x, y, x + INDICATOR_WIDTH * 0.4, y + height);
+    glass.addColorStop(0, HUD_GLASS_TOP_COLOR);
+    glass.addColorStop(1, HUD_GLASS_BOTTOM_COLOR);
+    ctx.beginPath();
+    ctx.roundRect(x, y, INDICATOR_WIDTH, height, borderRadius);
+    ctx.fillStyle = glass;
+    ctx.fill();
+  }
 
   ctx.beginPath();
-  ctx.roundRect(x, y, INDICATOR_WIDTH, height, INDICATOR_BORDER_RADIUS);
+  ctx.roundRect(x, y, INDICATOR_WIDTH, height, borderRadius);
   ctx.fillStyle = INDICATOR_BACKGROUND_COLOR;
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = INDICATOR_BORDER_COLOR;
+  ctx.strokeStyle = isStandalone ? HUD_BORDER_COLOR : INDICATOR_BORDER_COLOR;
   ctx.stroke();
 
   ctx.save();

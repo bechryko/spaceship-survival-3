@@ -1,4 +1,9 @@
 export const entityGlobalConstants = {
+  rocket: {
+    biomass: {
+      destroyChance: 0.5
+    }
+  },
   explosion: {
     duration: 0.6
   },
@@ -35,5 +40,18 @@ export const entityGlobalConstants = {
   },
   particleBeam: {
     speed: 3000
+  },
+  celluloseShield: {
+    initialDistance: 30,
+    thickness: 6,
+    growTime: 0.35,
+    hitDelay: 1.5,
+    burstTime: 0.5
+  },
+  bioJelly: {
+    startingRadius: 90,
+    startingYInset: 20,
+    fadeInTime: 0.4,
+    dissolveTime: 0.6
   }
 } as const;

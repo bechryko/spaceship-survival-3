@@ -139,3 +139,62 @@ export function drawStorageHUDIcon(
 
   ctx.restore();
 }
+
+const BIOMASS_HUD_ICON_DESIGN_WIDTH = 24; // the size it is designed in; it is scaled to the size asked for
+const BIOMASS_HUD_ICON_DESIGN_HEIGHT = 17;
+const BIOMASS_HUD_ICON_LEAF_COLOR = '#5ad26f';
+const BIOMASS_HUD_ICON_LEAF_SHADE_COLOR = '#3fb556';
+const BIOMASS_HUD_ICON_STEM_COLOR = '#2b7a39';
+const BIOMASS_HUD_ICON_OUTLINE_COLOR = 'rgba(0, 0, 0, 0.4)';
+const BIOMASS_HUD_ICON_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
+
+export function drawBiomassHUDIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  width: number,
+  height: number
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(width / BIOMASS_HUD_ICON_DESIGN_WIDTH, height / BIOMASS_HUD_ICON_DESIGN_HEIGHT);
+  ctx.lineWidth = 1;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // The stem
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.lineTo(0, 1.5);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = BIOMASS_HUD_ICON_STEM_COLOR;
+  ctx.stroke();
+  ctx.lineWidth = 1;
+
+  drawBiomassHUDIconLeaf(ctx, BIOMASS_HUD_ICON_LEAF_COLOR);
+  ctx.scale(-1, 1);
+  drawBiomassHUDIconLeaf(ctx, BIOMASS_HUD_ICON_LEAF_SHADE_COLOR);
+
+  ctx.restore();
+}
+
+/** One leaf of the sprout, pointing up and out to the left, with a vein. The right one is this, flipped. */
+function drawBiomassHUDIconLeaf(ctx: CanvasRenderingContext2D, color: string): void {
+  ctx.beginPath();
+  ctx.moveTo(-0.6, 3.5);
+  ctx.bezierCurveTo(-1, -4.5, -6, -8.2, -11, -7);
+  ctx.bezierCurveTo(-10.6, -1, -6, 3.8, -0.6, 3.5);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = BIOMASS_HUD_ICON_OUTLINE_COLOR;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-1.4, 2.4);
+  ctx.quadraticCurveTo(-4.5, -1.2, -9, -5.6);
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = BIOMASS_HUD_ICON_DETAIL_COLOR;
+  ctx.stroke();
+  ctx.lineWidth = 1;
+}

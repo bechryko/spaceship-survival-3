@@ -1,6 +1,7 @@
 import type { GameState } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { clamp, forEachAbility } from '../utils';
+import { AbilityClass } from './abilities';
 import type { Spaceship } from './spaceship';
 import { getCargoWeight } from './spaceship-cargo';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
@@ -51,6 +52,12 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
 
     maintainPermanentEffects(spaceship);
 
+    if (spaceship.abilities.profile.abilityClass === AbilityClass.BIOGENESIS) {
+      const biomassGeneration =
+        dir === 0 ? spaceshipGlobalConstants.biomassGeneration.idle : spaceshipGlobalConstants.biomassGeneration.moving;
+      spaceship.cargo.biomass += biomassGeneration * deltaTime;
+    }
+
     let isEndedEffect = false;
     spaceship.effects.forEach(effect => {
       effect.age += deltaTime;
@@ -88,15 +95,15 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
     speed *= specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier;
   }
 
-    let cargoSpeedDecrease =
+  let cargoSpeedDecrease =
     (getCargoWeight(spaceship) / spaceshipGlobalConstants.cargoSpeedPercentDecreasePerKilos) * 0.01;
 
-    if (hasStrongerEngines) {
-      cargoSpeedDecrease *=
-        specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].cargoWeightDecreaseMultiplier;
-    }
+  if (hasStrongerEngines) {
+    cargoSpeedDecrease *=
+      specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].cargoWeightDecreaseMultiplier;
+  }
 
-    speed *= 1 - cargoSpeedDecrease;
+  speed *= 1 - cargoSpeedDecrease;
 
   return speed;
 }

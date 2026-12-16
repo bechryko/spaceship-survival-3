@@ -1,10 +1,11 @@
-import { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-survival-3/context';
+import type { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-survival-3/context';
 import { loadColor } from 'spaceship-survival-3/localstorage';
-import { PlayerLoadoutConfig } from '../core';
+import type { PlayerLoadoutConfig } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import { between, boundingRadius, choose } from '../utils';
 import { AbilityClass, abilityProfiles, getAvailableSpecialAbilities } from './abilities';
-import { Spaceship, SpaceshipAbility } from './spaceship';
+import type { Spaceship, SpaceshipAbility } from './spaceship';
+import { spaceshipGlobalConstants } from './spaceship-global-constants';
 import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
 import { SpecialAbilityId, specialAbilityProfiles } from './special-abilities';
 
@@ -45,10 +46,7 @@ export function createSpaceships(
       y: GAME_HEIGHT - 70,
       speed: speedLevelMap[abilityClassProfile.speedLevel],
       velocityHorizontal: 0,
-      cargo: {
-        platinum: 0,
-        biomass: 0
-      },
+      cargo: initCargo(abilityClass),
       effects: [],
       abilities: {
         profile: abilityProfiles[abilityClass],
@@ -82,7 +80,7 @@ export function createSpaceships(
       color,
       shape: spaceshipAbilityClassShipShapeMap[abilityClass],
       hitboxBoundingRadius: boundingRadius(spaceshipAbilityClassShipShapeMap[abilityClass].hitbox),
-      asteroidKnowledge: 0
+      asteroidKnowledge: abilityProfiles[abilityClass].startingKnowledge ?? 0
     });
   }
 
@@ -127,4 +125,14 @@ function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
     abilityClass: config.abilityClasses[index],
     specialAbilityId: config.specialAbilityIds[index]
   }));
+}
+
+function initCargo(abilityClass: AbilityClass): Spaceship['cargo'] {
+  const biomass =
+    abilityClass === AbilityClass.BIOGENESIS ? spaceshipGlobalConstants.biomassGeneration.startingAmount : 0;
+
+  return {
+    platinum: 0,
+    biomass
+  };
 }

@@ -2,7 +2,9 @@ import { Entity } from './entity';
 import { EntityType } from './entity-type';
 
 import { drawAsteroidScanner } from './asteroid-scanner/draw-asteroid-scanner-entity';
+import { drawBioJelly } from './bio-jelly/draw-bio-jelly-entity';
 import { drawBomb } from './bomb/draw-bomb-entity';
+import { drawCelluloseShield } from './cellulose-shield/draw-cellulose-shield-entity';
 import { drawChristmasGift } from './christmas-gift/draw-christmas-gift-entity';
 import { drawExplosion } from './explosion/draw-explosion-entity';
 import { drawLaser } from './laser/draw-laser-entity';
@@ -28,10 +30,12 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
   // Layer 1: Large player-effects
   [EntityType.PLASMA_JET]: 1,
   [EntityType.ASTEROID_SCANNER]: 1,
+  [EntityType.CELLULOSE_SHIELD]: 1,
 
   // Layer 2: Large global effects
   [EntityType.SHOCKWAVE]: 2,
   [EntityType.SHIELD_TUNNEL]: 2,
+  [EntityType.BIO_JELLY]: 2,
   [EntityType.CHRISTMAS_GIFT]: 2,
 
   // Layer 3: Explosions
@@ -82,6 +86,12 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
           break;
         case EntityType.PARTICLE_BEAM:
           drawParticleBeam(ctx, entity);
+          break;
+        case EntityType.CELLULOSE_SHIELD:
+          drawCelluloseShield(ctx, entity);
+          break;
+        case EntityType.BIO_JELLY:
+          drawBioJelly(ctx, entity);
           break;
 
         // Christmas event

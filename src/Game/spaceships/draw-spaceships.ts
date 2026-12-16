@@ -73,7 +73,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     ctx.fill();
 
     if (spaceship.shape.extras) {
-      drawSpaceshipShapeExtras(ctx, spaceship.shape.extras);
+      drawSpaceshipShapeExtras(ctx, spaceship.shape.extras, time);
     }
 
     ctx.restore();
@@ -85,7 +85,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
   }
 }
 
-function drawSpaceshipShapeExtras(ctx: CanvasRenderingContext2D, extras: SpaceshipShapeExtra[]): void {
+function drawSpaceshipShapeExtras(ctx: CanvasRenderingContext2D, extras: SpaceshipShapeExtra[], time: number): void {
   for (const extra of extras) {
     switch (extra.type) {
       case 'dot':
@@ -95,8 +95,221 @@ function drawSpaceshipShapeExtras(ctx: CanvasRenderingContext2D, extras: Spacesh
         ctx.arc(extra.x, extra.y, extra.r, 0, Math.PI * 2);
         ctx.fill();
         break;
+      case 'dome':
+        ctx.save();
+        ctx.translate(extra.x, extra.y);
+
+        // The ground, and what grows on it, kept inside the dome
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, extra.r - 0.4, 0, Math.PI * 2);
+        ctx.clip();
+        fillCircle(ctx, 0, 0, extra.r, extra.floorColor);
+
+        switch (extra.kind) {
+          case 'canopy':
+            drawCanopy(ctx, extra.r, time);
+            break;
+          case 'crops':
+            drawCrops(ctx, extra.r, time);
+            break;
+          case 'animals':
+            drawAnimals(ctx, extra.r);
+            break;
+          case 'lab':
+            drawLab(ctx, extra.r, time);
+            break;
+          case 'flowers':
+            drawFlowers(ctx, extra.r, time);
+            break;
+        }
+        ctx.restore();
+
+        drawGlass(ctx, extra.r);
+        ctx.restore();
+        break;
     }
   }
+}
+
+// =====================================================================================
+// Biogenesis ship domes
+// =====================================================================================
+
+function fillCircle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string): void {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** A tree seen from above: rings of leafy blobs, darker underneath, with fruit. It sways a little. */
+function drawCanopy(ctx: CanvasRenderingContext2D, r: number, time: number): void {
+  ctx.rotate(Math.sin(time * 0.8) * 0.04);
+
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
+    fillCircle(ctx, Math.cos(angle) * r * 0.52, Math.sin(angle) * r * 0.52, r * 0.36, '#2f8a3e');
+  }
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 + 0.5;
+    fillCircle(ctx, Math.cos(angle) * r * 0.3, Math.sin(angle) * r * 0.3, r * 0.3, '#47ad55');
+  }
+  fillCircle(ctx, 0, 0, r * 0.26, '#6fd17a');
+  fillCircle(ctx, -r * 0.06, -r * 0.08, r * 0.12, '#9be8a0');
+
+  // Fruit
+  const fruit: [number, number, string][] = [
+    [0.5, -0.3, '#ff5a4d'],
+    [-0.45, 0.35, '#ffb03b'],
+    [0.2, 0.55, '#ff5a4d'],
+    [-0.3, -0.55, '#ffb03b'],
+    [0.62, 0.2, '#ff5a4d']
+  ];
+  for (const [x, y, color] of fruit) {
+    fillCircle(ctx, x * r, y * r, r * 0.07, color);
+  }
+}
+
+/** Rows of crops: tufts of green and gold in lines across a field of soil. */
+function drawCrops(ctx: CanvasRenderingContext2D, r: number, time: number): void {
+  for (let row = -2; row <= 2; row++) {
+    const y = row * r * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(-r, y);
+    ctx.lineTo(r, y);
+    ctx.lineWidth = r * 0.07;
+    ctx.strokeStyle = 'rgba(60, 40, 15, 0.6)';
+    ctx.stroke();
+
+    for (let i = -4; i <= 4; i++) {
+      const sway = Math.sin(time * 1.5 + i + row) * r * 0.02;
+      fillCircle(ctx, i * r * 0.26 + sway, y - r * 0.05, r * 0.11, (i + row) % 2 === 0 ? '#6cbf4a' : '#e8c64a');
+    }
+  }
+}
+
+/** Animals on grass: a few round sheep with dark faces, and a brown cow. */
+function drawAnimals(ctx: CanvasRenderingContext2D, r: number): void {
+  const sheep: [number, number][] = [
+    [-0.4, -0.3],
+    [0.35, -0.05],
+    [-0.15, 0.42]
+  ];
+
+  for (const [x, y] of sheep) {
+    ctx.beginPath();
+    ctx.ellipse(x * r, y * r, r * 0.24, r * 0.17, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4efe2';
+    ctx.fill();
+    fillCircle(ctx, (x + 0.2) * r, y * r - r * 0.02, r * 0.08, '#3a3a40');
+  }
+
+  ctx.beginPath();
+  ctx.ellipse(0.42 * r, 0.45 * r, r * 0.2, r * 0.13, 0.3, 0, Math.PI * 2);
+  ctx.fillStyle = '#9a6a3a';
+  ctx.fill();
+  fillCircle(ctx, 0.58 * r, 0.5 * r, r * 0.07, '#5a3a1a');
+}
+
+/** The lab: mutant plants that glow, with bubbles. The glow pulses. */
+function drawLab(ctx: CanvasRenderingContext2D, r: number, time: number): void {
+  const pulse = 0.65 + 0.35 * Math.sin(time * 3);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  glow.addColorStop(0, `rgba(182, 119, 255, ${0.55 * pulse})`);
+  glow.addColorStop(1, 'rgba(110, 230, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const plants: [number, number, string][] = [
+    [-0.35, -0.2, '#c58cff'],
+    [0.3, -0.35, '#6ef0ff'],
+    [0.1, 0.25, '#ff7ad9'],
+    [-0.4, 0.4, '#6ef0ff']
+  ];
+  for (const [x, y, color] of plants) {
+    ctx.save();
+    ctx.translate(x * r, y * r);
+    ctx.rotate(x * 3 + time * 0.3);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let spike = 0; spike < 10; spike++) {
+      const reach = spike % 2 === 0 ? r * 0.3 : r * 0.12;
+      const angle = (spike / 10) * Math.PI * 2;
+      if (spike === 0) ctx.moveTo(Math.cos(angle) * reach, Math.sin(angle) * reach);
+      else ctx.lineTo(Math.cos(angle) * reach, Math.sin(angle) * reach);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = 'rgba(220, 250, 255, 0.7)';
+  for (const [x, y, size] of [
+    [0.5, 0.1, 0.07],
+    [-0.1, -0.5, 0.05],
+    [0.0, 0.0, 0.06]
+  ]) {
+    ctx.beginPath();
+    ctx.arc(x * r, y * r - Math.sin(time * 2 + x * 9) * r * 0.04, size * r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Flowers on a green meadow: small blooms in pink, yellow and white among leaves. */
+function drawFlowers(ctx: CanvasRenderingContext2D, r: number, time: number): void {
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 1.9;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(angle) * r * 0.5, Math.sin(angle) * r * 0.5, r * 0.22, r * 0.09, angle, 0, Math.PI * 2);
+    ctx.fillStyle = '#2f8a3e';
+    ctx.fill();
+  }
+
+  const colors = ['#ff8fb8', '#ffe066', '#ffffff', '#ff8fb8', '#ffe066'];
+  for (let i = 0; i < 10; i++) {
+    const angle = i * 2.4;
+    const distance = r * (0.15 + 0.07 * i);
+    const bob = Math.sin(time * 2 + i) * r * 0.02;
+    fillCircle(ctx, Math.cos(angle) * distance, Math.sin(angle) * distance + bob, r * 0.13, colors[i % colors.length]);
+    fillCircle(ctx, Math.cos(angle) * distance, Math.sin(angle) * distance + bob, r * 0.05, '#c98a1a');
+  }
+}
+
+/** The glass of a dome over what is inside it: a faint tint that is stronger at the edge, a shine, and the metal rim. */
+function drawGlass(ctx: CanvasRenderingContext2D, r: number): void {
+  const glass = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r);
+  glass.addColorStop(0, 'rgba(200, 240, 255, 0.06)');
+  glass.addColorStop(1, 'rgba(160, 225, 255, 0.4)');
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = glass;
+  ctx.fill();
+
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.74, Math.PI * 1.08, Math.PI * 1.55);
+  ctx.lineWidth = r * 0.14;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+  ctx.stroke();
+  fillCircle(ctx, r * 0.4, r * 0.44, r * 0.07, 'rgba(255, 255, 255, 0.45)');
+
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(25, 45, 55, 0.75)';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 0.9, 0, Math.PI * 2);
+  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(220, 245, 255, 0.55)';
+  ctx.stroke();
 }
 
 const DESTROYED_SPACESHIP_INDICATOR_MARGIN = 5;

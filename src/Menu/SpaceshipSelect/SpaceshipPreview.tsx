@@ -49,6 +49,15 @@ export default function SpaceshipPreview({
                     <span className="ability-name">{preview.passiveAbility.name}</span>
                     <span className="ability-cooldown">Passive</span>
                     <p className="ability-description">{preview.passiveAbility.shortDescription}</p>
+                    {preview.passiveAbility.selectionHighlights && (
+                      <ul>
+                        {preview.passiveAbility.selectionHighlights.map(highlight => (
+                          <li key={highlight} className="ability-description-highlight">
+                            {highlight}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               )}
@@ -60,6 +69,15 @@ export default function SpaceshipPreview({
                     <span className="ability-cooldown">{ability.cooldown * cooldownMultiplier}s cooldown</span>
                     {isMultiplayer && <span className="ability-type">{ability.type}</span>}
                     <p className="ability-description">{ability.shortDescription}</p>
+                    {ability.selectionHighlights && (
+                      <ul>
+                        {ability.selectionHighlights.map(highlight => (
+                          <li key={highlight} className="ability-description-highlight">
+                            {highlight}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}
