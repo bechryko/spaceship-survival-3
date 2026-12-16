@@ -73,7 +73,7 @@ function drawAura(ctx: CanvasRenderingContext2D, overcharge: Overcharge): void {
     return;
   }
 
-  const frame = Math.floor(overcharge.age * COIL_OVERCHARGE_AURA_FLICKER_RATE);
+  const frame = Math.floor(overcharge.animation * COIL_OVERCHARGE_AURA_FLICKER_RATE);
   const radius = COIL_OVERCHARGE_AURA_RADIUS;
 
   ctx.save();
@@ -82,7 +82,7 @@ function drawAura(ctx: CanvasRenderingContext2D, overcharge: Overcharge): void {
   ctx.lineJoin = 'round';
 
   // A faint glow around the ship, stronger and pulsing when it is nearly ready
-  const pulse = 0.8 + 0.2 * Math.sin(overcharge.age * 14);
+  const pulse = 0.8 + 0.2 * Math.sin(overcharge.animation * 14);
   const glow = ctx.createRadialGradient(x, y, radius * 0.5, x, y, radius * 2);
   glow.addColorStop(0, withAlpha(COIL_OVERCHARGE_COLOR, 0.2 * charged ** 1.5 * pulse));
   glow.addColorStop(1, withAlpha(COIL_OVERCHARGE_COLOR, 0));

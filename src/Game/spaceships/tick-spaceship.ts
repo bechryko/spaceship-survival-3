@@ -1,7 +1,7 @@
 import type { GameState } from '../core';
 import { EntityType, getOvercharge, type Overcharge, spawnEntity } from '../entities';
 import { GAME_WIDTH } from '../game-size';
-import { clamp, forEachAbility } from '../utils';
+import { between, clamp, forEachAbility } from '../utils';
 import { AbilityClass } from './abilities';
 import type { Spaceship } from './spaceship';
 import { getCargoWeight } from './spaceship-cargo';
@@ -111,7 +111,7 @@ function maintainPermanentEffects(spaceship: Spaceship, state: GameState): void 
         type: EntityType.OVERCHARGE,
         owner: spaceship,
         charge: 0,
-        age: 0,
+        animation: between(0, 10, { floor: false }),
         strikes: []
       },
       state

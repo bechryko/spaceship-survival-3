@@ -17,7 +17,7 @@ const COIL_OVERCHARGE_BOLT_VARIANTS = 3;
 const COIL_OVERCHARGE_BOLT_BRANCHES = 3;
 
 export function tickOvercharge(overcharge: Overcharge, state: GameState, deltaTime: number): void {
-  overcharge.age += deltaTime;
+  overcharge.animation += deltaTime;
 
   for (const strike of overcharge.strikes) {
     strike.age += deltaTime;

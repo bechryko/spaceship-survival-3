@@ -7,7 +7,7 @@ export interface Overcharge {
   active: boolean;
   owner: Spaceship;
   charge: number;
-  age: number;
+  animation: number;
   previousPosition?: Point;
   strikes: ElectricStrike[];
 }
