@@ -13,6 +13,7 @@ export enum EntityType {
   PARTICLE_BEAM,
   CELLULOSE_SHIELD,
   BIO_JELLY,
+  OVERCHARGE,
 
   // Christmas event
   CHRISTMAS_GIFT

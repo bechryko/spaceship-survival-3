@@ -1,9 +1,11 @@
+import { entityGlobalConstants, getOvercharge } from 'spaceship-survival-3/Game/entities';
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import {
   AbilityClass,
   getCargoWeight,
   type Spaceship,
   SpaceshipAbilityType,
+  SpecialAbilityId,
   specialAbilityProfiles
 } from 'spaceship-survival-3/Game/spaceships';
 import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
@@ -92,7 +94,7 @@ const OPTIONAL_INDICATORS_BORDER_RADIUS = 16;
 
 interface OptionalIndicator {
   isVisible: (player: Spaceship) => boolean;
-  getText: (player: Spaceship) => string;
+  getText: (player: Spaceship, state: GameState) => string;
   isEmpty?: (player: Spaceship) => boolean;
   drawIcon: (ctx: CanvasRenderingContext2D, cx: number, cy: number, width: number, height: number) => void;
 }
@@ -102,6 +104,16 @@ const OPTIONAL_INDICATORS: OptionalIndicator[] = [
     isVisible: player => player.abilities.profile.abilityClass === AbilityClass.BIOGENESIS,
     getText: player => `${Math.floor(player.cargo.biomass)} unit`,
     drawIcon: drawBiomassHUDIcon
+  },
+  {
+    isVisible: player => player.abilities.special === SpecialAbilityId.COIL_OVERCHARGE,
+    getText: (player, state) => {
+      const overcharge = getOvercharge(player, state);
+      const charge = Math.floor(((overcharge?.charge ?? 0) / entityGlobalConstants.overcharge.maxCharge) * 100);
+      return `${charge}%`;
+    },
+    isEmpty: player => !player.alive,
+    drawIcon: () => {}
   }
 ];
 
@@ -194,7 +206,7 @@ export function drawPlayerHud(ctx: CanvasRenderingContext2D, player: Spaceship, 
       x,
       optionalTop,
       indicatorHeight,
-      indicator.getText(player),
+      indicator.getText(player, state),
       indicator.isEmpty ? indicator.isEmpty(player) : false,
       (cx, cy) => indicator.drawIcon(ctx, cx, cy, INDICATOR_ICON_WIDTH, INDICATOR_ICON_HEIGHT),
       true

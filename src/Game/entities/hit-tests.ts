@@ -182,6 +182,30 @@ export function getDistanceToAsteroid(asteroid: Asteroid, x: number, y: number):
   return distanceToPolygon(x, y, getAsteroidPolygon(asteroid));
 }
 
+/** The point of the polygon's outline that is nearest to (x, y). */
+export function getNearestOutlinePoint(polygon: Polygon, x: number, y: number): Point {
+  let best: Point = polygon[0];
+  let bestDistance = Infinity;
+
+  for (let i = 0; i < polygon.length; i++) {
+    const [ax, ay] = polygon[i];
+    const [bx, by] = polygon[(i + 1) % polygon.length];
+    const edgeX = bx - ax;
+    const edgeY = by - ay;
+    const lengthSquared = edgeX * edgeX + edgeY * edgeY;
+    const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * edgeX + (y - ay) * edgeY) / lengthSquared));
+    const point: Point = [ax + edgeX * t, ay + edgeY * t];
+    const distance = Math.hypot(point[0] - x, point[1] - y);
+
+    if (distance < bestDistance) {
+      best = point;
+      bestDistance = distance;
+    }
+  }
+
+  return best;
+}
+
 const EPS = 1e-9;
 
 /** Checks if an asteroid touches a rectangle. Doesn't take into account if one is inside another. */

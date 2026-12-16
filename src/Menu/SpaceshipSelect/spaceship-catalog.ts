@@ -83,7 +83,11 @@ const SPACESHIP_DESCRIPTIONS: Record<
         ]
       }
     ],
-    suggestedSpecialAbilities: [SpecialAbilityId.BOMB, SpecialAbilityId.SHIELD_GENERATOR]
+    suggestedSpecialAbilities: [
+      SpecialAbilityId.BOMB,
+      SpecialAbilityId.SHIELD_GENERATOR,
+      SpecialAbilityId.COIL_OVERCHARGE
+    ]
   },
   [AbilityClass.SCIENTIST]: {
     name: 'Scientist Lab-ship',

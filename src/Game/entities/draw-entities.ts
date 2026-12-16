@@ -9,6 +9,7 @@ import { drawChristmasGift } from './christmas-gift/draw-christmas-gift-entity';
 import { drawExplosion } from './explosion/draw-explosion-entity';
 import { drawLaser } from './laser/draw-laser-entity';
 import { drawMinerDrone } from './miner-drone/draw-miner-drone-entity';
+import { drawOvercharge } from './overcharge/draw-overcharge-entity';
 import { drawParticleBeam } from './particle-beam/draw-particle-beam-entity';
 import { drawPlasmaJet } from './plasma-jet/draw-plasma-jet';
 import { drawPlatinumPiece } from './platinum-piece/draw-platinum-piece';
@@ -31,6 +32,7 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
   [EntityType.PLASMA_JET]: 1,
   [EntityType.ASTEROID_SCANNER]: 1,
   [EntityType.CELLULOSE_SHIELD]: 1,
+  [EntityType.OVERCHARGE]: 1,
 
   // Layer 2: Large global effects
   [EntityType.SHOCKWAVE]: 2,
@@ -92,6 +94,9 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
           break;
         case EntityType.BIO_JELLY:
           drawBioJelly(ctx, entity);
+          break;
+        case EntityType.OVERCHARGE:
+          drawOvercharge(ctx, entity);
           break;
 
         // Christmas event

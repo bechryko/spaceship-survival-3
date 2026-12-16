@@ -53,5 +53,8 @@ export const entityGlobalConstants = {
     startingYInset: 20,
     fadeInTime: 0.4,
     dissolveTime: 0.6
+  },
+  overcharge: {
+    maxCharge: 1200
   }
 } as const;

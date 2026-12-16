@@ -36,6 +36,12 @@ import { SpecialAbilityProfile } from './special-abilities';
 import { specialAbilityGlobalConstants } from './special-ability-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
 
+const passiveAbility = {
+  type: SpaceshipAbilityType.EQUIPMENT,
+  cooldown: 0,
+  callback: () => {}
+};
+
 const ROCKET_SUPPORT_MARGIN_X = 0.05;
 const SHIELD_TUNNEL_X_MARGIN = 35;
 const CHRISTMAS_BULB_HUES = [0, 130, 215, 45, 285, 330];
@@ -239,6 +245,10 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
     },
     isDisabled: (spaceship: Spaceship, state: GameState) =>
       !spaceship.alive && !state.entities.some(e => e.active && e.type === EntityType.MINER_DRONE && e.isCharged)
+  },
+  [SpecialAbilityId.COIL_OVERCHARGE]: {
+    name: 'Coil Overcharge',
+    ...passiveAbility
   },
 
   // Christmas gifts

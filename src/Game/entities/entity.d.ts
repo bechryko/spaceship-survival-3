@@ -6,6 +6,7 @@ import type { ChristmasGift } from './christmas-gift/christmas-gift-entity';
 import type { Explosion } from './explosion/explosion-entity';
 import type { Laser } from './laser/laser-entity';
 import type { MinerDrone } from './miner-drone/miner-drone-entity';
+import type { Overcharge } from './overcharge/overcharge-entity';
 import type { ParticleBeam } from './particle-beam/particle-beam-entity';
 import type { PlasmaJet } from './plasma-jet/plasma-jet-entity';
 import type { PlatinumPiece } from './platinum-piece/platinum-piece-entity';
@@ -29,6 +30,7 @@ export type Entity =
   | ParticleBeam
   | CelluloseShield
   | BioJelly
+  | Overcharge
 
   // Christmas event
   | ChristmasGift;

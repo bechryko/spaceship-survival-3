@@ -1,10 +1,12 @@
 import type { GameState } from '../core';
+import { EntityType, getOvercharge, type Overcharge, spawnEntity } from '../entities';
 import { GAME_WIDTH } from '../game-size';
 import { clamp, forEachAbility } from '../utils';
 import { AbilityClass } from './abilities';
 import type { Spaceship } from './spaceship';
 import { getCargoWeight } from './spaceship-cargo';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
+import { SpecialAbilityId } from './special-abilities';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
   const isBonusScoring =
@@ -12,7 +14,7 @@ export function tickSpaceships(state: GameState, deltaTime: number): void {
     Math.floor((state.statistics.time - deltaTime) / spaceshipGlobalConstants.cargoScoring.scoringInterval);
 
   for (const player of state.players) {
-    tickSpaceship(player, deltaTime);
+    tickSpaceship(player, state, deltaTime);
 
     if (isBonusScoring) {
       state.statistics.bonusScore.cargo += calculateSpaceshipCargoScoring(player);
@@ -30,7 +32,7 @@ function calculateSpaceshipCargoScoring(spaceship: Spaceship): number {
 
 const SPACESHIP_HORIZONTAL_VELOCITY_DECREASE = 500;
 
-function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
+function tickSpaceship(spaceship: Spaceship, state: GameState, deltaTime: number): void {
   if (spaceship.alive) {
     // Movement
     const dir = Number(spaceship.controls.right) - Number(spaceship.controls.left);
@@ -50,6 +52,8 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
     spaceship.x = clamp(spaceship.x, halfWidth, GAME_WIDTH - halfWidth);
 
     // Permanent effects
+    maintainPermanentEffects(spaceship, state);
+
     if (spaceship.abilities.profile.abilityClass === AbilityClass.BIOGENESIS) {
       const biomassGeneration =
         dir === 0 ? spaceshipGlobalConstants.biomassGeneration.idle : spaceshipGlobalConstants.biomassGeneration.moving;
@@ -96,4 +100,23 @@ function calculateSpaceshipSpeed(spaceship: Spaceship): number {
   speed *= 1 - cargoSpeedDecrease;
 
   return speed;
+}
+
+function maintainPermanentEffects(spaceship: Spaceship, state: GameState): void {
+  // Coil Overcharge maintenance
+  const overcharge = getOvercharge(spaceship, state);
+  if (spaceship.abilities.special === SpecialAbilityId.COIL_OVERCHARGE && !overcharge) {
+    spawnEntity<Overcharge>(
+      {
+        type: EntityType.OVERCHARGE,
+        owner: spaceship,
+        charge: 0,
+        age: 0,
+        strikes: []
+      },
+      state
+    );
+  } else if (spaceship.abilities.special !== SpecialAbilityId.COIL_OVERCHARGE && overcharge) {
+    overcharge.active = false;
+  }
 }

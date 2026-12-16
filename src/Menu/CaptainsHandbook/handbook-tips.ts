@@ -41,5 +41,8 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
   ['special-ability_' + SpecialAbilityId.PARTICLE_ACCELERATOR]: [
     'Using this ability with a smaller spaceship makes it possible to zip through the cut opened in the asteroids. But even with a smaller ship, you have to shoot early enough so the cut pieces fly sideways enough.',
     "Using this special ability with a Miner spaceship might sound good, but there is a catch: it will waste the Miner ship's potential to shoot 3 beams from a drone, if this depletes its charge."
+  ],
+  ['special-ability_' + SpecialAbilityId.COIL_OVERCHARGE]: [
+    "Because Coil Overcharge's charging speed depends on the spaceship's speed, it is suggested to use it on ships with high engine power or a loadout that prefers moving a lot."
   ]
 };

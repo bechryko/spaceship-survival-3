@@ -101,6 +101,16 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
       'All Miner drones deployed will also shoot a single particle beam, if they are charged. This depletes their charge.',
       'Cannot be used if the spaceship is destroyed and there are no charged drones deployed.'
     ]
+  },
+  [SpecialAbilityId.COIL_OVERCHARGE]: {
+    activation: 'passive',
+    summary: 'Movement charges a huge electric coil that can destroy nearby asteroids.',
+    shortDescription:
+      'Movement charges the spaceship, and if the charge is full, a lightning strikes to the nearest asteroid above the spaceship.',
+    longDescription: [
+      'Movement charges the spaceship, higher speed charges it more. An engine power 3 spaceship charges it with roughly 6 seconds of continuous movement.',
+      "If the charge is full, a lightning strikes to the nearest asteroid above the spaceship, destroying it, except if it's an Iron asteroid."
+    ]
   }
 };
 
@@ -112,7 +122,8 @@ const SPECIAL_ABILITY_ORDER: SpecialAbilityId[] = [
   SpecialAbilityId.ASTEROID_SCANNER,
   SpecialAbilityId.REBUILD,
   SpecialAbilityId.SHIELD_TUNNEL,
-  SpecialAbilityId.PARTICLE_ACCELERATOR
+  SpecialAbilityId.PARTICLE_ACCELERATOR,
+  SpecialAbilityId.COIL_OVERCHARGE
 ];
 
 export const SPECIAL_ABILITY_CATALOG: readonly SpecialAbilityDefinition[] = SPECIAL_ABILITY_ORDER.map(key => {

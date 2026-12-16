@@ -7,6 +7,7 @@ export enum SpecialAbilityId {
   SHIELD_TUNNEL = 'shieldTunnel',
   ASTEROID_SCANNER = 'asteroidScanner',
   PARTICLE_ACCELERATOR = 'particleAccelerator',
+  COIL_OVERCHARGE = 'coilOvercharge',
 
   // Christmas gift abilities
   SNOWSTORM = 'gift:snowstorm',
