@@ -31,8 +31,8 @@ export const entityGlobalConstants = {
     weightSizeMultiplier: 0.04
   },
   asteroidScanner: {
-    range: 220,
-    angle: Math.PI / 3,
+    range: 300,
+    angle: Math.PI / 2.5,
     scanSpeed: 1.33
   },
   minerDrone: {

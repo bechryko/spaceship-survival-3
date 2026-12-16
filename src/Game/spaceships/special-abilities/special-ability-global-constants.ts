@@ -23,7 +23,7 @@ export const specialAbilityGlobalConstants = {
     duration: 3
   },
   [SpecialAbilityId.ASTEROID_SCANNER]: {
-    duration: 3.25
+    duration: 4
   },
 
   // Christmas gifts
