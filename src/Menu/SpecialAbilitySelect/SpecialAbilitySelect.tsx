@@ -40,6 +40,7 @@ export default function SpecialAbilitySelect() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [readyState, setReadyState] = useState<[boolean, boolean]>([false, false]);
   const activeSelection = readyState[0] ? 2 : 1;
+  const activeSelectedId = activeSelection === 1 ? selectedId1 : selectedId2;
 
   const { settings } = useSettings();
 
@@ -66,6 +67,7 @@ export default function SpecialAbilitySelect() {
   const isMultiplayer = spaceshipId2 !== null;
   const spaceship1 = getSpaceshipDefinition(spaceshipId1);
   const spaceship2 = getSpaceshipDefinition(spaceshipId2);
+  const activeSpaceship = activeSelection === 1 ? spaceship1 : spaceship2;
   const color1 = loadColor();
   const color2 = loadColor(true);
 
@@ -198,7 +200,7 @@ export default function SpecialAbilitySelect() {
       <section className="select-bottom">
         <div className="slot-grid" style={{ '--columns': SPECIAL_ABILITY_GRID_COLUMNS } as CSSProperties}>
           {SLOTS.map((slotAbility, index) => {
-            const isHighlighted = spaceship1.suggestedSpecialAbilities.includes(slotAbility?.id);
+            const isHighlighted = activeSpaceship.suggestedSpecialAbilities.includes(slotAbility?.id);
 
             const isDisabledMultiplayer = slotAbility?.conditions?.isMultiplayerOnly && !isMultiplayer;
             const isDisabled = Boolean(isDisabledMultiplayer);
@@ -212,7 +214,7 @@ export default function SpecialAbilitySelect() {
                 disabled={isDisabled}
                 title={disabledText}
                 aria-label={slotAbility.id}
-                aria-pressed={slotAbility.id === selectedId1}
+                aria-pressed={slotAbility.id === activeSelectedId}
                 onClick={() => selectSpecialAbility(slotAbility.id, isDisabled)}
                 onMouseEnter={() => setHoveredId(slotAbility.id)}
                 onMouseLeave={() => setHoveredId(null)}
