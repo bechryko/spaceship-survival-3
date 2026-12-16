@@ -1,5 +1,4 @@
 export enum SpecialAbilityId {
-  STRONGER_ENGINES = 'strongerEngines',
   BOMB = 'bomb',
   SHIELD_GENERATOR = 'shieldGenerator',
   URGENT_ORDERS = 'urgentOrders',

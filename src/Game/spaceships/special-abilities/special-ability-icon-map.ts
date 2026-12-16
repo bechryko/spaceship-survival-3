@@ -1,7 +1,6 @@
 import { SpecialAbilityId } from './special-ability-id';
 
 export const specialAbilityIconMap: Record<SpecialAbilityId, string> = {
-  [SpecialAbilityId.STRONGER_ENGINES]: 'specialAbilityStrongerEngines',
   [SpecialAbilityId.BOMB]: 'specialAbilityBomb',
   [SpecialAbilityId.SHIELD_GENERATOR]: 'specialAbilityShieldGenerator',
   [SpecialAbilityId.URGENT_ORDERS]: 'specialAbilityUrgentOrders',

@@ -4,9 +4,7 @@ import { clamp, forEachAbility } from '../utils';
 import { AbilityClass } from './abilities';
 import type { Spaceship } from './spaceship';
 import { getCargoWeight } from './spaceship-cargo';
-import { findEffect, SpaceshipEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
-import { specialAbilityGlobalConstants, SpecialAbilityId } from './special-abilities';
 
 export function tickSpaceships(state: GameState, deltaTime: number): void {
   const isBonusScoring =
@@ -34,6 +32,7 @@ const SPACESHIP_HORIZONTAL_VELOCITY_DECREASE = 500;
 
 function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
   if (spaceship.alive) {
+    // Movement
     const dir = Number(spaceship.controls.right) - Number(spaceship.controls.left);
     spaceship.x += dir * calculateSpaceshipSpeed(spaceship) * deltaTime;
 
@@ -50,14 +49,14 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
     const halfWidth = spaceship.shape.width / 2;
     spaceship.x = clamp(spaceship.x, halfWidth, GAME_WIDTH - halfWidth);
 
-    maintainPermanentEffects(spaceship);
-
+    // Permanent effects
     if (spaceship.abilities.profile.abilityClass === AbilityClass.BIOGENESIS) {
       const biomassGeneration =
         dir === 0 ? spaceshipGlobalConstants.biomassGeneration.idle : spaceshipGlobalConstants.biomassGeneration.moving;
       spaceship.cargo.biomass += biomassGeneration * deltaTime;
     }
 
+    // Effects
     let isEndedEffect = false;
     spaceship.effects.forEach(effect => {
       effect.age += deltaTime;
@@ -76,6 +75,7 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
     spaceship.y = host.y;
   }
 
+  // Abilities
   forEachAbility(abilityIdx => {
     const ability = spaceship.abilities[abilityIdx];
 
@@ -89,37 +89,11 @@ function tickSpaceship(spaceship: Spaceship, deltaTime: number): void {
 
 function calculateSpaceshipSpeed(spaceship: Spaceship): number {
   let speed = spaceship.speed;
-  const hasStrongerEngines = Boolean(findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES));
 
-  if (hasStrongerEngines) {
-    speed *= specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier;
-  }
-
-  let cargoSpeedDecrease =
+  const cargoSpeedDecrease =
     (getCargoWeight(spaceship) / spaceshipGlobalConstants.cargoSpeedPercentDecreasePerKilos) * 0.01;
-
-  if (hasStrongerEngines) {
-    cargoSpeedDecrease *=
-      specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].cargoWeightDecreaseMultiplier;
-  }
 
   speed *= 1 - cargoSpeedDecrease;
 
   return speed;
-}
-
-function maintainPermanentEffects(spaceship: Spaceship): void {
-  // Stronger Engines effect maintenance
-  let effect: SpaceshipEffect | undefined;
-  if (
-    spaceship.abilities.special === SpecialAbilityId.STRONGER_ENGINES &&
-    !findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)
-  ) {
-    startEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES, Infinity);
-  } else if (
-    spaceship.abilities.special !== SpecialAbilityId.STRONGER_ENGINES &&
-    Boolean((effect = findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES)))
-  ) {
-    effect!.duration = 0;
-  }
 }

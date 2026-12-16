@@ -30,15 +30,6 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
     }
   >
 > = {
-  [SpecialAbilityId.STRONGER_ENGINES]: {
-    activation: 'passive',
-    summary: 'A passive upgrade: the ship moves faster.',
-    shortDescription: `Your spaceship moves ${(specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier - 1) * 100}% faster.`,
-    longDescription: [
-      `Your spaceship moves ${(specialAbilityGlobalConstants[SpecialAbilityId.STRONGER_ENGINES].movementSpeedMultiplier - 1) * 100}% faster. This equals to roughly +2 Engine Power levels.`,
-      `${specialAbilityProfiles[SpecialAbilityId.STRONGER_ENGINES].name} also reduces negative effects on your movement, like the cargo weight slow or an Active asteroid blow's strength.`
-    ]
-  },
   [SpecialAbilityId.BOMB]: {
     activation: 'active-reactivate',
     summary: 'Shoots a slow bomb forward that you can set off at the right moment.',
@@ -113,9 +104,23 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
   }
 };
 
-export const SPECIAL_ABILITY_CATALOG: readonly SpecialAbilityDefinition[] = Object.entries(
-  SPECIAL_ABILITY_DESCRIPTIONS
-).map(([key, { activation, summary, shortDescription, longDescription }]) => {
+const SPECIAL_ABILITY_ORDER: SpecialAbilityId[] = [
+  SpecialAbilityId.BOMB,
+  SpecialAbilityId.SHIELD_GENERATOR,
+  SpecialAbilityId.ROCKET_SUPPORT,
+  SpecialAbilityId.URGENT_ORDERS,
+  SpecialAbilityId.ASTEROID_SCANNER,
+  SpecialAbilityId.REBUILD,
+  SpecialAbilityId.SHIELD_TUNNEL,
+  SpecialAbilityId.PARTICLE_ACCELERATOR
+];
+
+export const SPECIAL_ABILITY_CATALOG: readonly SpecialAbilityDefinition[] = SPECIAL_ABILITY_ORDER.map(key => {
+  if (!SPECIAL_ABILITY_DESCRIPTIONS[key]) {
+    throw new Error('No description provided for special ability ' + key);
+  }
+
+  const { activation, summary, shortDescription, longDescription } = SPECIAL_ABILITY_DESCRIPTIONS[key]!;
   const specialAbilityId = key as SpecialAbilityId;
   const { name, type, cooldown, conditions } = specialAbilityProfiles[specialAbilityId];
 

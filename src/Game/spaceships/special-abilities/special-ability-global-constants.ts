@@ -1,11 +1,6 @@
 import { SpecialAbilityId } from './special-ability-id';
 
 export const specialAbilityGlobalConstants = {
-  [SpecialAbilityId.STRONGER_ENGINES]: {
-    movementSpeedMultiplier: 1.25,
-    activeAsteroidBlowStrengthMultiplier: 0.5,
-    cargoWeightDecreaseMultiplier: 0.25
-  },
   [SpecialAbilityId.BOMB]: {
     explosionDelay: 3,
     radius: 10,

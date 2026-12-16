@@ -41,12 +41,6 @@ const SHIELD_TUNNEL_X_MARGIN = 35;
 const CHRISTMAS_BULB_HUES = [0, 130, 215, 45, 285, 330];
 
 export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProfile> = {
-  [SpecialAbilityId.STRONGER_ENGINES]: {
-    name: 'Stronger Engines',
-    type: SpaceshipAbilityType.EQUIPMENT,
-    cooldown: 0,
-    callback: () => {}
-  },
   [SpecialAbilityId.BOMB]: {
     name: 'Bomb',
     type: SpaceshipAbilityType.DEVICE,

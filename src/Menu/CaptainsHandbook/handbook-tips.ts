@@ -21,10 +21,6 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
   ],
 
   // Special abilities
-  ['special-ability_' + SpecialAbilityId.STRONGER_ENGINES]: [
-    "This special ability is recommended for beginners. You don't have to pay attention to another ability to activate, and the bonus speed comes in handy in every situation.",
-    'Be careful with using Stronger Engines in a spaceship with high Engine Power! Too much speed can make your movement inaccurate, and you can collide with asteroids in thin corridors.'
-  ],
   ['special-ability_' + SpecialAbilityId.BOMB]: [
     `Because you choose when it explodes, the ${SpecialAbilityId.BOMB} is at its best when it is set off in the middle of a cluster, even if it has not touched anything. The blast scatters the group and gives you room to move.`,
     `Iron asteroids survive the contact, but the explosion still pushes them, so a ${SpecialAbilityId.BOMB} can be used to move one out of your way.`
