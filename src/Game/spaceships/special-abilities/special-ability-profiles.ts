@@ -34,6 +34,7 @@ import {
 import {
   createVisualEffect,
   type RadioSignal,
+  type Rebuild,
   type Shout,
   visualEffectGlobalConstants,
   VisualEffectType
@@ -188,6 +189,15 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
       destroyedPlayer.x = spaceship.x;
       destroyedPlayer.y = spaceship.y;
       destroyedPlayer.alive = true;
+
+      createVisualEffect<Rebuild>(
+        {
+          type: VisualEffectType.REBUILD,
+          duration: visualEffectGlobalConstants.rebuild.duration,
+          owner: destroyedPlayer
+        },
+        state
+      );
     },
     isDisabled: (_: Spaceship, state: GameState) => {
       return state.players.every(player => player.alive);

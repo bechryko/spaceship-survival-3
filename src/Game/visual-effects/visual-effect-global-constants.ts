@@ -5,6 +5,9 @@ export const visualEffectGlobalConstants = {
   radioSignal: {
     duration: 1.2
   },
+  rebuild: {
+    duration: 1.2
+  },
   shout: {
     duration: 1.25
   }
