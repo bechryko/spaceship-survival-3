@@ -6,5 +6,6 @@ export * from './visual-effect-type';
 export * from './visual-effect.d';
 
 export * from './explosion/explosion-visual-effect.d';
+export * from './shout/shout-visual-effect.d';
 
 export * from './explosion/explode';

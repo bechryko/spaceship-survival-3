@@ -1,3 +1,4 @@
 export enum VisualEffectType {
-  EXPLOSION
+  EXPLOSION,
+  SHOUT
 }

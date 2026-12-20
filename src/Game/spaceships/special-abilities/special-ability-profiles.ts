@@ -31,6 +31,12 @@ import {
   isOffScreen,
   randomAngle
 } from 'spaceship-survival-3/Game/utils';
+import {
+  createVisualEffect,
+  type Shout,
+  visualEffectGlobalConstants,
+  VisualEffectType
+} from 'spaceship-survival-3/Game/visual-effects';
 import { Spaceship } from '../spaceship';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
@@ -98,13 +104,22 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
     name: 'Urgent Orders',
     type: SpaceshipAbilityType.DEVICE,
     cooldown: 30,
-    callback: (spaceship: Spaceship) => {
+    callback: (spaceship: Spaceship, state: GameState) => {
       const owner = spaceship.alive ? spaceship : spaceship.host!;
 
       forEachAbility(a => {
         owner.abilities[a].cooldownTimer *=
           specialAbilityGlobalConstants[SpecialAbilityId.URGENT_ORDERS].cooldownMultiplier;
       }, owner !== spaceship);
+
+      createVisualEffect<Shout>(
+        {
+          type: VisualEffectType.SHOUT,
+          duration: visualEffectGlobalConstants.shout.duration,
+          owner
+        },
+        state
+      );
     },
     isDisabled: (spaceship: Spaceship) => {
       let isDisabled = true;

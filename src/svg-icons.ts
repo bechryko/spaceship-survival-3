@@ -36,7 +36,10 @@ export const svgIconShapes: Record<string, IconShape[]> = {
 
   specialAbilityShieldGenerator: [path('M12 3l7 3v5.5c0 4.4-2.9 7.6-7 9.5-4.1-1.9-7-5.1-7-9.5V6z')],
 
-  specialAbilityUrgentOrders: [{ kind: 'circle', cx: 12, cy: 12, r: 8.5 }, path('M12 7v5l3.2 2')],
+  specialAbilityUrgentOrders: [
+    path('M9.97 3.08Q9.9 8.66 11.64 14.57Q15.36 9.65 17.25 4.41z'),
+    { kind: 'circle', cx: 10.76, cy: 19.39, r: 1.8 }
+  ],
 
   specialAbilityRocketSupport: [
     path('M10 11.5v3.5l-9 -9h3.5c0.5 -2 4.5 -5 9.5 -5c0 0 0.5 0 1 0c0 -0.5 0 0.5 0 1c0 5 -3 9 -5 9.5'),
