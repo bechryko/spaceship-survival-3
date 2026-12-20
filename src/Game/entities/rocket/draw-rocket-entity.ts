@@ -1,4 +1,5 @@
 import { type Rocket, RocketVariant } from './rocket-entity';
+import { withAlpha } from 'spaceship-survival-3/Game/utils';
 
 const ROCKET_FLAME_Y_OFFSET = 6;
 
@@ -58,8 +59,8 @@ interface RocketStyle {
 
 const rocketVariantStyleMap: Record<RocketVariant, RocketStyle> = {
   [RocketVariant.NORMAL]: {
-    flameTopColor: 'rgba(255, 220, 120, 0.95)',
-    flameBottomColor: 'rgba(255, 90, 30, 0)',
+    flameTopColor: withAlpha('#ffdc78', 0.95),
+    flameBottomColor: withAlpha('#ff5a1e', 0),
     noseColor: '#ff5435',
     bodyColor: '#e8f1f2',
     finColor: '#9db4c0',
@@ -67,8 +68,8 @@ const rocketVariantStyleMap: Record<RocketVariant, RocketStyle> = {
     flameHeight: 30
   },
   [RocketVariant.POWERFUL]: {
-    flameTopColor: 'rgba(255, 188, 120, 0.95)',
-    flameBottomColor: 'rgba(255, 90, 30, 0)',
+    flameTopColor: withAlpha('#ffbc78', 0.95),
+    flameBottomColor: withAlpha('#ff5a1e', 0),
     noseColor: '#e80000',
     bodyColor: '#7d5d4f',
     finColor: '#270000',
@@ -76,8 +77,8 @@ const rocketVariantStyleMap: Record<RocketVariant, RocketStyle> = {
     flameHeight: 40
   },
   [RocketVariant.DEFROST]: {
-    flameTopColor: 'rgba(36, 255, 229, 0.9)',
-    flameBottomColor: 'rgba(138, 255, 243, 0)',
+    flameTopColor: withAlpha('#24ffe5', 0.9),
+    flameBottomColor: withAlpha('#8afff3', 0),
     noseColor: '#00aeff',
     bodyColor: '#e8f1f2',
     finColor: '#9db4c0',
@@ -85,8 +86,8 @@ const rocketVariantStyleMap: Record<RocketVariant, RocketStyle> = {
     flameHeight: 20
   },
   [RocketVariant.BIOMASS]: {
-    flameTopColor: 'rgba(29, 220, 0, 0.9)',
-    flameBottomColor: 'rgba(204, 255, 196, 0)',
+    flameTopColor: withAlpha('#1ddc00', 0.9),
+    flameBottomColor: withAlpha('#ccffc4', 0),
     noseColor: '#000000',
     bodyColor: '#007906',
     finColor: '#9bfb67',

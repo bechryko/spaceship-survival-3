@@ -2,7 +2,7 @@ import { Settings } from 'spaceship-survival-3/context';
 import { calculateSizeIncrease } from 'spaceship-survival-3/Game/asteroids';
 import { backgroundGlobalConstants } from 'spaceship-survival-3/Game/background';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { countIf, splitIntoLines } from 'spaceship-survival-3/Game/utils';
+import { countIf, splitIntoLines, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import { FpsCounter } from '../create-game-state';
 import { GameState } from '../game-state';
@@ -10,7 +10,7 @@ import { drawKeySlot, setHUDFont } from './hud-drawing-utils';
 
 const DEBUG_HUD_MARGIN = 10;
 const DEBUG_HUD_FONT_WEIGHT = 500;
-const DEBUG_HUD_TEXT_COLOR = 'rgba(232, 241, 242, 0.6)';
+const DEBUG_HUD_TEXT_COLOR = withAlpha('#e8f1f2', 0.6);
 
 const FPS_BOTTOM_MARGIN = DEBUG_HUD_MARGIN;
 const FPS_LOW_COLOR = '#ff8f8f';

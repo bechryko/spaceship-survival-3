@@ -1,5 +1,5 @@
 import { HSLColor } from 'spaceship-survival-3/Game/models';
-import { hash, hslString } from 'spaceship-survival-3/Game/utils';
+import { hash, hslString, hslToHex, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { Asteroid } from '../asteroid';
 
 const BULB_SATURATION = 82;
@@ -40,9 +40,9 @@ export function drawChristmasBulb(ctx: CanvasRenderingContext2D, asteroid: Aster
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.55);
-  glow.addColorStop(0, hslString(glowColor, 0));
-  glow.addColorStop(0.62, hslString(glowColor, 0.24));
-  glow.addColorStop(1, hslString(glowColor, 0));
+  glow.addColorStop(0, withAlpha(hslToHex(glowColor), 0));
+  glow.addColorStop(0.62, withAlpha(hslToHex(glowColor), 0.24));
+  glow.addColorStop(1, withAlpha(hslToHex(glowColor), 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(0, 0, 1.55, 0, Math.PI * 2);
@@ -81,15 +81,15 @@ export function drawChristmasBulb(ctx: CanvasRenderingContext2D, asteroid: Aster
   ctx.rotate(-0.6);
   ctx.scale(0.3, 0.17);
   const shine = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shine.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-  shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  shine.addColorStop(0, withAlpha('#ffffff', 0.85));
+  shine.addColorStop(1, withAlpha('#ffffff', 0));
   ctx.fillStyle = shine;
   ctx.beginPath();
   ctx.arc(0, 0, 1, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  ctx.fillStyle = withAlpha('#ffffff', 0.95);
   ctx.beginPath();
   ctx.arc(-0.46, -0.52, 0.055, 0, Math.PI * 2);
   ctx.fill();
@@ -98,7 +98,7 @@ export function drawChristmasBulb(ctx: CanvasRenderingContext2D, asteroid: Aster
   ctx.arc(0, 0, 0.86, 0.35, 1.2);
   ctx.lineWidth = 0.05;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.strokeStyle = withAlpha('#ffffff', 0.28);
   ctx.stroke();
 
   // The cap turns with the bulb, so as it tumbles the cap swings around it
@@ -114,7 +114,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: number, hue: number
 
   if (pattern === BULB_PATTERN_STRIPES) {
     // Lines running from the top of the ball to the bottom, like the seams of a globe
-    ctx.strokeStyle = hslString({ hue, saturation: 95, lightness: 88 }, 0.42);
+    ctx.strokeStyle = withAlpha(hslToHex({ hue, saturation: 95, lightness: 88 }), 0.42);
     ctx.lineWidth = 0.075;
     for (const radius of [0, 0.42, 0.78]) {
       ctx.beginPath();
@@ -122,7 +122,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: number, hue: number
       ctx.stroke();
     }
   } else if (pattern === BULB_PATTERN_DOTS) {
-    ctx.fillStyle = hslString({ hue, saturation: 95, lightness: 90 }, 0.42);
+    ctx.fillStyle = withAlpha(hslToHex({ hue, saturation: 95, lightness: 90 }), 0.42);
     const dots: [number, number, number][] = [[0, 0, 0.1]];
     for (let i = 0; i < 6; i++) {
       const angle = (i * Math.PI) / 3;
@@ -137,9 +137,9 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: number, hue: number
     }
   } else if (pattern !== BULB_PATTERN_PLAIN) {
     // A glittering band around the middle
-    ctx.fillStyle = hslString({ hue, saturation: 95, lightness: 88 }, 0.34);
+    ctx.fillStyle = withAlpha(hslToHex({ hue, saturation: 95, lightness: 88 }), 0.34);
     ctx.fillRect(-1.1, -0.17, 2.2, 0.34);
-    ctx.strokeStyle = hslString({ hue, saturation: 95, lightness: 92 }, 0.5);
+    ctx.strokeStyle = withAlpha(hslToHex({ hue, saturation: 95, lightness: 92 }), 0.5);
     ctx.lineWidth = 0.02;
     ctx.beginPath();
     ctx.moveTo(-1.1, -0.17);

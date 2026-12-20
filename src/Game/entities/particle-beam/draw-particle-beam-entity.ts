@@ -1,7 +1,7 @@
-import { hash } from 'spaceship-survival-3/Game/utils';
+import { hash, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { BeamSpark, ParticleBeam } from './particle-beam-entity';
 
-const PARTICLE_BEAM_COLOR = '185, 150, 255'; // r, g, b, so that opacities can be added
+const PARTICLE_BEAM_COLOR = '#b996ff';
 const PARTICLE_BEAM_TRAIL_LENGTH = 170; // the streak of light behind the head
 const PARTICLE_BEAM_TRAIL_PARTICLES = 7;
 const PARTICLE_BEAM_STOP_FADE_TIME = 0.15; // seconds for the trail to catch up with the head, once it has stopped
@@ -25,9 +25,9 @@ export function drawParticleBeam(ctx: CanvasRenderingContext2D, beam: ParticleBe
   if (fade > 0) {
     // The streak: a wide soft glow and a thin white core, both brightest at the head
     const streak = ctx.createLinearGradient(tailX, tailY, beam.x, beam.y);
-    streak.addColorStop(0, `rgba(${PARTICLE_BEAM_COLOR}, 0)`);
-    streak.addColorStop(0.7, `rgba(${PARTICLE_BEAM_COLOR}, ${0.45 * fade})`);
-    streak.addColorStop(1, `rgba(255, 255, 255, ${fade})`);
+    streak.addColorStop(0, withAlpha(PARTICLE_BEAM_COLOR, 0));
+    streak.addColorStop(0.7, withAlpha(PARTICLE_BEAM_COLOR, 0.45 * fade));
+    streak.addColorStop(1, withAlpha('#ffffff', fade));
 
     ctx.lineCap = 'round';
     ctx.strokeStyle = streak;
@@ -40,7 +40,7 @@ export function drawParticleBeam(ctx: CanvasRenderingContext2D, beam: ParticleBe
     }
 
     // Particles flung out of the streak
-    ctx.fillStyle = `rgba(255, 255, 255, ${0.7 * fade})`;
+    ctx.fillStyle = withAlpha('#ffffff', 0.7 * fade);
     for (let i = 0; i < PARTICLE_BEAM_TRAIL_PARTICLES; i++) {
       const t = (i + hash(i + beam.originX)) / PARTICLE_BEAM_TRAIL_PARTICLES;
       const side = (hash(i * 3.7 + beam.originY) - 0.5) * 10 * t;
@@ -57,9 +57,9 @@ export function drawParticleBeam(ctx: CanvasRenderingContext2D, beam: ParticleBe
 
     // The head
     const head = ctx.createRadialGradient(beam.x, beam.y, 0, beam.x, beam.y, 17);
-    head.addColorStop(0, `rgba(255, 255, 255, ${0.95 * fade})`);
-    head.addColorStop(0.35, `rgba(${PARTICLE_BEAM_COLOR}, ${0.6 * fade})`);
-    head.addColorStop(1, `rgba(${PARTICLE_BEAM_COLOR}, 0)`);
+    head.addColorStop(0, withAlpha('#ffffff', 0.95 * fade));
+    head.addColorStop(0.35, withAlpha(PARTICLE_BEAM_COLOR, 0.6 * fade));
+    head.addColorStop(1, withAlpha(PARTICLE_BEAM_COLOR, 0));
     ctx.fillStyle = head;
     ctx.beginPath();
     ctx.arc(beam.x, beam.y, 17, 0, Math.PI * 2);
@@ -70,8 +70,8 @@ export function drawParticleBeam(ctx: CanvasRenderingContext2D, beam: ParticleBe
   if (beam.age < PARTICLE_BEAM_MUZZLE_FLASH_TIME) {
     const t = beam.age / PARTICLE_BEAM_MUZZLE_FLASH_TIME;
     const flash = ctx.createRadialGradient(beam.originX, beam.originY, 0, beam.originX, beam.originY, 24);
-    flash.addColorStop(0, `rgba(255, 255, 255, ${0.9 * (1 - t)})`);
-    flash.addColorStop(1, `rgba(${PARTICLE_BEAM_COLOR}, 0)`);
+    flash.addColorStop(0, withAlpha('#ffffff', 0.9 * (1 - t)));
+    flash.addColorStop(1, withAlpha(PARTICLE_BEAM_COLOR, 0));
     ctx.fillStyle = flash;
     ctx.beginPath();
     ctx.arc(beam.originX, beam.originY, 24, 0, Math.PI * 2);
@@ -92,9 +92,9 @@ function drawSpark(ctx: CanvasRenderingContext2D, spark: BeamSpark): void {
   const alpha = (1 - t) ** 1.5;
 
   const flash = ctx.createRadialGradient(spark.x, spark.y, 0, spark.x, spark.y, radius);
-  flash.addColorStop(0, `rgba(255, 255, 255, ${0.9 * alpha})`);
-  flash.addColorStop(0.4, `rgba(${PARTICLE_BEAM_COLOR}, ${0.5 * alpha})`);
-  flash.addColorStop(1, `rgba(${PARTICLE_BEAM_COLOR}, 0)`);
+  flash.addColorStop(0, withAlpha('#ffffff', 0.9 * alpha));
+  flash.addColorStop(0.4, withAlpha(PARTICLE_BEAM_COLOR, 0.5 * alpha));
+  flash.addColorStop(1, withAlpha(PARTICLE_BEAM_COLOR, 0));
   ctx.fillStyle = flash;
   ctx.beginPath();
   ctx.arc(spark.x, spark.y, radius, 0, Math.PI * 2);
@@ -102,7 +102,7 @@ function drawSpark(ctx: CanvasRenderingContext2D, spark: BeamSpark): void {
 
   ctx.lineCap = 'round';
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+  ctx.strokeStyle = withAlpha('#ffffff', alpha);
   ctx.beginPath();
   for (let i = 0; i < 7; i++) {
     const angle = hash(i + spark.x) * Math.PI * 2;

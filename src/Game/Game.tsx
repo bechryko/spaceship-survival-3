@@ -213,7 +213,7 @@ export default function Game() {
 
         forEachAbility(ability => {
           if (event.code === playerAbilities[ability].key) {
-            playerAbilities[ability].reactivatable = true;
+            playerAbilities[ability].isPressed = false;
           }
         }, true);
       });

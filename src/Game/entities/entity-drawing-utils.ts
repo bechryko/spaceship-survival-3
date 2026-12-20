@@ -6,9 +6,9 @@ const SCAN_OUTLINE_COLOR = '#7fe8ff';
 const SCAN_LINE_SHADOW_COLOR = '#7fe8ff';
 const SCAN_LINE_SHADOW_HEIGHT = 14;
 const SCAN_LINE_HEIGHT = 2;
-const SCAN_LINE_COLOR = 'rgba(220, 250, 255, 0.95)';
-const SCAN_PROGRESS_RING_EMPTY_COLOR = 'rgba(127, 232, 255, 0.2)';
-const SCAN_PROGRESS_RING_FILLED_COLOR = 'rgba(160, 245, 255, 0.95)';
+const SCAN_LINE_COLOR = withAlpha('#dcfaff', 0.95);
+const SCAN_PROGRESS_RING_EMPTY_COLOR = withAlpha('#7fe8ff', 0.2);
+const SCAN_PROGRESS_RING_FILLED_COLOR = withAlpha('#a0f5ff', 0.95);
 
 export function drawAsteroidScan(ctx: CanvasRenderingContext2D, asteroid: Asteroid, time: number): void {
   const polygon = getAsteroidPolygon(asteroid);

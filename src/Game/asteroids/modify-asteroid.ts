@@ -105,7 +105,8 @@ export function createCentralPush(
   state: GameState,
   radius: number,
   blastSpeed: number,
-  minSpeedMultiplier: number = 0
+  minSpeedMultiplier: number = 0,
+  destroyRadius?: number
 ): void {
   for (const asteroid of state.asteroids) {
     if (!asteroid.active) {
@@ -118,6 +119,10 @@ export function createCentralPush(
 
     const edgeDistance = getDistanceToAsteroid(asteroid, x, y);
     if (edgeDistance > radius) {
+      continue;
+    }
+    if (destroyRadius && edgeDistance <= destroyRadius) {
+      destroyAsteroid(asteroid, state);
       continue;
     }
 

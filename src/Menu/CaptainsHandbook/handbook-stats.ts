@@ -38,7 +38,7 @@ export function getEntryStats(entry: HandbookEntry, settings: Settings): Handboo
         : []),
       ...ship.abilities.map(ability => ({
         label: `${displayKeyCode(controls.player1[ability.keyName])} / ${displayKeyCode(controls.player2[ability.keyName])} · ${ability.name}`,
-        value: `${ability.cooldown}s cooldown`
+        value: ability.isHoldable ? 'Holdable' : `${ability.cooldown}s cooldown`
       }))
     ];
   }

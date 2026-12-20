@@ -1,6 +1,6 @@
 import type { GameState } from '../core';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
-import { destroySpaceship, getSpaceshipPolygon, isSpaceshipImmune } from '../spaceships';
+import { destroySpaceship, getSpaceshipPolygon, ignoreSpaceship, isSpaceshipImmune } from '../spaceships';
 import { between, chance, hslToHex, polygonsCollide } from '../utils';
 import { type Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
@@ -79,7 +79,7 @@ function tickAsteroid(asteroid: Asteroid, state: GameState, deltaTime: number): 
   }
 
   state.players.forEach((player, index) => {
-    if (!player.alive) {
+    if (!player.alive || ignoreSpaceship(player)) {
       return;
     }
 

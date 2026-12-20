@@ -1,6 +1,6 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { getSpaceshipPolygon } from 'spaceship-survival-3/Game/spaceships';
+import { getSpaceshipPolygon, ignoreSpaceship } from 'spaceship-survival-3/Game/spaceships';
 import { entityGlobalConstants } from '../entity-global-constants';
 import { isPolygonTouchingCircle } from '../hit-tests';
 import type { PlatinumPiece } from './platinum-piece-entity';
@@ -10,7 +10,7 @@ export function tickPlatinumPiece(piece: PlatinumPiece, state: GameState, deltaT
   piece.y += piece.verticalSpeed * deltaTime;
 
   for (const player of state.players) {
-    if (!player.alive) {
+    if (!player.alive || ignoreSpaceship(player)) {
       continue;
     }
 

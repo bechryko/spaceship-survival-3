@@ -1,4 +1,5 @@
 export const asteroidGlobalConstants = {
+  defaultSpeed: 140,
   circleAsteroidVertexCount: 72,
   outlineWidth: 5,
   iceAsteroid: {

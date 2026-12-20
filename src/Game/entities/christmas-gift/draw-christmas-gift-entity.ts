@@ -1,4 +1,4 @@
-import { drawSvgIcon } from 'spaceship-survival-3/Game/utils';
+import { drawSvgIcon, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { ChristmasGift } from './christmas-gift-entity';
 
 const GIFT_LIGHT_X = -0.32; // where the light spot is on the ball
@@ -6,7 +6,7 @@ const GIFT_LIGHT_Y = -0.36;
 const GIFT_OUTLINE_COLOR = 'hsl(214 36% 66%)';
 const GIFT_OUTLINE_WIDTH = 0.06;
 
-const GIFT_GLOW_COLOR = '255, 222, 150';
+const GIFT_GLOW_COLOR = '#ffde96';
 const GIFT_GLOW_RADIUS_MULTIPLIER = 1.7;
 
 const RIBBON_COLOR = '#d62c3a';
@@ -22,7 +22,7 @@ const BOW_Y_OFFSET = -0.94;
 const BADGE_RADIUS = 0.6;
 const BADGE_COLOR = 'hsl(214 52% 50%)';
 const BADGE_HIGHLIGHT_COLOR = 'hsl(212 60% 66%)';
-const BADGE_BORDER_COLOR = 'rgba(255, 255, 255, 0.85)';
+const BADGE_BORDER_COLOR = withAlpha('#ffffff', 0.85);
 
 const ICON_SIZE = 0.6;
 const ICON_COLOR = '#ffffff';
@@ -43,9 +43,9 @@ export function drawChristmasGift(ctx: CanvasRenderingContext2D, gift: Christmas
   ctx.globalCompositeOperation = 'lighter';
   const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, GIFT_GLOW_RADIUS_MULTIPLIER);
   const pulse = 0.5 + 0.5 * Math.sin(phase * 2.4);
-  glow.addColorStop(0, `rgba(${GIFT_GLOW_COLOR}, 0)`);
-  glow.addColorStop(1 / GIFT_GLOW_RADIUS_MULTIPLIER, `rgba(${GIFT_GLOW_COLOR}, ${0.16 + 0.12 * pulse})`);
-  glow.addColorStop(1, `rgba(${GIFT_GLOW_COLOR}, 0)`);
+  glow.addColorStop(0, withAlpha(GIFT_GLOW_COLOR, 0));
+  glow.addColorStop(1 / GIFT_GLOW_RADIUS_MULTIPLIER, withAlpha(GIFT_GLOW_COLOR, 0.16 + 0.12 * pulse));
+  glow.addColorStop(1, withAlpha(GIFT_GLOW_COLOR, 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(0, 0, GIFT_GLOW_RADIUS_MULTIPLIER, 0, Math.PI * 2);
@@ -194,7 +194,7 @@ function drawGlint(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
   ctx.globalCompositeOperation = 'lighter';
   ctx.lineCap = 'round';
   ctx.lineWidth = 0.022;
-  ctx.strokeStyle = `rgba(255, 255, 255, ${0.3 + 0.65 * twinkle})`;
+  ctx.strokeStyle = withAlpha('#ffffff', 0.3 + 0.65 * twinkle);
   ctx.beginPath();
   ctx.moveTo(x - length, y);
   ctx.lineTo(x + length, y);

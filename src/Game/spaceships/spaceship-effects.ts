@@ -1,8 +1,13 @@
-import { Spaceship } from './spaceship';
+import { AbilityClass } from './abilities/ability-class';
+import { abilityGlobalConstants } from './abilities/ability-global-constants';
+import type { Spaceship } from './spaceship';
 
 export enum SpaceshipEffectType {
   SHIELD,
-  STRONGER_ENGINES
+  ENGINE_BOOST,
+  ARMOR_OVERLOAD,
+  OVERLOADED_ENGINES,
+  TELEPORTING
 }
 
 export interface SpaceshipEffect {
@@ -21,4 +26,17 @@ export function startEffect(spaceship: Spaceship, effectType: SpaceshipEffectTyp
 
 export function findEffect(spaceship: Spaceship, effectType: SpaceshipEffectType): SpaceshipEffect | undefined {
   return spaceship.effects.find(effect => effect.type === effectType);
+}
+
+export function removeEffect(spaceship: Spaceship, effectType: SpaceshipEffectType): void {
+  spaceship.effects = spaceship.effects.filter(effect => effect.type !== effectType);
+}
+
+export function onEffectEnded(spaceship: Spaceship, effect: SpaceshipEffect): void {
+  if (effect.type === SpaceshipEffectType.ARMOR_OVERLOAD) {
+    const { overloadDuration } = abilityGlobalConstants[AbilityClass.CRUISER].e;
+
+    startEffect(spaceship, SpaceshipEffectType.OVERLOADED_ENGINES, overloadDuration);
+    spaceship.abilities.e.activeTimer = overloadDuration;
+  }
 }

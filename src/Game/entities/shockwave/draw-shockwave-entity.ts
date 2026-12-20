@@ -1,4 +1,4 @@
-import { clamp01, hash } from 'spaceship-survival-3/Game/utils';
+import { clamp01, hash, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { Shockwave, ShockwaveLook } from './shockwave-entity';
 
 const SNOWSTORM_PARTICLE_MAX_COUNT = 160;
@@ -19,8 +19,8 @@ export function drawShockwave(ctx: CanvasRenderingContext2D, wave: Shockwave): v
   ctx.globalCompositeOperation = 'lighter';
 
   const band = ctx.createRadialGradient(wave.x, wave.y, wave.radius * 0.8, wave.x, wave.y, wave.radius);
-  band.addColorStop(0, `rgba(${style.band}, 0)`);
-  band.addColorStop(1, `rgba(${style.band}, ${style.bandOpacity * fade})`);
+  band.addColorStop(0, withAlpha(style.band, 0));
+  band.addColorStop(1, withAlpha(style.band, style.bandOpacity * fade));
   ctx.fillStyle = band;
   ctx.beginPath();
   ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
@@ -34,7 +34,7 @@ export function drawShockwave(ctx: CanvasRenderingContext2D, wave: Shockwave): v
     ctx.beginPath();
     ctx.arc(wave.x, wave.y, wave.radius * scale, 0, Math.PI * 2);
     ctx.lineWidth = width;
-    ctx.strokeStyle = `rgba(${style.ring}, ${strength * fade})`;
+    ctx.strokeStyle = withAlpha(style.ring, strength * fade);
     ctx.stroke();
   }
 
@@ -68,7 +68,7 @@ function drawSnowstorm(ctx: CanvasRenderingContext2D, snowstorm: Shockwave): voi
     if (i % 7 === 0) {
       // Now and then, a flake big enough to show its shape: a small cross that turns with the storm
       const size = 2.2 + 2.2 * hash(i * 1.9 + seed);
-      ctx.strokeStyle = `rgba(244, 250, 255, ${alpha})`;
+      ctx.strokeStyle = withAlpha('#f4faff', alpha);
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let arm = 0; arm < 3; arm++) {
@@ -78,7 +78,7 @@ function drawSnowstorm(ctx: CanvasRenderingContext2D, snowstorm: Shockwave): voi
       }
       ctx.stroke();
     } else {
-      ctx.fillStyle = `rgba(244, 250, 255, ${alpha})`;
+      ctx.fillStyle = withAlpha('#f4faff', alpha);
       ctx.beginPath();
       ctx.arc(px, py, 0.8 + 1.5 * hash(i * 2.3 + seed), 0, Math.PI * 2);
       ctx.fill();
@@ -95,6 +95,6 @@ interface ShockwaveStyle {
 }
 
 const shockwaveLookStyleMap: Record<ShockwaveLook, ShockwaveStyle> = {
-  normal: { band: '120, 200, 255', ring: '170, 230, 255', bandOpacity: 0.16 },
-  snowstorm: { band: '214, 234, 255', ring: '244, 250, 255', bandOpacity: 0.2 }
+  normal: { band: '#78c8ff', ring: '#aae6ff', bandOpacity: 0.16 },
+  snowstorm: { band: '#d6eaff', ring: '#f4faff', bandOpacity: 0.2 }
 };

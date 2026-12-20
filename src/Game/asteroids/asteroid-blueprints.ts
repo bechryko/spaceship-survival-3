@@ -34,12 +34,10 @@ interface AsteroidSizeIncrease {
   type: 'min' | 'max' | 'both';
 }
 
-const DEFAULT_ASTEROID_VELOCITY = 140;
-
 export const regularAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.REGULAR,
   level: 1,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 80,
   maxSize: 145,
   sizeIncreases: [
@@ -89,7 +87,7 @@ export const regularAsteroidBlueprint: AsteroidBlueprint = {
 export const iceAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.ICE,
   level: 2,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 80,
   maxSize: 115,
   sizeIncreases: [
@@ -141,7 +139,7 @@ export const ironAsteroidBlueprint: AsteroidBlueprint = {
   level: 2,
   velocity: {
     min: 100,
-    max: DEFAULT_ASTEROID_VELOCITY
+    max: asteroidGlobalConstants.defaultSpeed
   },
   minSize: 60,
   maxSize: 95,
@@ -251,7 +249,7 @@ export const stargrazingAsteroidBlueprint: AsteroidBlueprint = {
 export const activeAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.ACTIVE,
   level: 2,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 80,
   maxSize: 135,
   sizeIncreases: [
@@ -301,7 +299,7 @@ export const activeAsteroidBlueprint: AsteroidBlueprint = {
 export const magneticAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.MAGNETIC,
   level: 2,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 70,
   maxSize: 125,
   sizeIncreases: [
@@ -352,7 +350,7 @@ export const magneticAsteroidBlueprint: AsteroidBlueprint = {
 export const opalAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.OPAL,
   level: 2,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 100,
   maxSize: 175,
   sizeIncreases: [
@@ -402,7 +400,7 @@ export const opalAsteroidBlueprint: AsteroidBlueprint = {
 export const platinumAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.PLATINUM,
   level: 2,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 80,
   maxSize: 155,
   sizeIncreases: [
@@ -507,7 +505,7 @@ export const regularChristmasAsteroidBlueprint: AsteroidBlueprint = {
 export const snowballChristmasAsteroidBlueprint: AsteroidBlueprint = {
   type: AsteroidType.CHRISTMAS_SNOWBALL,
   level: 3,
-  velocity: DEFAULT_ASTEROID_VELOCITY,
+  velocity: asteroidGlobalConstants.defaultSpeed,
   minSize: 175,
   maxSize: 200,
   sizeIncreases: [

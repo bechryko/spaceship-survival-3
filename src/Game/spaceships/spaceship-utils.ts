@@ -2,13 +2,14 @@ import { type Asteroid, AsteroidType, hasIronImmunity } from '../asteroids';
 import type { GameState } from '../core';
 import type { Point, Polygon } from '../models';
 import { chance } from '../utils';
+import { type ArmorBreak, createVisualEffect, visualEffectGlobalConstants, VisualEffectType } from '../visual-effects';
 import { AbilityClass, type AbilityProfile } from './abilities';
-import type { Spaceship, SpaceshipAbility } from './spaceship';
+import type { Spaceship, SpaceshipAbility, SpaceshipAbilityIndex } from './spaceship';
 import { SpaceshipAbilityType } from './spaceship-ability-type';
-import { findEffect, SpaceshipEffectType } from './spaceship-effects';
+import { findEffect, removeEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
 
-export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, state: GameState): boolean {
+export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, state: GameState, trigger = true): boolean {
   if (hasIronImmunity(asteroid)) {
     return false;
   }
@@ -16,6 +17,21 @@ export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, stat
     return true;
   }
   if (findEffect(spaceship, SpaceshipEffectType.SHIELD)) {
+    return true;
+  }
+  if (findEffect(spaceship, SpaceshipEffectType.ARMOR_OVERLOAD)) {
+    if (trigger) {
+      removeEffect(spaceship, SpaceshipEffectType.ARMOR_OVERLOAD);
+      spaceship.abilities.e.activeTimer = 0;
+      createVisualEffect<ArmorBreak>(
+        {
+          type: VisualEffectType.ARMOR_BREAK,
+          duration: visualEffectGlobalConstants.armorBreak.duration,
+          owner: spaceship
+        },
+        state
+      );
+    }
     return true;
   }
 
@@ -38,6 +54,10 @@ function calculateSurviveChance(spaceship: Spaceship, asteroid: Asteroid, state:
   }
 
   return surviveChance;
+}
+
+export function ignoreSpaceship(spaceship: Spaceship): boolean {
+  return Boolean(findEffect(spaceship, SpaceshipEffectType.TELEPORTING));
 }
 
 export function getEffectiveSpaceshipKnowledge(spaceship: Spaceship, spaceships: Spaceship[]): number {
@@ -68,6 +88,7 @@ export function activateAbility(
   if (
     eventCode !== ability.key ||
     abilityProfile.isDisabled?.(player, state) ||
+    ignoreSpaceship(player) ||
     (!player.alive && abilityProfile.type === SpaceshipAbilityType.EQUIPMENT)
   ) {
     return;
@@ -79,17 +100,32 @@ export function activateAbility(
 
     ability.activeTimer = abilityProfile.activeTime ?? 0;
     ability.cooldownTimer = abilityProfile.cooldown * state.cooldownMultiplier;
-    ability.reactivatable = false;
+    ability.isPressed = true;
 
-    state.statistics.abilitiesUsed++;
+    if (!abilityProfile.isHoldable) {
+      state.statistics.abilitiesUsed++;
+    }
   }
 
   // Reactivation
-  if (ability.activeTimer > 0 && ability.reactivatable && abilityProfile.reactivateCallback) {
+  if (ability.activeTimer > 0 && !ability.isPressed && abilityProfile.reactivateCallback) {
     abilityProfile.reactivateCallback(player, state);
 
     ability.activeTimer = 0;
   }
+}
+
+export function isAbilityBeingHeld(
+  spaceship: Spaceship,
+  abilityIdx: SpaceshipAbilityIndex | 'r',
+  state: GameState
+): boolean {
+  const { isPressed } = spaceship.abilities[abilityIdx];
+  const profile = abilityIdx === 'r' ? spaceship.abilities.specialProfile : spaceship.abilities.profile[abilityIdx];
+
+  return Boolean(
+    isPressed && profile && profile.isHoldable && (!profile.isDisabled || !profile.isDisabled(spaceship, state))
+  );
 }
 
 export function getSpaceshipPolygon(spaceship: Spaceship): Polygon {

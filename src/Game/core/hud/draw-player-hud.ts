@@ -3,12 +3,15 @@ import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import {
   AbilityClass,
   getCargoWeight,
+  ignoreSpaceship,
+  isAbilityBeingHeld,
   type Spaceship,
+  type SpaceshipAbilityIndex,
   SpaceshipAbilityType,
   SpecialAbilityId,
   specialAbilityProfiles
 } from 'spaceship-survival-3/Game/spaceships';
-import { fillMultilineText, splitIntoLines } from 'spaceship-survival-3/Game/utils';
+import { fillMultilineText, splitIntoLines, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
 import type { GameState } from '../game-state';
 import {
@@ -35,7 +38,7 @@ interface AbilityHudSlot {
   label: string;
   remaining: number;
   total: number;
-  active: number;
+  active: number | boolean;
   disabled?: boolean;
 }
 
@@ -44,8 +47,8 @@ const HUD_MARGIN_X = 10;
 const HUD_MARGIN_TOP = 8;
 const HUD_PADDING = 10;
 const HUD_BORDER_RADIUS = 16;
-const HUD_HIGHLIGHT_COLOR = 'rgba(255, 255, 255, 0.28)'; // the thin light line along the inside of the top edge
-const HUD_DIVIDER_COLOR = 'rgba(255, 255, 255, 0.14)';
+const HUD_HIGHLIGHT_COLOR = withAlpha('#ffffff', 0.28); // the thin light line along the inside of the top edge
+const HUD_DIVIDER_COLOR = withAlpha('#ffffff', 0.14);
 const HUD_SECTION_GAP = 12; // between the abilities and the divider, and between the divider and the indicators
 
 /** The player's color: a bar along the top edge of the panel, with a soft glow. */
@@ -58,26 +61,26 @@ const HUD_ACCENT_GLOW_ALPHA = 0.8;
 const ABILITY_HUD_SLOT_SIZE = 40;
 const ABILITY_HUD_SLOT_GAP = 12;
 const ABILITY_HUD_SLOT_BORDER_RADIUS = 10;
-const ABILITY_HUD_SLOT_DEFAULT_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.1)';
-const ABILITY_HUD_SLOT_ACTIVE_BACKGROUND_COLOR = 'rgba(255, 77, 109, 0.35)';
-const ABILITY_HUD_SLOT_COOLDOWN_OVERLAY_COLOR = 'rgba(8, 12, 32, 0.72)';
-const ABILITY_HUD_SLOT_READY_BORDER_COLOR = 'rgba(207, 227, 255, 0.8)';
-const ABILITY_HUD_SLOT_COOLDOWN_BORDER_COLOR = 'rgba(255, 255, 255, 0.18)';
+const ABILITY_HUD_SLOT_DEFAULT_BACKGROUND_COLOR = withAlpha('#ffffff', 0.1);
+const ABILITY_HUD_SLOT_ACTIVE_BACKGROUND_COLOR = withAlpha('#ff4d6d', 0.35);
+const ABILITY_HUD_SLOT_COOLDOWN_OVERLAY_COLOR = withAlpha('#080c20', 0.72);
+const ABILITY_HUD_SLOT_READY_BORDER_COLOR = withAlpha('#cfe3ff', 0.8);
+const ABILITY_HUD_SLOT_COOLDOWN_BORDER_COLOR = withAlpha('#ffffff', 0.18);
 const ABILITY_HUD_SLOT_ACTIVE_BORDER_COLOR = '#ff4d6d';
 const ABILITY_HUD_SLOT_READY_TEXT_COLOR = '#e8f1f2';
-const ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR = 'rgba(232, 241, 242, 0.85)';
+const ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR = withAlpha('#e8f1f2', 0.85);
 const ABILITY_HUD_SLOT_ACTIVE_TEXT_COLOR = '#ffd6de';
 const ABILITY_HUD_SLOT_TEXT_SIZE = 18;
 const ABILITY_HUD_SLOT_TEXT_WEIGHT = 700;
 const ABILITY_HUD_SLOT_NAME_TEXT_Y_MARGIN = 12;
-const ABILITY_HUD_SLOT_NAME_TEXT_COLOR = 'rgba(232, 241, 242, 0.7)';
+const ABILITY_HUD_SLOT_NAME_TEXT_COLOR = withAlpha('#e8f1f2', 0.7);
 const ABILITY_HUD_SLOT_NAME_TEXT_SIZE = 10;
 const ABILITY_HUD_SLOT_NAME_LINE_HEIGHT = 12;
 const ABILITY_HUD_SLOT_NAME_TEXT_WEIGHT = 500;
-const ABILITY_HUD_SLOT_DISABLED_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.04)';
-const ABILITY_HUD_SLOT_DISABLED_BORDER_COLOR = 'rgba(255, 255, 255, 0.18)';
-const ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR = 'rgba(232, 241, 242, 0.3)';
-const ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR = 'rgba(232, 241, 242, 0.3)';
+const ABILITY_HUD_SLOT_DISABLED_BACKGROUND_COLOR = withAlpha('#ffffff', 0.04);
+const ABILITY_HUD_SLOT_DISABLED_BORDER_COLOR = withAlpha('#ffffff', 0.18);
+const ABILITY_HUD_SLOT_DISABLED_TEXT_COLOR = withAlpha('#e8f1f2', 0.3);
+const ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR = withAlpha('#e8f1f2', 0.3);
 const ABILITY_HUD_MISSING_ICON_MARGIN = 8;
 const ABILITY_HUD_MISSING_ICON_COLOR = '#914848';
 const ABILITY_HUD_MISSING_ICON_WIDTH = 3;
@@ -237,7 +240,8 @@ function getAbilitySlots(player: Spaceship, state: GameState): Array<AbilityHudS
       active: abilities.r.activeTimer,
       disabled:
         (!player.alive && abilities.specialProfile.type === SpaceshipAbilityType.EQUIPMENT) ||
-        abilities.specialProfile.isDisabled?.(player, state)
+        abilities.specialProfile.isDisabled?.(player, state) ||
+        ignoreSpaceship(player)
     });
   } else {
     slots.push(null);
@@ -247,7 +251,7 @@ function getAbilitySlots(player: Spaceship, state: GameState): Array<AbilityHudS
 }
 
 /** The slot of one of the three abilities every ship has. */
-function getAbilitySlot(player: Spaceship, state: GameState, ability: 'q' | 'w' | 'e'): AbilityHudSlot {
+function getAbilitySlot(player: Spaceship, state: GameState, ability: SpaceshipAbilityIndex): AbilityHudSlot {
   const { abilities } = player;
   const profile = abilities.profile[ability];
 
@@ -255,9 +259,12 @@ function getAbilitySlot(player: Spaceship, state: GameState, ability: 'q' | 'w' 
     key: displayKeyCode(abilities[ability].key),
     label: profile.name,
     remaining: abilities[ability].cooldownTimer,
-    total: profile.cooldown * state.cooldownMultiplier,
-    active: abilities[ability].activeTimer,
-    disabled: (!player.alive && profile.type === SpaceshipAbilityType.EQUIPMENT) || profile.isDisabled?.(player, state)
+    total: Math.max(profile.cooldown, profile.triggeredCooldown ?? 0) * state.cooldownMultiplier,
+    active: abilities[ability].activeTimer || isAbilityBeingHeld(player, ability, state),
+    disabled:
+      (!player.alive && profile.type === SpaceshipAbilityType.EQUIPMENT) ||
+      profile.isDisabled?.(player, state) ||
+      ignoreSpaceship(player)
   };
 }
 
@@ -329,7 +336,7 @@ function drawAbilitySlot(
 ): void {
   const cx = x + ABILITY_HUD_SLOT_SIZE / 2;
   const cy = top + ABILITY_HUD_SLOT_SIZE / 2;
-  const isActive = slot ? slot.active > 0 : false;
+  const isActive = slot ? Boolean(slot.active) : false;
   const isCoolingDown = slot ? slot.remaining > 0 && !isActive : false;
   const isDisabled = slot ? slot.disabled && !isCoolingDown : true;
 
@@ -384,8 +391,11 @@ function drawAbilitySlot(
           ? ABILITY_HUD_SLOT_COOLDOWN_TEXT_COLOR
           : ABILITY_HUD_SLOT_READY_TEXT_COLOR;
     setHUDFont(ctx, ABILITY_HUD_SLOT_TEXT_WEIGHT, ABILITY_HUD_SLOT_TEXT_SIZE);
-    const timeText = isActive ? slot.active.toFixed(1) : isCoolingDown ? String(Math.ceil(slot.remaining)) : slot.key;
-    ctx.fillText(timeText.replaceAll(String(Infinity), '∞'), cx, cy + 1);
+
+    const activeText = typeof slot.active === 'boolean' ? slot.key : slot.active.toFixed(1);
+    const cooldownText = isCoolingDown ? String(Math.ceil(slot.remaining)) : slot.key;
+    const text = isActive ? activeText : cooldownText;
+    ctx.fillText(text.replaceAll(String(Infinity), '∞'), cx, cy + 1);
 
     // Small ability name under the slot
     ctx.fillStyle = isDisabled ? ABILITY_HUD_SLOT_DISABLED_NAME_TEXT_COLOR : ABILITY_HUD_SLOT_NAME_TEXT_COLOR;

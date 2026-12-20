@@ -60,6 +60,12 @@ export const entityGlobalConstants = {
     puffEndRadius: 50,
     spaceshipNoseOffset: 28
   },
+  plasmaProjectile: {
+    speed: 420,
+    radius: 7,
+    trailLength: 110,
+    startAngle: Math.PI / 2
+  },
   captureNet: {
     duration: 5,
     y: 70,

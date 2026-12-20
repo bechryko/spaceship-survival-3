@@ -78,11 +78,8 @@ export function isOffScreen(object: Circle): boolean {
   );
 }
 
-export function hslString(color: HSLColor<number>, alpha = 1): string {
-  if (alpha >= 1) {
-    return `hsl(${color.hue} ${color.saturation}% ${color.lightness}%)`;
-  }
-  return `hsl(${color.hue} ${color.saturation}% ${color.lightness}% / ${alpha})`;
+export function hslString(color: HSLColor<number>): string {
+  return `hsl(${color.hue} ${color.saturation}% ${color.lightness}%)`;
 }
 
 export function countIf<T>(array: T[], callback: (element: T) => boolean): number {

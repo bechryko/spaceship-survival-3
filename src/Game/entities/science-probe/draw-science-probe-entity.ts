@@ -1,4 +1,4 @@
-import { clamp01 } from 'spaceship-survival-3/Game/utils';
+import { clamp01, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { drawAsteroidScan } from '../entity-drawing-utils';
 import { entityGlobalConstants } from '../entity-global-constants';
 import type { ScienceProbe } from './science-probe-entity';
@@ -20,8 +20,8 @@ export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: SciencePr
     const tailX = probe.x - probe.direction[0] * 26;
     const tailY = probe.y - probe.direction[1] * 26;
     const trail = ctx.createLinearGradient(probe.x, probe.y, tailX, tailY);
-    trail.addColorStop(0, 'rgba(127, 232, 255, 0.7)');
-    trail.addColorStop(1, 'rgba(127, 232, 255, 0)');
+    trail.addColorStop(0, withAlpha('#7fe8ff', 0.7));
+    trail.addColorStop(1, withAlpha('#7fe8ff', 0));
     ctx.strokeStyle = trail;
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
@@ -41,13 +41,13 @@ export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: SciencePr
   }
 
   // Antenna
-  ctx.strokeStyle = 'rgba(207, 227, 255, 0.9)';
+  ctx.strokeStyle = withAlpha('#cfe3ff', 0.9);
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(0, -r);
   ctx.lineTo(0, -r - 6);
   ctx.stroke();
-  ctx.fillStyle = `rgba(255, 120, 120, ${0.4 + 0.6 * (0.5 + 0.5 * Math.sin(time * 12))})`;
+  ctx.fillStyle = withAlpha('#ff7878', 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(time * 12)));
   ctx.beginPath();
   ctx.arc(0, -r - 6, 1.6, 0, Math.PI * 2);
   ctx.fill();
@@ -66,7 +66,7 @@ export function drawScienceProbe(ctx: CanvasRenderingContext2D, probe: SciencePr
   ctx.fillStyle = body;
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.strokeStyle = withAlpha('#000000', 0.45);
   ctx.stroke();
 
   // Lens

@@ -1,8 +1,15 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { DifficultyLevel, EnginePower, SpaceshipIcon } from 'spaceship-survival-3/components';
-import { ControlsSettings, PlayerControlsSettings, useSettings } from 'spaceship-survival-3/context';
+import { type ControlsSettings, type PlayerControlsSettings, useSettings } from 'spaceship-survival-3/context';
 import { displayKeyCode } from 'spaceship-survival-3/utility';
-import { SpaceshipDefinition } from './spaceship-catalog';
+import type { SpaceshipAbilityInfo, SpaceshipDefinition } from './spaceship-catalog';
+
+function getAbilityCooldown(ability: SpaceshipAbilityInfo, cooldownMultiplier: number): string {
+  if (ability.isHoldable) {
+    return 'Holdable';
+  }
+  return `${ability.cooldown * cooldownMultiplier}s cooldown`;
+}
 
 interface Props {
   isMultiplayer: boolean;
@@ -66,7 +73,7 @@ export default function SpaceshipPreview({
                   <span className="ability-key blur-background">{displayKeyCode(playerControls[ability.keyName])}</span>
                   <div>
                     <span className="ability-name">{ability.name}</span>
-                    <span className="ability-cooldown">{ability.cooldown * cooldownMultiplier}s cooldown</span>
+                    <span className="ability-cooldown">{getAbilityCooldown(ability, cooldownMultiplier)}</span>
                     {isMultiplayer && <span className="ability-type">{ability.type}</span>}
                     <p className="ability-description">{ability.shortDescription}</p>
                     {ability.selectionHighlights && (

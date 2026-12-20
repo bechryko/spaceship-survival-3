@@ -36,7 +36,7 @@ type Props = {
 };
 
 export function SpaceshipIcon({ color, shape, balanceScale = false, flame = 'none' }: Props) {
-  const flameHalfWidth = shape.engines.length > 1 ? 3 : 4; // ships with twin engines get slimmer flames
+  const flameHalfWidth = shape.flameWidth / 2;
   const { viewbox, sizeMultiplier } = getViewBox(shape);
 
   return (

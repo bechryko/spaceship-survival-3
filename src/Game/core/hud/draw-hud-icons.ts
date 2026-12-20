@@ -1,7 +1,7 @@
 import { lighten, withAlpha } from 'spaceship-survival-3/Game/utils';
 
-const ABILITY_HUD_KNOWLEDGE_OUTLINE_COLOR = 'rgba(0, 0, 0, 0.4)';
-const ABILITY_HUD_KNOWLEDGE_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
+const ABILITY_HUD_KNOWLEDGE_OUTLINE_COLOR = withAlpha('#000000', 0.4);
+const ABILITY_HUD_KNOWLEDGE_DETAIL_COLOR = withAlpha('#ffffff', 0.4);
 
 export function drawKnowledgeBookHUDIcon(
   ctx: CanvasRenderingContext2D,
@@ -54,10 +54,10 @@ export function drawKnowledgeBookHUDIcon(
 const ABILITY_HUD_STORAGE_CORNER_CUT = 3;
 const ABILITY_HUD_STORAGE_END_WIDTH = 3.5;
 const ABILITY_HUD_STORAGE_WINDOW_SIZE = 7.5;
-const ABILITY_HUD_STORAGE_OUTLINE_COLOR = 'rgba(0, 0, 0, 0.4)';
-const ABILITY_HUD_STORAGE_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
-const ABILITY_HUD_STORAGE_WINDOW_COLOR = 'rgba(0, 0, 0, 0.55)';
-const ABILITY_HUD_STORAGE_ORE_COLOR = 'rgba(255, 255, 255, 0.8)';
+const ABILITY_HUD_STORAGE_OUTLINE_COLOR = withAlpha('#000000', 0.4);
+const ABILITY_HUD_STORAGE_DETAIL_COLOR = withAlpha('#ffffff', 0.4);
+const ABILITY_HUD_STORAGE_WINDOW_COLOR = withAlpha('#000000', 0.55);
+const ABILITY_HUD_STORAGE_ORE_COLOR = withAlpha('#ffffff', 0.8);
 
 export function drawStorageHUDIcon(
   ctx: CanvasRenderingContext2D,
@@ -147,8 +147,8 @@ const BIOMASS_HUD_ICON_DESIGN_HEIGHT = 17;
 const BIOMASS_HUD_ICON_LEAF_COLOR = '#5ad26f';
 const BIOMASS_HUD_ICON_LEAF_SHADE_COLOR = '#3fb556';
 const BIOMASS_HUD_ICON_STEM_COLOR = '#2b7a39';
-const BIOMASS_HUD_ICON_OUTLINE_COLOR = 'rgba(0, 0, 0, 0.4)';
-const BIOMASS_HUD_ICON_DETAIL_COLOR = 'rgba(255, 255, 255, 0.4)';
+const BIOMASS_HUD_ICON_OUTLINE_COLOR = withAlpha('#000000', 0.4);
+const BIOMASS_HUD_ICON_DETAIL_COLOR = withAlpha('#ffffff', 0.4);
 
 export function drawBiomassHUDIcon(
   ctx: CanvasRenderingContext2D,

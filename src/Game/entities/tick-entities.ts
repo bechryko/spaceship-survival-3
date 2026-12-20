@@ -13,6 +13,7 @@ import { tickMinerDrone } from './miner-drone/tick-miner-drone-entity';
 import { tickOvercharge } from './overcharge/tick-overcharge-entity';
 import { tickParticleBeam } from './particle-beam/tick-particle-beam-entity';
 import { tickPlasmaJet } from './plasma-jet/tick-plasma-jet';
+import { tickPlasmaProjectile } from './plasma-projectile/tick-plasma-projectile-entity';
 import { tickPlatinumPiece } from './platinum-piece/tick-platinum-piece';
 import { tickRocket } from './rocket/tick-rocket-entity';
 import { tickScienceProbe } from './science-probe/tick-science-probe-entity';
@@ -73,6 +74,9 @@ export function tickEntities(state: GameState, deltaTime: number): void {
         break;
       case EntityType.CAPTURE_NET:
         tickCaptureNet(entity, state, deltaTime);
+        break;
+      case EntityType.PLASMA_PROJECTILE:
+        tickPlasmaProjectile(entity, state, deltaTime);
         break;
 
       // Christmas event

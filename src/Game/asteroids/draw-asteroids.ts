@@ -1,7 +1,7 @@
 import type { GameState } from '../core';
 import { setHUDFont } from '../core/hud/hud-drawing-utils';
 import { EntityType, type ScienceProbe } from '../entities';
-import { between, drawGlow, hslToHex, polygonPath } from '../utils';
+import { between, drawGlow, hslToHex, polygonPath, withAlpha } from '../utils';
 import { type Asteroid, AsteroidType } from './asteroid';
 import { asteroidGlobalConstants } from './asteroid-global-constants';
 import { getAsteroidPolygon } from './asteroid-utils';
@@ -29,8 +29,8 @@ const CRATER_RIM_END_ANGLE = 2.1;
 const ASTEROID_SPEED_TAIL_THRESHOLD = 1000;
 const ASTEROID_SPEED_TAIL_MIN_LENGTH = 5;
 const ASTEROID_SPEED_TAIL_FLICKER = 0.05;
-const ASTEROID_SPEED_TAIL_START_COLOR = 'rgba(195, 195, 195, 0.7)';
-const ASTEROID_SPEED_TAIL_END_COLOR = 'rgba(255, 255, 255, 0)';
+const ASTEROID_SPEED_TAIL_START_COLOR = withAlpha('#c3c3c3', 0.7);
+const ASTEROID_SPEED_TAIL_END_COLOR = withAlpha('#ffffff', 0);
 
 function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: Asteroid, state: GameState): void {
   const time = state.statistics.time;
@@ -199,7 +199,7 @@ const ASTEROID_DEBUG_FONT_SIZE = 12;
 const ASTEROID_DEBUG_FONT_WEIGHT = 600;
 const ASTEROID_DEBUG_LINE_GAP = 14;
 const ASTEROID_DEBUG_COLOR = '#ffffff';
-const ASTEROID_DEBUG_OUTLINE_COLOR = 'rgba(255, 255, 255, 0.2)';
+const ASTEROID_DEBUG_OUTLINE_COLOR = withAlpha('#ffffff', 0.2);
 const ASTEROID_DEBUG_INDICATOR_COLOR = '#ffffff';
 const ASTEROID_DEBUG_MOVEMENT_DIRECTION_INDICATOR_R = 30;
 const ASTEROID_DEBUG_INDICATOR_LINE_WIDTH = 1;

@@ -1,7 +1,12 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { EntityType } from 'spaceship-survival-3/Game/entities';
 import type { Point } from 'spaceship-survival-3/Game/models';
-import { findEffect, SpaceshipEffectType } from 'spaceship-survival-3/Game/spaceships';
+import {
+  findEffect,
+  ignoreSpaceship,
+  SpaceshipEffectType,
+  spaceshipGlobalConstants
+} from 'spaceship-survival-3/Game/spaceships';
 import { between, clamp, hash, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { ActiveAsteroidActivity, Asteroid } from '../asteroid';
 import { asteroidGlobalConstants } from '../asteroid-global-constants';
@@ -18,7 +23,7 @@ const MAX_QUIET_TIME = 2;
 const ASTEROID_PUSH_ACCELERATION = 100;
 const RECOIL_ACCELERATION = 50;
 const ENTITY_PUSH_SPEED = 350;
-const SPACESHIP_PUSH_X_ACCELERATION = 1500;
+const SPACESHIP_PUSH_ACCELERATION = 1500;
 const BLOWN_ENTITY_RADIUS = 20;
 
 const BLOW_MIN_DURATION = 0.5;
@@ -142,7 +147,7 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
   }
 
   for (const player of state.players) {
-    if (!player.alive || findEffect(player, SpaceshipEffectType.SHIELD)) {
+    if (!player.alive || ignoreSpaceship(player) || findEffect(player, SpaceshipEffectType.SHIELD)) {
       continue;
     }
 
@@ -156,7 +161,11 @@ function blow(asteroid: Asteroid, activity: ActiveAsteroidActivity, state: GameS
       player.hitboxBoundingRadius
     );
     if (strength > 0) {
-      player.velocityHorizontal += Math.cos(angle) * strength * SPACESHIP_PUSH_X_ACCELERATION * deltaTime;
+      player.velocityHorizontal += Math.cos(angle) * strength * SPACESHIP_PUSH_ACCELERATION * deltaTime;
+
+      if (player.y < spaceshipGlobalConstants.defaultY) {
+        player.velocity += Math.sin(angle) * strength * SPACESHIP_PUSH_ACCELERATION * deltaTime;
+      }
     }
   }
 

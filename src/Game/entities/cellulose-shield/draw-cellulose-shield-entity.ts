@@ -73,8 +73,8 @@ export function drawCelluloseShield(ctx: CanvasRenderingContext2D, layer: Cellul
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const shine = ctx.createRadialGradient(shineX, shineY, 0, shineX, shineY, 12);
-  shine.addColorStop(0, 'rgba(255, 255, 255, 0.7)');
-  shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  shine.addColorStop(0, withAlpha('#ffffff', 0.7));
+  shine.addColorStop(1, withAlpha('#ffffff', 0));
   ctx.fillStyle = shine;
   ctx.beginPath();
   ctx.arc(shineX, shineY, 12, 0, Math.PI * 2);
@@ -151,7 +151,7 @@ function drawBand(
   }
   traceBand(ctx, band);
   ctx.lineWidth = 0.8;
-  ctx.strokeStyle = 'rgba(30, 90, 45, 0.5)';
+  ctx.strokeStyle = withAlpha('#1e5a2d', 0.5);
   ctx.stroke();
 
   ctx.restore();

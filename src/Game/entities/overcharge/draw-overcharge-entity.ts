@@ -109,7 +109,7 @@ function drawAura(ctx: CanvasRenderingContext2D, overcharge: Overcharge): void {
     polygonPath(ctx, arc);
     ctx.stroke();
 
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 + 0.4 * charged})`;
+    ctx.strokeStyle = withAlpha('#ffffff', 0.5 + 0.4 * charged);
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     polygonPath(ctx, arc);
@@ -127,7 +127,7 @@ function drawAura(ctx: CanvasRenderingContext2D, overcharge: Overcharge): void {
     const flyAngle = hash(seed + 2) * Math.PI * 2;
     const streak = 2 + 5 * hash(seed + 3);
 
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 + 0.5 * hash(seed + 4)})`;
+    ctx.strokeStyle = withAlpha('#ffffff', 0.5 + 0.5 * hash(seed + 4));
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(sparkX, sparkY);

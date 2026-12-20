@@ -10,6 +10,7 @@ import type { MinerDrone } from './miner-drone/miner-drone-entity';
 import type { Overcharge } from './overcharge/overcharge-entity';
 import type { ParticleBeam } from './particle-beam/particle-beam-entity';
 import type { PlasmaJet } from './plasma-jet/plasma-jet-entity';
+import type { PlasmaProjectile } from './plasma-projectile/plasma-projectile-entity';
 import type { PlatinumPiece } from './platinum-piece/platinum-piece-entity';
 import type { Rocket } from './rocket/rocket-entity';
 import type { ScienceProbe } from './science-probe/science-probe-entity';
@@ -33,6 +34,7 @@ export type Entity =
   | Overcharge
   | ChemicalCloud
   | CaptureNet
+  | PlasmaProjectile
 
   // Christmas event
   | ChristmasGift;

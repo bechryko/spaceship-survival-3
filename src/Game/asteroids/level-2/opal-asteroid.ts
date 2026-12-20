@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import type { Circle, Polygon } from 'spaceship-survival-3/Game/models';
-import { between, clamp, hash, polygonPath, randomAngle } from 'spaceship-survival-3/Game/utils';
+import { between, clamp, hash, polygonPath, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { Asteroid, OpalState, OpalVeinSegment } from '../asteroid';
 import { distanceToOutline } from '../asteroid-utils';
 
@@ -399,15 +399,15 @@ function drawShineSpot(
 
   // Rings of color, from the white centre out through violet, blue, green, yellow and orange to red
   const rainbow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  rainbow.addColorStop(0, `rgba(255, 255, 255, ${strength})`);
-  rainbow.addColorStop(0.22, `rgba(255, 255, 255, ${strength * 0.88})`);
-  rainbow.addColorStop(0.38, `hsla(280, 100%, 84%, ${strength * 0.65})`);
-  rainbow.addColorStop(0.5, `hsla(215, 100%, 72%, ${strength * 0.55})`);
-  rainbow.addColorStop(0.6, `hsla(170, 100%, 66%, ${strength * 0.48})`);
-  rainbow.addColorStop(0.7, `hsla(100, 100%, 66%, ${strength * 0.42})`);
-  rainbow.addColorStop(0.8, `hsla(55, 100%, 66%, ${strength * 0.36})`);
-  rainbow.addColorStop(0.9, `hsla(20, 100%, 62%, ${strength * 0.24})`);
-  rainbow.addColorStop(1, 'hsla(0, 100%, 60%, 0)');
+  rainbow.addColorStop(0, withAlpha('#ffffff', strength));
+  rainbow.addColorStop(0.22, withAlpha('#ffffff', strength * 0.88));
+  rainbow.addColorStop(0.38, withAlpha('#e4adff', strength * 0.65));
+  rainbow.addColorStop(0.5, withAlpha('#70acff', strength * 0.55));
+  rainbow.addColorStop(0.6, withAlpha('#52ffe2', strength * 0.48));
+  rainbow.addColorStop(0.7, withAlpha('#8bff52', strength * 0.42));
+  rainbow.addColorStop(0.8, withAlpha('#fff152', strength * 0.36));
+  rainbow.addColorStop(0.9, withAlpha('#ff7e3d', strength * 0.24));
+  rainbow.addColorStop(1, withAlpha('#ff3333', 0));
 
   ctx.fillStyle = rainbow;
   ctx.beginPath();
@@ -422,9 +422,9 @@ function drawShineSpot(
     ctx.save();
     ctx.rotate(angle);
     const streak = ctx.createLinearGradient(-radius * 1.6, 0, radius * 1.6, 0);
-    streak.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    streak.addColorStop(0.5, `rgba(255, 255, 255, ${strength * 0.9})`);
-    streak.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    streak.addColorStop(0, withAlpha('#ffffff', 0));
+    streak.addColorStop(0.5, withAlpha('#ffffff', strength * 0.9));
+    streak.addColorStop(1, withAlpha('#ffffff', 0));
     ctx.fillStyle = streak;
     ctx.fillRect(-radius * 1.6, -2.5, radius * 3.2, 5);
     ctx.restore();

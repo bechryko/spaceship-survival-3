@@ -1,12 +1,12 @@
-import { Settings } from 'spaceship-survival-3/context';
+import type { Settings } from 'spaceship-survival-3/context';
 import { GAME_HEIGHT, GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { calculateScore, fillMultilineText } from 'spaceship-survival-3/Game/utils';
+import { calculateScore, fillMultilineText, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { menuKeybinds } from 'spaceship-survival-3/Menu/menu-keybinds';
-import { GameState, GameStatus } from '../game-state';
+import { type GameState, GameStatus } from '../game-state';
 import { HUD_FONT_SIZE, HUD_TEXT_COLOR } from './hud-constants';
 import { setHUDFont } from './hud-drawing-utils';
 
-const HUD_OVERLAY_COLOR = 'rgba(18, 27, 45, 0.5)';
+const HUD_OVERLAY_COLOR = withAlpha('#121b2d', 0.5);
 const HUD_OVERLAY_STATUS_TEXT_FONT_SIZE = HUD_FONT_SIZE * 2;
 
 const OVERLAY_PANEL_PADDING_X = 48;
@@ -14,14 +14,14 @@ const OVERLAY_PANEL_PADDING_Y = 32;
 const OVERLAY_PANEL_MIN_CONTENT_WIDTH = 340;
 const OVERLAY_PANEL_BORDER_RADIUS = 20;
 const OVERLAY_PANEL_BLUR = 6;
-const OVERLAY_PANEL_FILL_TOP_COLOR = 'rgba(255, 255, 255, 0.2)';
-const OVERLAY_PANEL_FILL_BOTTOM_COLOR = 'rgba(255, 255, 255, 0.09)';
-const OVERLAY_PANEL_BORDER_TOP_COLOR = 'rgba(255, 255, 255, 0.4)';
-const OVERLAY_PANEL_BORDER_BOTTOM_COLOR = 'rgba(255, 255, 255, 0.1)';
+const OVERLAY_PANEL_FILL_TOP_COLOR = withAlpha('#ffffff', 0.2);
+const OVERLAY_PANEL_FILL_BOTTOM_COLOR = withAlpha('#ffffff', 0.09);
+const OVERLAY_PANEL_BORDER_TOP_COLOR = withAlpha('#ffffff', 0.4);
+const OVERLAY_PANEL_BORDER_BOTTOM_COLOR = withAlpha('#ffffff', 0.1);
 
 const OVERLAY_SECTION_GAP = 30;
-const OVERLAY_DIVIDER_COLOR = 'rgba(255, 255, 255, 0.22)';
-const OVERLAY_MUTED_TEXT_COLOR = 'rgba(232, 241, 242, 0.7)';
+const OVERLAY_DIVIDER_COLOR = withAlpha('#ffffff', 0.22);
+const OVERLAY_MUTED_TEXT_COLOR = withAlpha('#e8f1f2', 0.7);
 const OVERLAY_SCORE_COLOR = '#cfe3ff';
 
 const OVERLAY_TITLE_HEIGHT = 44;
@@ -273,9 +273,9 @@ function buildScoreSection(
 
 function drawDivider(ctx: CanvasRenderingContext2D, x: number, y: number, width: number): void {
   const gradient = ctx.createLinearGradient(x, 0, x + width, 0);
-  gradient.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  gradient.addColorStop(0, withAlpha('#ffffff', 0));
   gradient.addColorStop(0.5, OVERLAY_DIVIDER_COLOR);
-  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  gradient.addColorStop(1, withAlpha('#ffffff', 0));
   ctx.fillStyle = gradient;
   ctx.fillRect(x, y, width, 1);
 }

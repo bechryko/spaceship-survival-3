@@ -19,13 +19,19 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
     `The ${abilityProfiles[AbilityClass.BIOGENESIS].q.name} can be very handy even if it doesn't destroy an asteroid: pushing them away can be as valuable, if not better.`,
     `The extra duration of ${abilityProfiles[AbilityClass.BIOGENESIS].w.name} is useful when facing multiple large asteroids, so they can be destroyed once. However, against Iron asteroids the shield shatters immediately, so be careful against them!`
   ],
+  ['spaceship_' + AbilityClass.CRUISER]: [
+    `Try going to the top of the screen as frequently as possible. It can either reset ${abilityProfiles[AbilityClass.CRUISER].q.name}'s cooldown or clear out the asteroids. But be careful, you don't have much time to react to new asteroids coming at the top.`,
+    `Teleporting inside an asteroid destroys the ship immediately. But using ${abilityProfiles[AbilityClass.CRUISER].e.name} just before teleportation prevents that if the asteroid is not Iron.`
+  ],
 
   // Special abilities
   ['special-ability_' + SpecialAbilityId.BOMB]: [
     `Because you choose when it explodes, the ${SpecialAbilityId.BOMB} is at its best when it is set off in the middle of a cluster, even if it has not touched anything. The blast scatters the group and gives you room to move.`,
     `Iron asteroids survive the contact, but the explosion still pushes them, so a ${SpecialAbilityId.BOMB} can be used to move one out of your way.`
   ],
-  ['special-ability_' + SpecialAbilityId.SHIELD_GENERATOR]: [],
+  ['special-ability_' + SpecialAbilityId.SHIELD_GENERATOR]: [
+    "Iron asteroids cannot be destroyed with the shield, and colliding with them results in the spaceship's destruction."
+  ],
   ['special-ability_' + SpecialAbilityId.URGENT_ORDERS]: [
     'Use this special ability on spaceships that have combo abilities, that have to be casted at the same time.'
   ],
@@ -45,5 +51,7 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
   ['special-ability_' + SpecialAbilityId.COIL_OVERCHARGE]: [
     "Because Coil Overcharge's charging speed depends on the spaceship's speed, it is suggested to use it on ships with high engine power or a loadout that prefers moving a lot."
   ],
-  ['special-ability_' + SpecialAbilityId.CAPTURE_NET]: []
+  ['special-ability_' + SpecialAbilityId.CAPTURE_NET]: [
+    'Use it if you have solutions to clear out or push away multiple asteroids at the same time.'
+  ]
 };

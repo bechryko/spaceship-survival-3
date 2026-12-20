@@ -9,6 +9,7 @@ export interface Spaceship {
   x: number;
   y: number;
   speed: number;
+  velocity: number;
   velocityHorizontal: number;
   cargo: {
     platinum: number;
@@ -36,7 +37,7 @@ export interface SpaceshipAbility {
   cooldownTimer: number;
   activeTimer: number;
   key: string;
-  reactivatable: boolean;
+  isPressed: boolean;
 }
 
 export interface SpaceshipControls {

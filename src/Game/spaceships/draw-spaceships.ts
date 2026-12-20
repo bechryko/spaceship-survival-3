@@ -1,8 +1,24 @@
 import { GAME_HEIGHT } from '../game-size';
-import { between, boundingRadius, clamp01, easeOutBack, hash, polygonPath, teardropPath, withAlpha } from '../utils';
+import {
+  between,
+  boundingRadius,
+  clamp01,
+  easeOutBack,
+  hash,
+  mixColors,
+  polygonPath,
+  smoothstep,
+  teardropPath,
+  withAlpha
+} from '../utils';
+import { visualEffectGlobalConstants } from '../visual-effects';
+import { AbilityClass, abilityGlobalConstants } from './abilities';
 import type { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
+import { spaceshipGlobalConstants } from './spaceship-global-constants';
 import type { SpaceshipShapeExtra } from './spaceship-hitbox';
+
+const TELEPORT_GHOST_ALPHA = 0.15; // how visible the ship is while it is in transit
 
 export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaceship[], time: number): void {
   for (const spaceship of spaceships) {
@@ -13,6 +29,17 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
 
     ctx.save();
     ctx.translate(spaceship.x, spaceship.y);
+
+    // A teleported ship is only a faint ghost until its arrival, then it fades in
+    const teleportingEffect = findEffect(spaceship, SpaceshipEffectType.TELEPORTING);
+    if (teleportingEffect) {
+      const fadeIn = smoothstep(
+        teleportingEffect.duration - visualEffectGlobalConstants.teleport.shipFadeInTime,
+        teleportingEffect.duration,
+        teleportingEffect.age
+      );
+      ctx.globalAlpha = TELEPORT_GHOST_ALPHA + (1 - TELEPORT_GHOST_ALPHA) * fadeIn;
+    }
 
     drawFlame(ctx, spaceship, time);
 
@@ -26,11 +53,11 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     ctx.fill();
     ctx.lineJoin = 'round';
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+    ctx.strokeStyle = withAlpha('#000000', 0.4);
     ctx.stroke();
 
     // Panels
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.fillStyle = withAlpha('#000000', 0.2);
     for (const panel of panels ?? []) {
       ctx.beginPath();
       polygonPath(ctx, panel);
@@ -42,7 +69,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     if (spine) {
       ctx.beginPath();
       polygonPath(ctx, spine);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.strokeStyle = withAlpha('#ffffff', 0.25);
       ctx.stroke();
     }
 
@@ -69,7 +96,7 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
       0,
       Math.PI * 2
     );
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillStyle = withAlpha('#ffffff', 0.55);
     ctx.fill();
 
     if (spaceship.shape.extras) {
@@ -81,6 +108,16 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     const shieldEffect = findEffect(spaceship, SpaceshipEffectType.SHIELD);
     if (shieldEffect) {
       drawShield(ctx, spaceship, shieldEffect);
+    }
+
+    const armorEffect = findEffect(spaceship, SpaceshipEffectType.ARMOR_OVERLOAD);
+    if (armorEffect) {
+      drawArmorOverload(ctx, spaceship, armorEffect);
+    }
+
+    const overloadedEnginesEffect = findEffect(spaceship, SpaceshipEffectType.OVERLOADED_ENGINES);
+    if (overloadedEnginesEffect) {
+      drawEngineOverloadHeat(ctx, spaceship, overloadedEnginesEffect);
     }
   }
 }
@@ -179,7 +216,7 @@ function drawCrops(ctx: CanvasRenderingContext2D, r: number, time: number): void
     ctx.moveTo(-r, y);
     ctx.lineTo(r, y);
     ctx.lineWidth = r * 0.07;
-    ctx.strokeStyle = 'rgba(60, 40, 15, 0.6)';
+    ctx.strokeStyle = withAlpha('#3c280f', 0.6);
     ctx.stroke();
 
     for (let i = -4; i <= 4; i++) {
@@ -219,8 +256,8 @@ function drawLab(ctx: CanvasRenderingContext2D, r: number, time: number): void {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-  glow.addColorStop(0, `rgba(182, 119, 255, ${0.55 * pulse})`);
-  glow.addColorStop(1, 'rgba(110, 230, 255, 0)');
+  glow.addColorStop(0, withAlpha('#b677ff', 0.55 * pulse));
+  glow.addColorStop(1, withAlpha('#6ee6ff', 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -250,7 +287,7 @@ function drawLab(ctx: CanvasRenderingContext2D, r: number, time: number): void {
     ctx.restore();
   }
 
-  ctx.fillStyle = 'rgba(220, 250, 255, 0.7)';
+  ctx.fillStyle = withAlpha('#dcfaff', 0.7);
   for (const [x, y, size] of [
     [0.5, 0.1, 0.07],
     [-0.1, -0.5, 0.05],
@@ -285,8 +322,8 @@ function drawFlowers(ctx: CanvasRenderingContext2D, r: number, time: number): vo
 /** The glass of a dome over what is inside it: a faint tint that is stronger at the edge, a shine, and the metal rim. */
 function drawGlass(ctx: CanvasRenderingContext2D, r: number): void {
   const glass = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r);
-  glass.addColorStop(0, 'rgba(200, 240, 255, 0.06)');
-  glass.addColorStop(1, 'rgba(160, 225, 255, 0.4)');
+  glass.addColorStop(0, withAlpha('#c8f0ff', 0.06));
+  glass.addColorStop(1, withAlpha('#a0e1ff', 0.4));
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fillStyle = glass;
@@ -296,19 +333,19 @@ function drawGlass(ctx: CanvasRenderingContext2D, r: number): void {
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.74, Math.PI * 1.08, Math.PI * 1.55);
   ctx.lineWidth = r * 0.14;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+  ctx.strokeStyle = withAlpha('#ffffff', 0.65);
   ctx.stroke();
-  fillCircle(ctx, r * 0.4, r * 0.44, r * 0.07, 'rgba(255, 255, 255, 0.45)');
+  fillCircle(ctx, r * 0.4, r * 0.44, r * 0.07, withAlpha('#ffffff', 0.45));
 
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.lineWidth = 1.2;
-  ctx.strokeStyle = 'rgba(25, 45, 55, 0.75)';
+  ctx.strokeStyle = withAlpha('#192d37', 0.75);
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(0, 0, r - 0.9, 0, Math.PI * 2);
   ctx.lineWidth = 0.7;
-  ctx.strokeStyle = 'rgba(220, 245, 255, 0.55)';
+  ctx.strokeStyle = withAlpha('#dcf5ff', 0.55);
   ctx.stroke();
 }
 
@@ -340,22 +377,29 @@ function drawDestroyedSpaceshipIndicator(ctx: CanvasRenderingContext2D, destroye
 }
 
 const NORMAL_FLAME_COLOR = '#ffb703';
-const NORMAL_FLAME_WIDTH = 10;
+const FLAME_END_COLOR = '#3c8cff';
 
 function drawFlame(ctx: CanvasRenderingContext2D, spaceship: Spaceship, time: number): void {
-  const isStrongerFlame = Boolean(findEffect(spaceship, SpaceshipEffectType.STRONGER_ENGINES));
+  const isBoostedFlame = Boolean(findEffect(spaceship, SpaceshipEffectType.ENGINE_BOOST));
+  const overloadedEnginesEffect = findEffect(spaceship, SpaceshipEffectType.OVERLOADED_ENGINES);
   const { engines } = spaceship.shape;
+  const flameHalfWidth = spaceship.shape.flameWidth / 2;
 
-  engines.forEach(engine => {
+  engines.forEach((engine, engineIndex) => {
     const [x, y] = engine;
 
-    if (!isStrongerFlame) {
+    if (overloadedEnginesEffect) {
+      drawOverloadedFlame(ctx, x, y, time + engineIndex, flameHalfWidth, overloadedEnginesEffect);
+      return;
+    }
+
+    if (!isBoostedFlame) {
       const flameSize = between(12, 20, { floor: false, seed: time });
 
       // Glow behind the flame
       const glow = ctx.createRadialGradient(x, y + 4, 0, x, y + 4, flameSize);
       glow.addColorStop(0, withAlpha(NORMAL_FLAME_COLOR, 0.35));
-      glow.addColorStop(1, 'rgba(60, 140, 255, 0)');
+      glow.addColorStop(1, withAlpha(FLAME_END_COLOR, 0));
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(x, y + 4, flameSize, 0, Math.PI * 2);
@@ -364,23 +408,26 @@ function drawFlame(ctx: CanvasRenderingContext2D, spaceship: Spaceship, time: nu
       // Flickering flame
       ctx.fillStyle = NORMAL_FLAME_COLOR;
       ctx.beginPath();
-      ctx.moveTo(x - NORMAL_FLAME_WIDTH / 2, y);
+      ctx.moveTo(x - flameHalfWidth, y);
       ctx.lineTo(x, y + flameSize);
-      ctx.lineTo(x + NORMAL_FLAME_WIDTH / 2, y);
+      ctx.lineTo(x + flameHalfWidth, y);
       ctx.closePath();
       ctx.fill();
     } else {
+      const { boostedFlameMaxLength, boostedFlameFlicker } = abilityGlobalConstants[AbilityClass.CRUISER].q;
+      const flameBaseLength = boostedFlameMaxLength - boostedFlameFlicker;
+
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      const phase = hash(time);
+      const phase = hash(time + engineIndex);
       const thrust = between(0.55, 1, { floor: false, seed: time });
 
       // Glow behind the flame
       const glowRadius = 14 + 12 * thrust;
       const glow = ctx.createRadialGradient(x, y + 4, 0, x, y + 4, glowRadius);
-      glow.addColorStop(0, `rgba(140, 215, 255, ${0.35 + 0.25 * thrust})`);
-      glow.addColorStop(1, 'rgba(60, 140, 255, 0)');
+      glow.addColorStop(0, withAlpha(spaceshipGlobalConstants.engineBoost.flameColor, 0.35 + 0.25 * thrust));
+      glow.addColorStop(1, withAlpha(FLAME_END_COLOR, 0));
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(x, y + 4, glowRadius, 0, Math.PI * 2);
@@ -388,12 +435,12 @@ function drawFlame(ctx: CanvasRenderingContext2D, spaceship: Spaceship, time: nu
 
       // Flame
       const flicker = 0.85 + 0.15 * Math.sin(phase * 45) + 0.08 * Math.sin(phase * 93);
-      const length = (16 + 16 * thrust) * flicker;
-      const halfWidth = NORMAL_FLAME_WIDTH / 2 + 1.5 * thrust;
+      const length = (flameBaseLength + boostedFlameFlicker * thrust) * flicker;
+      const halfWidth = flameHalfWidth + 1.5 * thrust;
       const body = ctx.createLinearGradient(x, y, x, y + length);
-      body.addColorStop(0, 'rgba(235, 250, 255, 0.95)');
-      body.addColorStop(0.5, 'rgba(120, 200, 255, 0.7)');
-      body.addColorStop(1, 'rgba(60, 120, 255, 0)');
+      body.addColorStop(0, withAlpha(spaceshipGlobalConstants.engineBoost.flameCoreColor, 0.95));
+      body.addColorStop(0.5, withAlpha(spaceshipGlobalConstants.engineBoost.flameColor, 0.7));
+      body.addColorStop(1, withAlpha(FLAME_END_COLOR, 0));
       ctx.fillStyle = body;
       teardropPath(ctx, x, y, halfWidth, length);
       ctx.fill();
@@ -406,7 +453,7 @@ function drawFlame(ctx: CanvasRenderingContext2D, spaceship: Spaceship, time: nu
         const sx = x + between(-0.5, 0.5, { floor: false, seed: time + 1 }) * 10 * t;
         const sy = y + length * 0.5 + t * trail;
 
-        ctx.fillStyle = `rgba(190, 235, 255, ${(1 - t) * 0.75 * thrust})`;
+        ctx.fillStyle = withAlpha('#beebff', (1 - t) * 0.75 * thrust);
         ctx.beginPath();
         ctx.arc(sx, sy, 0.5 + 1.4 * (1 - t), 0, Math.PI * 2);
         ctx.fill();
@@ -439,10 +486,10 @@ function drawShield(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect:
 
   // Body
   const body = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius);
-  body.addColorStop(0, 'rgba(90, 200, 255, 0)');
-  body.addColorStop(0.7, `rgba(90, 200, 255, ${0.05 * alpha})`);
-  body.addColorStop(0.92, `rgba(120, 220, 255, ${0.25 * alpha})`);
-  body.addColorStop(1, `rgba(200, 245, 255, ${0.5 * alpha})`);
+  body.addColorStop(0, withAlpha('#5ac8ff', 0));
+  body.addColorStop(0.7, withAlpha('#5ac8ff', 0.05 * alpha));
+  body.addColorStop(0.92, withAlpha('#78dcff', 0.25 * alpha));
+  body.addColorStop(1, withAlpha('#c8f5ff', 0.5 * alpha));
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -469,7 +516,7 @@ function drawShield(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect:
 
       // Hexagons the sweep is passing over light up
       const glow = Math.max(0, Math.cos(Math.atan2(cy, cx) + spin - sweep)) ** 6;
-      ctx.strokeStyle = `rgba(170, 235, 255, ${(0.07 + 0.4 * glow) * alpha})`;
+      ctx.strokeStyle = withAlpha('#aaebff', (0.07 + 0.4 * glow) * alpha);
 
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
@@ -490,7 +537,7 @@ function drawShield(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect:
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.lineWidth = 2;
-  ctx.strokeStyle = `rgba(190, 240, 255, ${0.85 * alpha})`;
+  ctx.strokeStyle = withAlpha('#bef0ff', 0.85 * alpha);
   ctx.stroke();
 
   // Highlight on the upper left of the bubble
@@ -498,7 +545,229 @@ function drawShield(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect:
   ctx.arc(0, 0, radius * 0.88, -2.5, -1.8);
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 * alpha})`;
+  ctx.strokeStyle = withAlpha('#ffffff', 0.55 * alpha);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// =====================================================================================
+// Armor Overload: plating around the hull that heats up before it runs out
+// =====================================================================================
+
+const ARMOR_COLOR = '#c8d7e6';
+const ARMOR_HOT_COLOR = '#ff963c';
+const ARMOR_HIGHLIGHT_COLOR = '#ffffff';
+const ARMOR_APPEAR_TIME = 0.2;
+const ARMOR_OVERHEAT_FRACTION = 0.25; // the armor glows hot and flickers for this part of its duration, before it runs out
+const ARMOR_FLICKER_BASE_RATE = 30;
+const ARMOR_FLICKER_HEAT_RATE = 30;
+const ARMOR_FLICKER_ALPHA = 0.55;
+const ARMOR_SCALE = 1.22; // of the hull
+const ARMOR_BODY_ALPHA = 0.1;
+const ARMOR_GLOW_RADIUS = 1.9; // in hull radii
+const ARMOR_GLOW_INNER_ALPHA = 0.12;
+const ARMOR_GLOW_OUTER_ALPHA = 0.2;
+const ARMOR_PLATE_LENGTH = 9;
+const ARMOR_PLATE_GAP = 4;
+const ARMOR_PLATE_SPEED = 18;
+const ARMOR_PLATE_WIDTH = 2.5;
+const ARMOR_PLATE_ALPHA = 0.9;
+const ARMOR_RIM_WIDTH = 1;
+const ARMOR_RIM_ALPHA = 0.35;
+
+function drawArmorOverload(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect: SpaceshipEffect): void {
+  const timeLeft = effect.duration - effect.age;
+  const appear = easeOutBack(clamp01(effect.age / ARMOR_APPEAR_TIME));
+  const scale = ARMOR_SCALE * appear;
+  if (scale < 0.05) {
+    return;
+  }
+
+  const heat = 1 - clamp01(timeLeft / (effect.duration * ARMOR_OVERHEAT_FRACTION));
+  const flickerRate = ARMOR_FLICKER_BASE_RATE + ARMOR_FLICKER_HEAT_RATE * heat;
+  const alpha = heat > 0 && Math.sin(timeLeft * flickerRate) < 0 ? ARMOR_FLICKER_ALPHA : 1;
+  const color = mixColors(ARMOR_COLOR, ARMOR_HOT_COLOR, heat);
+  const { hull } = spaceship.shape;
+
+  ctx.save();
+  ctx.translate(spaceship.x, spaceship.y);
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Glow just outside the plating
+  const glowRadius = boundingRadius(hull) * ARMOR_GLOW_RADIUS * appear;
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(glowRadius, 1));
+  glow.addColorStop(0, withAlpha(color, 0));
+  glow.addColorStop(0.55, withAlpha(color, ARMOR_GLOW_INNER_ALPHA * alpha));
+  glow.addColorStop(0.8, withAlpha(color, ARMOR_GLOW_OUTER_ALPHA * alpha));
+  glow.addColorStop(1, withAlpha(color, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // The plating follows the shape of the hull
+  ctx.scale(scale, scale);
+  ctx.beginPath();
+  polygonPath(ctx, hull);
+  ctx.closePath();
+  ctx.fillStyle = withAlpha(color, ARMOR_BODY_ALPHA * alpha);
+  ctx.fill();
+
+  // Plates crawling along the edge
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = ARMOR_PLATE_WIDTH / scale;
+  ctx.setLineDash([ARMOR_PLATE_LENGTH / scale, ARMOR_PLATE_GAP / scale]);
+  ctx.lineDashOffset = -(effect.age * ARMOR_PLATE_SPEED) / scale;
+  ctx.strokeStyle = withAlpha(color, ARMOR_PLATE_ALPHA * alpha);
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.lineWidth = ARMOR_RIM_WIDTH / scale;
+  ctx.strokeStyle = withAlpha(ARMOR_HIGHLIGHT_COLOR, ARMOR_RIM_ALPHA * alpha);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// =====================================================================================
+// Overloaded engines: a red-hot flame, and a glow of heat on the hull
+// =====================================================================================
+
+const OVERLOAD_RAMP_IN_TIME = 0.15;
+const OVERLOAD_RAMP_OUT_TIME = 0.3;
+
+const OVERLOAD_FLAME_MIN_THRUST = 0.6;
+const OVERLOAD_FLAME_GLOW_BASE_RADIUS = 16;
+const OVERLOAD_FLAME_GLOW_THRUST_RADIUS = 14;
+const OVERLOAD_FLAME_GLOW_ALPHA = 0.45;
+const OVERLOAD_FLAME_BASE_LENGTH = 18;
+const OVERLOAD_FLAME_THRUST_LENGTH = 18;
+const OVERLOAD_FLAME_THRUST_WIDTH_GROWTH = 0.5; // of the regular flame width
+const OVERLOAD_FLAME_MIN_SIZE = 0.5; // of the full flame, when it ramps in and out
+const OVERLOAD_FLAME_FLICKER_RATE = 70;
+const OVERLOAD_FLAME_FAST_FLICKER_RATE = 131;
+const OVERLOAD_SPARK_COUNT = 7;
+const OVERLOAD_SPARK_SIDEWAYS_DISTANCE = 14;
+const OVERLOAD_SPARK_BASE_TRAIL = 50;
+const OVERLOAD_SPARK_THRUST_TRAIL = 30;
+
+const OVERLOAD_HEAT_PULSE_RATE = 18;
+const OVERLOAD_HEAT_GLOW_RADIUS = 1.5; // in hull radii
+const OVERLOAD_HEAT_GLOW_Y_OFFSET = 0.45; // in hull radii, towards the engines
+const OVERLOAD_HEAT_GLOW_BASE_ALPHA = 0.3;
+const OVERLOAD_HEAT_GLOW_PULSE_ALPHA = 0.2;
+const OVERLOAD_HEAT_OUTLINE_SCALE = 1.04;
+const OVERLOAD_HEAT_OUTLINE_WIDTH = 2;
+const OVERLOAD_HEAT_OUTLINE_BASE_ALPHA = 0.25;
+const OVERLOAD_HEAT_OUTLINE_PULSE_ALPHA = 0.35;
+
+const OVERLOAD_GLOW_COLOR = '#ff501e';
+const OVERLOAD_OUTLINE_COLOR = '#ff6e32';
+const OVERLOAD_SPARK_COLOR = '#ffbe5a';
+const OVERLOAD_FLAME_CORE_COLOR = '#fff5d2';
+const OVERLOAD_FLAME_MIDDLE_COLOR = '#ff8c32';
+const OVERLOAD_FLAME_TIP_COLOR = '#d22814';
+
+function getOverloadRamp(effect: SpaceshipEffect, rampInTime: number): number {
+  return clamp01(effect.age / rampInTime) * clamp01((effect.duration - effect.age) / OVERLOAD_RAMP_OUT_TIME);
+}
+
+/** Draws the flame of one engine, instead of its regular flame. The time is offset per engine so they do not flicker in sync. */
+function drawOverloadedFlame(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  time: number,
+  flameHalfWidth: number,
+  effect: SpaceshipEffect
+): void {
+  const ramp = getOverloadRamp(effect, OVERLOAD_RAMP_IN_TIME);
+  const size = OVERLOAD_FLAME_MIN_SIZE + (1 - OVERLOAD_FLAME_MIN_SIZE) * ramp;
+  const phase = hash(time);
+  const thrust = between(OVERLOAD_FLAME_MIN_THRUST, 1, { floor: false, seed: time });
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Glow behind the flame
+  const glowRadius = (OVERLOAD_FLAME_GLOW_BASE_RADIUS + OVERLOAD_FLAME_GLOW_THRUST_RADIUS * thrust) * size;
+  const glow = ctx.createRadialGradient(x, y + 4, 0, x, y + 4, glowRadius);
+  glow.addColorStop(0, withAlpha(OVERLOAD_GLOW_COLOR, OVERLOAD_FLAME_GLOW_ALPHA * ramp));
+  glow.addColorStop(1, withAlpha(OVERLOAD_GLOW_COLOR, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y + 4, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Violently flickering flame
+  const flicker =
+    0.8 +
+    0.2 * Math.sin(phase * OVERLOAD_FLAME_FLICKER_RATE) +
+    0.1 * Math.sin(phase * OVERLOAD_FLAME_FAST_FLICKER_RATE);
+  const length = (OVERLOAD_FLAME_BASE_LENGTH + OVERLOAD_FLAME_THRUST_LENGTH * thrust) * flicker * size;
+  const halfWidth = flameHalfWidth * (1 + OVERLOAD_FLAME_THRUST_WIDTH_GROWTH * thrust);
+  const body = ctx.createLinearGradient(x, y, x, y + length);
+  body.addColorStop(0, withAlpha(OVERLOAD_FLAME_CORE_COLOR, 0.95));
+  body.addColorStop(0.4, withAlpha(OVERLOAD_FLAME_MIDDLE_COLOR, 0.8));
+  body.addColorStop(1, withAlpha(OVERLOAD_FLAME_TIP_COLOR, 0));
+  ctx.fillStyle = body;
+  teardropPath(ctx, x, y, halfWidth, length);
+  ctx.fill();
+
+  // Sparks flying backwards and to the sides, fading out
+  const trail = OVERLOAD_SPARK_BASE_TRAIL + OVERLOAD_SPARK_THRUST_TRAIL * thrust;
+  for (let k = 0; k < OVERLOAD_SPARK_COUNT; k++) {
+    const t = (((phase * 1.8 + k / OVERLOAD_SPARK_COUNT) % 1) + 1) % 1;
+    const side = (hash(k * 12.9) - 0.5) * 2;
+    const sx = x + side * OVERLOAD_SPARK_SIDEWAYS_DISTANCE * t;
+    const sy = y + length * 0.4 + t * trail;
+
+    ctx.fillStyle = withAlpha(OVERLOAD_SPARK_COLOR, (1 - t) * 0.85 * ramp);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.6 + 1.6 * (1 - t), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+/** The hull itself glowing from the heat of the engines. */
+function drawEngineOverloadHeat(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect: SpaceshipEffect): void {
+  const fade = getOverloadRamp(effect, OVERLOAD_RAMP_IN_TIME);
+  const pulse = 0.5 + 0.5 * Math.sin(effect.age * OVERLOAD_HEAT_PULSE_RATE);
+  const { hull } = spaceship.shape;
+  const radius = boundingRadius(hull);
+
+  ctx.save();
+  ctx.translate(spaceship.x, spaceship.y);
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Heat gathering at the back of the ship
+  const glowY = radius * OVERLOAD_HEAT_GLOW_Y_OFFSET;
+  const glowRadius = radius * OVERLOAD_HEAT_GLOW_RADIUS;
+  const glow = ctx.createRadialGradient(0, glowY, 0, 0, glowY, glowRadius);
+  glow.addColorStop(
+    0,
+    withAlpha(OVERLOAD_GLOW_COLOR, (OVERLOAD_HEAT_GLOW_BASE_ALPHA + OVERLOAD_HEAT_GLOW_PULSE_ALPHA * pulse) * fade)
+  );
+  glow.addColorStop(1, withAlpha(OVERLOAD_GLOW_COLOR, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, glowY, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // The hull outline pulsing red
+  ctx.scale(OVERLOAD_HEAT_OUTLINE_SCALE, OVERLOAD_HEAT_OUTLINE_SCALE);
+  ctx.beginPath();
+  polygonPath(ctx, hull);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = OVERLOAD_HEAT_OUTLINE_WIDTH;
+  ctx.strokeStyle = withAlpha(
+    OVERLOAD_OUTLINE_COLOR,
+    (OVERLOAD_HEAT_OUTLINE_BASE_ALPHA + OVERLOAD_HEAT_OUTLINE_PULSE_ALPHA * pulse) * fade
+  );
   ctx.stroke();
 
   ctx.restore();

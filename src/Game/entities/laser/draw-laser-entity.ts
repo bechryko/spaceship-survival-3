@@ -1,12 +1,13 @@
 import { AbilityClass, abilityGlobalConstants } from 'spaceship-survival-3/Game/spaceships';
 import type { Laser } from './laser-entity';
+import { withAlpha } from 'spaceship-survival-3/Game/utils';
 
-const LASER_GLOW_COLOR = 'rgba(255, 60, 110, 0.55)';
-const LASER_GLOW_FADE_COLOR = 'rgba(255, 60, 110, 0)';
-const LASER_CORE_COLOR = 'rgba(255, 230, 235, 0.95)';
-const LASER_EMITTER_GLOW_COLOR = 'rgba(255, 220, 230, 0.9)';
+const LASER_GLOW_COLOR = withAlpha('#ff3c6e', 0.55);
+const LASER_GLOW_FADE_COLOR = withAlpha('#ff3c6e', 0);
+const LASER_CORE_COLOR = withAlpha('#ffe6eb', 0.95);
+const LASER_EMITTER_GLOW_COLOR = withAlpha('#ffdce6', 0.9);
 const LASER_EMITTER_GLOW_RADIUS_MULTIPLIER = 20;
-const LASER_FLARE_GLOW_COLOR = 'rgba(255, 240, 245, 0.95)';
+const LASER_FLARE_GLOW_COLOR = withAlpha('#fff0f5', 0.95);
 const LASER_FLARE_WIDTH_MULTIPLIER = 1.5;
 
 export function drawLaser(ctx: CanvasRenderingContext2D, laser: Laser): void {

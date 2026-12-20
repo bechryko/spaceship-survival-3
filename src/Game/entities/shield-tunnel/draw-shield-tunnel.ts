@@ -1,5 +1,5 @@
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
-import { clamp01, easeOutBack, hash } from 'spaceship-survival-3/Game/utils';
+import { clamp01, easeOutBack, hash, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { entityGlobalConstants } from '../entity-global-constants';
 import type { ShieldTunnel } from './shield-tunnel-entity';
 
@@ -51,11 +51,11 @@ export function drawShieldTunnel(ctx: CanvasRenderingContext2D, shieldTunnel: Sh
 
   // Body
   const body = ctx.createLinearGradient(0, top, 0, bottom);
-  body.addColorStop(0, `rgba(200, 245, 255, ${0.34 * alpha})`);
-  body.addColorStop(0.2, `rgba(120, 220, 255, ${0.12 * alpha})`);
-  body.addColorStop(0.5, `rgba(90, 200, 255, ${0.04 * alpha})`);
-  body.addColorStop(0.8, `rgba(120, 220, 255, ${0.12 * alpha})`);
-  body.addColorStop(1, `rgba(200, 245, 255, ${0.34 * alpha})`);
+  body.addColorStop(0, withAlpha('#c8f5ff', 0.34 * alpha));
+  body.addColorStop(0.2, withAlpha('#78dcff', 0.12 * alpha));
+  body.addColorStop(0.5, withAlpha('#5ac8ff', 0.04 * alpha));
+  body.addColorStop(0.8, withAlpha('#78dcff', 0.12 * alpha));
+  body.addColorStop(1, withAlpha('#c8f5ff', 0.34 * alpha));
   ctx.beginPath();
   tube();
   ctx.fillStyle = body;
@@ -77,7 +77,7 @@ export function drawShieldTunnel(ctx: CanvasRenderingContext2D, shieldTunnel: Sh
     const distance = cx - (cy - top) * SHIELD_TUNNEL_SWEEP_SLANT - sweepX; // sideways distance from the stripe
     const glow = Math.exp(-((distance / SHIELD_TUNNEL_SWEEP_WIDTH) ** 2));
 
-    ctx.strokeStyle = `rgba(170, 235, 255, ${(0.08 + 0.45 * glow) * alpha})`;
+    ctx.strokeStyle = withAlpha('#aaebff', (0.08 + 0.45 * glow) * alpha);
     hexagonPath(ctx, cx, cy, size);
     ctx.stroke();
   });
@@ -85,9 +85,9 @@ export function drawShieldTunnel(ctx: CanvasRenderingContext2D, shieldTunnel: Sh
   ctx.save();
   ctx.transform(1, 0, SHIELD_TUNNEL_SWEEP_SLANT, 1, -SHIELD_TUNNEL_SWEEP_SLANT * top, 0);
   const shine = ctx.createLinearGradient(sweepX - SHIELD_TUNNEL_SWEEP_WIDTH, 0, sweepX + SHIELD_TUNNEL_SWEEP_WIDTH, 0);
-  shine.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  shine.addColorStop(0.5, `rgba(235, 252, 255, ${0.34 * alpha})`);
-  shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  shine.addColorStop(0, withAlpha('#ffffff', 0));
+  shine.addColorStop(0.5, withAlpha('#ebfcff', 0.34 * alpha));
+  shine.addColorStop(1, withAlpha('#ffffff', 0));
   ctx.fillStyle = shine;
   ctx.fillRect(sweepX - SHIELD_TUNNEL_SWEEP_WIDTH, top, SHIELD_TUNNEL_SWEEP_WIDTH * 2, height);
   ctx.restore();
@@ -98,7 +98,7 @@ export function drawShieldTunnel(ctx: CanvasRenderingContext2D, shieldTunnel: Sh
   ctx.beginPath();
   tube();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = `rgba(190, 240, 255, ${0.85 * alpha})`;
+  ctx.strokeStyle = withAlpha('#bef0ff', 0.85 * alpha);
   ctx.stroke();
 
   ctx.beginPath();
@@ -106,7 +106,7 @@ export function drawShieldTunnel(ctx: CanvasRenderingContext2D, shieldTunnel: Sh
   ctx.lineTo(right - SHIELD_TUNNEL_CORNER_RADIUS, top + 4);
   ctx.lineWidth = 2;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = `rgba(255, 255, 255, ${0.4 * alpha})`;
+  ctx.strokeStyle = withAlpha('#ffffff', 0.4 * alpha);
   ctx.stroke();
 
   ctx.restore();
@@ -173,8 +173,8 @@ function drawShatter(ctx: CanvasRenderingContext2D, tunnel: ShieldTunnel, bounds
   // A flash where it was hit
   const flashRadius = 40 + 60 * t;
   const flash = ctx.createRadialGradient(shatter.x, shatter.y, 0, shatter.x, shatter.y, flashRadius);
-  flash.addColorStop(0, `rgba(230, 250, 255, ${0.9 * clamp01(1 - t * 2.5)})`);
-  flash.addColorStop(1, 'rgba(120, 220, 255, 0)');
+  flash.addColorStop(0, withAlpha('#e6faff', 0.9 * clamp01(1 - t * 2.5)));
+  flash.addColorStop(1, withAlpha('#78dcff', 0));
   ctx.fillStyle = flash;
   ctx.beginPath();
   ctx.arc(shatter.x, shatter.y, flashRadius, 0, Math.PI * 2);
@@ -195,10 +195,10 @@ function drawShatter(ctx: CanvasRenderingContext2D, tunnel: ShieldTunnel, bounds
     ctx.rotate((hash(index + 13) - 0.5) * 7 * t);
     ctx.scale(1 - 0.4 * t, 1 - 0.4 * t);
     hexagonPath(ctx, 0, 0, size * 0.92);
-    ctx.fillStyle = `rgba(120, 220, 255, ${0.14 * fade})`;
+    ctx.fillStyle = withAlpha('#78dcff', 0.14 * fade);
     ctx.fill();
     ctx.lineWidth = 1.3;
-    ctx.strokeStyle = `rgba(190, 240, 255, ${0.85 * fade})`;
+    ctx.strokeStyle = withAlpha('#bef0ff', 0.85 * fade);
     ctx.stroke();
     ctx.restore();
   });

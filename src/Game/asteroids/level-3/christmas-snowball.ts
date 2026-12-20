@@ -1,5 +1,5 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
-import { between, randomAngle } from 'spaceship-survival-3/Game/utils';
+import { between, randomAngle, withAlpha } from 'spaceship-survival-3/Game/utils';
 import type { Asteroid } from '../asteroid';
 import { iceAsteroidBlueprint } from '../asteroid-blueprints';
 import { asteroidGlobalConstants } from '../asteroid-global-constants';
@@ -53,9 +53,9 @@ export function onSnowballAsteroidDestroyed(asteroid: Asteroid, state: GameState
 const SNOWBALL_LIGHT_X = -0.32; // where the light spot is, relative to the ball's centre and radius
 const SNOWBALL_LIGHT_Y = -0.36;
 const SNOWBALL_OUTLINE_COLOR = 'hsl(214, 36%, 68%)';
-const SNOWBALL_HALO_COLOR = '190, 220, 255';
+const SNOWBALL_HALO_COLOR = '#bedcff';
 
-const SNOWBALL_GRAIN_COLOR = 'rgba(120, 150, 195, 0.22)';
+const SNOWBALL_GRAIN_COLOR = withAlpha('#7896c3', 0.22);
 const SNOWBALL_SPARKLE_SPEED = 2.2;
 
 export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid): void {
@@ -71,12 +71,12 @@ export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid):
   ctx.globalCompositeOperation = 'lighter';
   const haloRadius = r * asteroidGlobalConstants.christmasSnowball.haloRadiusMultiplier;
   const halo = ctx.createRadialGradient(x, y, 0, x, y, haloRadius);
-  halo.addColorStop(0, `rgba(${SNOWBALL_HALO_COLOR}, 0)`);
+  halo.addColorStop(0, withAlpha(SNOWBALL_HALO_COLOR, 0));
   halo.addColorStop(
     1 / asteroidGlobalConstants.christmasSnowball.haloRadiusMultiplier,
-    `rgba(${SNOWBALL_HALO_COLOR}, 0.22)`
+    withAlpha(SNOWBALL_HALO_COLOR, 0.22)
   );
-  halo.addColorStop(1, `rgba(${SNOWBALL_HALO_COLOR}, 0)`);
+  halo.addColorStop(1, withAlpha(SNOWBALL_HALO_COLOR, 0));
   ctx.fillStyle = halo;
   ctx.beginPath();
   ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
@@ -134,8 +134,8 @@ export function drawSnowball(ctx: CanvasRenderingContext2D, asteroid: Asteroid):
     ctx.globalCompositeOperation = 'lighter';
 
     const glow = ctx.createRadialGradient(x, y, 0, x, y, size * 1.6);
-    glow.addColorStop(0, `rgba(255, 255, 255, ${0.55 * twinkle})`);
-    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    glow.addColorStop(0, withAlpha('#ffffff', 0.55 * twinkle));
+    glow.addColorStop(1, withAlpha('#ffffff', 0));
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(x, y, size * 1.6, 0, Math.PI * 2);

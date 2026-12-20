@@ -27,7 +27,7 @@ export interface SpaceshipDefinition {
   isHighlighted?: boolean;
 }
 
-interface SpaceshipAbilityInfo {
+export interface SpaceshipAbilityInfo {
   type: SpaceshipAbilityType;
   keyName: keyof PlayerControlsSettings;
   name: string;
@@ -35,6 +35,7 @@ interface SpaceshipAbilityInfo {
   selectionHighlights?: string[];
   longDescription: string[];
   cooldown: number;
+  isHoldable?: boolean;
 }
 
 type SpaceshipPassiveAbilityInfo = Pick<
@@ -210,7 +211,49 @@ const SPACESHIP_DESCRIPTIONS: Record<
         ]
       }
     ],
-    suggestedSpecialAbilities: [SpecialAbilityId.SHIELD_GENERATOR, SpecialAbilityId.PARTICLE_ACCELERATOR],
+    suggestedSpecialAbilities: [
+      SpecialAbilityId.SHIELD_GENERATOR,
+      SpecialAbilityId.PARTICLE_ACCELERATOR,
+      SpecialAbilityId.CAPTURE_NET
+    ],
+    isHighlighted: true
+  },
+  [AbilityClass.CRUISER]: {
+    name: 'Cruiser',
+    description:
+      'A small, fast ship with a dangerous quest. Its engines are strong enough to outrun trouble, and its armor is there for when they are not.',
+    difficultyLevel: 4,
+    abilities: [
+      {
+        shortDescription:
+          'Turns on stronger engines that destroy asteroids behind the ship. At the moment of the activation a large explosion comes out of the engines, pushing back nearby asteroids.',
+        longDescription: [
+          'Turns on stronger engines that increase flame size and destroy asteroids behind the ship.',
+          'At the moment of the activation a large explosion comes out of the engines, pushing back nearby asteroids. Asteroids very close to the engine explosion are destroyed.'
+        ]
+      },
+      {
+        shortDescription: `Hold down to fly upwards. If released, the ship is falling with the same speed as regular asteroids. Reaching the top teleports the ship back to its initial level, and if ${abilityProfiles[AbilityClass.CRUISER].q.name} is active, releasing plasma projectiles, otherwise resetting ${abilityProfiles[AbilityClass.CRUISER].q.name}.`,
+        longDescription: [
+          "Hold down to fly upwards with the spaceship's movement speed. If released, the ship is falling with the same speed as regular asteroids until returned to its initial level.",
+          `If the ship reaches the highest level it can fly to, it is teleported back to its initial level. The teleport resets the cooldown of ${abilityProfiles[AbilityClass.CRUISER].q.name}, but puts ${abilityProfiles[AbilityClass.CRUISER].w.name} on a ${abilityGlobalConstants[AbilityClass.CRUISER].w.teleportCooldown} seconds cooldown.`,
+          `If ${abilityProfiles[AbilityClass.CRUISER].q.name} was active at the moment of the teleportation, ${abilityGlobalConstants[AbilityClass.CRUISER].w.plasmaDirections} plasma projectiles are released from there in evenly spread directions. They fly in a straight line and destroy every asteroid they go through, including Iron asteroids.`
+        ]
+      },
+      {
+        shortDescription: `For ${abilityGlobalConstants[AbilityClass.CRUISER].e.armorDuration} seconds the first asteroid that hits the ship is destroyed instead of the ship. If the armor is not used up, the engines overloaded and the ship loses most of its mobility.`,
+        longDescription: [
+          `Reinforces the hull for ${abilityGlobalConstants[AbilityClass.CRUISER].e.armorDuration} seconds. The first asteroid that hits the ship during this time is destroyed instead of the ship, and the armor is used up.`,
+          `If the armor is not used up in ${abilityGlobalConstants[AbilityClass.CRUISER].e.armorDuration} seconds, the engines overload for ${abilityGlobalConstants[AbilityClass.CRUISER].e.overloadDuration} seconds. During the overload ${abilityProfiles[AbilityClass.CRUISER].q.name} and ${abilityProfiles[AbilityClass.CRUISER].w.name} cannot be used, and the spaceship's movement speed is reduced by ${(1 - abilityGlobalConstants[AbilityClass.CRUISER].e.overloadSpeedMultiplier) * 100}%.`,
+          'The cooldown starts when the armor is used up or the overload ends.'
+        ]
+      }
+    ],
+    suggestedSpecialAbilities: [
+      SpecialAbilityId.SHIELD_GENERATOR,
+      SpecialAbilityId.PARTICLE_ACCELERATOR,
+      SpecialAbilityId.COIL_OVERCHARGE
+    ],
     isHighlighted: true
   }
 };
@@ -240,14 +283,15 @@ export const SPACESHIP_CATALOG: readonly SpaceshipDefinition[] = Object.entries(
         difficultyLevel,
         startingKnowledge: profile.startingKnowledge,
         passiveAbility,
-        abilities: (['q', 'w', 'e'] as const).map((key, idx) => ({
+        abilities: (['q', 'w', 'e'] as const).map<SpaceshipAbilityInfo>((key, idx) => ({
           type: profile[key].type,
           keyName: ('ability' + (idx + 1)) as keyof PlayerControlsSettings,
           name: profile[key].name,
           shortDescription: abilityDescriptions[idx].shortDescription,
           selectionHighlights: abilityDescriptions[idx].selectionHighlights,
           longDescription: abilityDescriptions[idx].longDescription,
-          cooldown: profile[key].cooldown
+          cooldown: profile[key].cooldown,
+          isHoldable: profile[key].isHoldable
         })),
         suggestedSpecialAbilities: [...suggestedSpecialAbilities].sort(orderSpecialAbilities),
         shape: spaceshipAbilityClassShipShapeMap[abilityClass],

@@ -1,3 +1,4 @@
+import { createCentralPush } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import {
   type BioJelly,
@@ -16,8 +17,11 @@ import {
   spawnEntity
 } from 'spaceship-survival-3/Game/entities';
 import { countCelluloseShields } from 'spaceship-survival-3/Game/entities/cellulose-shield/cellulose-shield-utils';
+import { explode } from 'spaceship-survival-3/Game/visual-effects';
 import type { Spaceship } from '../spaceship';
+import { holdableAbilityPreset } from '../spaceship-ability-presets';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
+import { findEffect, SpaceshipEffectType, startEffect } from '../spaceship-effects';
 import type { AbilityClassProfile } from './abilities';
 import { AbilityClass } from './ability-class';
 import { abilityGlobalConstants } from './ability-global-constants';
@@ -355,6 +359,48 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
       },
       isDisabled: (spaceship: Spaceship) =>
         spaceship.cargo.biomass < abilityGlobalConstants[AbilityClass.BIOGENESIS].e.biomassCost
+    }
+  },
+  [AbilityClass.CRUISER]: {
+    abilityClass: AbilityClass.CRUISER,
+    speedLevel: 5,
+    q: {
+      name: 'Engine Boost',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 10,
+      activeTime: abilityGlobalConstants[AbilityClass.CRUISER].q.boostDuration,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        const { boostDuration, explosionSize, explosionColor, explosionPower, explosionDestroyRadius } =
+          abilityGlobalConstants[AbilityClass.CRUISER].q;
+
+        startEffect(spaceship, SpaceshipEffectType.ENGINE_BOOST, boostDuration);
+
+        const y = spaceship.y + 16;
+        explode(state, spaceship.x, y, explosionSize, explosionColor);
+        createCentralPush(spaceship.x, y, state, explosionSize, explosionPower, 0.25, explosionDestroyRadius);
+      },
+      isDisabled: (spaceship: Spaceship) => Boolean(findEffect(spaceship, SpaceshipEffectType.OVERLOADED_ENGINES))
+    },
+    w: {
+      name: 'Cruising',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      ...holdableAbilityPreset,
+      triggeredCooldown: abilityGlobalConstants[AbilityClass.CRUISER].w.teleportCooldown,
+      callback: () => {},
+      isDisabled: (spaceship: Spaceship) => Boolean(findEffect(spaceship, SpaceshipEffectType.OVERLOADED_ENGINES))
+    },
+    e: {
+      name: 'Armor Overload',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 10,
+      activeTime: abilityGlobalConstants[AbilityClass.CRUISER].e.armorDuration,
+      callback: (spaceship: Spaceship) => {
+        startEffect(
+          spaceship,
+          SpaceshipEffectType.ARMOR_OVERLOAD,
+          abilityGlobalConstants[AbilityClass.CRUISER].e.armorDuration
+        );
+      }
     }
   }
 };

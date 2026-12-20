@@ -38,9 +38,9 @@ export function drawMinerDrone(ctx: CanvasRenderingContext2D, drone: MinerDrone)
   if (drone.isDrilling) {
     const length = 20 + 8 * Math.sin(drone.age * 45);
     const flame = ctx.createLinearGradient(0, r * 0.6, 0, r * 0.6 + length);
-    flame.addColorStop(0, 'rgba(255, 240, 180, 0.95)');
-    flame.addColorStop(0.5, 'rgba(255, 150, 40, 0.75)');
-    flame.addColorStop(1, 'rgba(255, 90, 0, 0)');
+    flame.addColorStop(0, withAlpha('#fff0b4', 0.95));
+    flame.addColorStop(0.5, withAlpha('#ff9628', 0.75));
+    flame.addColorStop(1, withAlpha('#ff5a00', 0));
     ctx.fillStyle = flame;
     ctx.beginPath();
     ctx.moveTo(-r * 0.4, r * 0.6);
@@ -58,7 +58,7 @@ export function drawMinerDrone(ctx: CanvasRenderingContext2D, drone: MinerDrone)
       const phase = (drone.age * 7 + hash(i)) % 1;
       const angle = -Math.PI / 2 + (hash(i * 2.3) - 0.5) * 2.2;
       const distance = r * (0.9 + 2.2 * phase);
-      ctx.fillStyle = i % 3 === 0 ? `rgba(255, 220, 140, ${1 - phase})` : `rgba(190, 160, 130, ${0.8 * (1 - phase)})`;
+      ctx.fillStyle = i % 3 === 0 ? withAlpha('#ffdc8c', 1 - phase) : withAlpha('#bea082', 0.8 * (1 - phase));
       ctx.beginPath();
       ctx.arc(Math.cos(angle) * distance, Math.sin(angle) * distance, 1 + 1.6 * (1 - phase), 0, Math.PI * 2);
       ctx.fill();
@@ -94,7 +94,7 @@ export function drawMinerDrone(ctx: CanvasRenderingContext2D, drone: MinerDrone)
   ctx.fillStyle = body;
   ctx.fill();
   ctx.lineWidth = 1.6;
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+  ctx.strokeStyle = withAlpha('#000000', 0.5);
   ctx.stroke();
 
   // A ring indicating if the drone is drilling or not
@@ -107,7 +107,7 @@ export function drawMinerDrone(ctx: CanvasRenderingContext2D, drone: MinerDrone)
   // The core, and the three beam nozzles on its front
   const core = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.4);
   core.addColorStop(0, drone.isCharged ? DRONE_CORE_COLOR_CHARGED : DRONE_CORE_COLOR_UNCHARGED);
-  core.addColorStop(1, 'rgba(185, 162, 255, 0)');
+  core.addColorStop(1, withAlpha('#b9a2ff', 0));
   ctx.fillStyle = core;
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);

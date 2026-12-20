@@ -24,6 +24,18 @@ export function lighten(hex: string, amount = 0.15): string {
   return `#${[r, g, b].map(channel => lightenChannel(channel).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Two colors mixed: 0 is the first color itself, 1 is the second color. Takes and gives hex colors. */
+export function mixColors(from: string, to: string, amount: number): string {
+  const [fromR, fromG, fromB] = hexToRgb(from);
+  const [toR, toG, toB] = hexToRgb(to);
+
+  const mixChannel = (fromValue: number, toValue: number) => Math.round(fromValue + (toValue - fromValue) * amount);
+
+  const channels = [mixChannel(fromR, toR), mixChannel(fromG, toG), mixChannel(fromB, toB)];
+
+  return `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
 export function hexToRgb(color: string): [number, number, number] {
   const value = parseInt(color.slice(1), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];

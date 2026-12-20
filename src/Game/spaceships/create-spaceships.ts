@@ -1,7 +1,7 @@
 import type { ControlsSettings, PlayerControlsSettings, Settings } from 'spaceship-survival-3/context';
 import { loadColor } from 'spaceship-survival-3/localstorage';
 import type { PlayerLoadoutConfig } from '../core';
-import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
+import { GAME_WIDTH } from '../game-size';
 import { between, boundingRadius, choose } from '../utils';
 import { AbilityClass, abilityProfiles, getAvailableSpecialAbilities } from './abilities';
 import type { Spaceship, SpaceshipAbility } from './spaceship';
@@ -10,17 +10,17 @@ import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
 import { SpecialAbilityId, specialAbilityProfiles } from './special-abilities';
 
 const speedLevelMap: Record<number, number> = {
-  1: 170,
-  2: 185,
-  3: 200,
-  4: 215,
-  5: 230
+  1: 160,
+  2: 175,
+  3: 190,
+  4: 205,
+  5: 220
 };
 
 const initialAbilityStats: Omit<SpaceshipAbility, 'key'> = {
   cooldownTimer: 0,
   activeTimer: 0,
-  reactivatable: false
+  isPressed: false
 };
 
 export function createSpaceships(
@@ -43,8 +43,9 @@ export function createSpaceships(
       index,
       alive: true,
       x,
-      y: GAME_HEIGHT - 70,
+      y: spaceshipGlobalConstants.defaultY,
       speed: speedLevelMap[abilityClassProfile.speedLevel],
+      velocity: 0,
       velocityHorizontal: 0,
       cargo: initCargo(abilityClass),
       effects: [],

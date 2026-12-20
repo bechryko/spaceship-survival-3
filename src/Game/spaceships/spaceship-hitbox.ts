@@ -25,6 +25,7 @@ export interface SpaceshipShape {
   /** Small glowing lights. */
   lights?: Polygon;
   extras?: SpaceshipShapeExtra[];
+  flameWidth: number;
   width: number;
 }
 
@@ -143,6 +144,12 @@ const BIOGENESIS_HULL_UNITS = createBiogenesisHull();
 const BIOGENESIS_SCALE = 1.05;
 
 // =====================================================================================
+// Cruiser
+// =====================================================================================
+
+const CRUISER_SCALE = 0.85;
+
+// =====================================================================================
 // Shape map
 // =====================================================================================
 
@@ -159,6 +166,7 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
       ],
       DESTROYER_SCALE
     ),
+    flameWidth: 9 * DESTROYER_SCALE,
     width: 22 * DESTROYER_SCALE
   },
   [AbilityClass.SCIENTIST]: {
@@ -242,6 +250,7 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
       ],
       SCIENTIST_SCALE
     ),
+    flameWidth: 7 * SCIENTIST_SCALE,
     width: 24 * SCIENTIST_SCALE
   },
   [AbilityClass.MINER]: {
@@ -382,6 +391,7 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
       ],
       MINER_SCALE
     ),
+    flameWidth: 10 * MINER_SCALE,
     width: 32 * MINER_SCALE
   },
   [AbilityClass.BIOGENESIS]: {
@@ -418,7 +428,94 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
       ],
       BIOGENESIS_SCALE
     ),
+    flameWidth: 8 * BIOGENESIS_SCALE,
     width: Math.max(...BIOGENESIS_HULL_UNITS.map(([x]) => x)) * BIOGENESIS_SCALE
+  },
+  [AbilityClass.CRUISER]: {
+    hull: scaleUp(
+      [
+        [0, -26], // nose
+        [7, -16],
+        [11, -6],
+        [17, 0], // right shoulder armor
+        [17, 12],
+        [12, 20],
+        [7, 18],
+        [6, 24], // right engine
+        [-6, 24], // left engine
+        [-7, 18],
+        [-12, 20],
+        [-17, 12],
+        [-17, 0], // left shoulder armor
+        [-11, -6],
+        [-7, -16]
+      ],
+      CRUISER_SCALE
+    ),
+    hitbox: scaleUp(
+      [
+        [0, -24.5],
+        [6.5, -15],
+        [10, -5.5],
+        [16, 0],
+        [16, 11.5],
+        [11.5, 19],
+        [6.5, 17],
+        [5.5, 22.5],
+        [-5.5, 22.5],
+        [-6.5, 17],
+        [-11.5, 19],
+        [-16, 11.5],
+        [-16, 0],
+        [-10, -5.5],
+        [-6.5, -15]
+      ],
+      CRUISER_SCALE
+    ),
+    engines: scaleUp(
+      [
+        [-3.5, 24],
+        [3.5, 24]
+      ],
+      CRUISER_SCALE
+    ),
+    cockpit: { cx: 0, cy: -8 * CRUISER_SCALE, rx: 3 * CRUISER_SCALE, ry: 5.5 * CRUISER_SCALE },
+    spine: scaleUp(
+      [
+        [0, -20],
+        [0, 18]
+      ],
+      CRUISER_SCALE
+    ),
+    panels: [
+      scaleUp(
+        [
+          [8, -4],
+          [15, 0],
+          [15, 11],
+          [9, 14]
+        ],
+        CRUISER_SCALE
+      ),
+      scaleUp(
+        [
+          [-8, -4],
+          [-15, 0],
+          [-15, 11],
+          [-9, 14]
+        ],
+        CRUISER_SCALE
+      )
+    ],
+    lights: scaleUp(
+      [
+        [13, 5],
+        [-13, 5]
+      ],
+      CRUISER_SCALE
+    ),
+    flameWidth: 4 * CRUISER_SCALE,
+    width: 17 * CRUISER_SCALE
   }
 };
 

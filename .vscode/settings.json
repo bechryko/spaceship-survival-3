@@ -38,10 +38,10 @@
     "keybinds",
     "loadouts",
     "pullable",
-    "reactivatable",
     "shockwaves",
     "singleplayer",
     "stargrazing",
+    "teleporting",
     "travelling",
     "viewbox"
   ],

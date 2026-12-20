@@ -43,7 +43,7 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
     summary: 'Makes the ship immune to asteroids for a short time.',
     shortDescription: `Creates an asteroid shield for ${specialAbilityGlobalConstants[SpecialAbilityId.SHIELD_GENERATOR].duration} seconds, so colliding with them destroys them.`,
     longDescription: [
-      `Creates a shield for ${specialAbilityGlobalConstants[SpecialAbilityId.SHIELD_GENERATOR].duration} seconds. Colliding with an asteroid with it destroys them instead of getting destroyed, but Iron asteroids cannot be destroyed with this, and colliding with them results in the spaceship's destruction.`,
+      `Creates a shield for ${specialAbilityGlobalConstants[SpecialAbilityId.SHIELD_GENERATOR].duration} seconds. Colliding with an asteroid with it destroys them instead of getting destroyed.`,
       `The hitbox of the spaceship doesn't change despite the visuals, so when an asteroid collides with only the shield nothing happens.`
     ]
   },

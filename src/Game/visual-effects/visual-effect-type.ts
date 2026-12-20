@@ -2,5 +2,7 @@ export enum VisualEffectType {
   EXPLOSION,
   SHOUT,
   RADIO_SIGNAL,
-  REBUILD
+  REBUILD,
+  ARMOR_BREAK,
+  TELEPORT
 }

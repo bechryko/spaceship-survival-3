@@ -1,6 +1,6 @@
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { GAME_HEIGHT } from 'spaceship-survival-3/Game/game-size';
-import { getSpaceshipPolygon } from 'spaceship-survival-3/Game/spaceships';
+import { getSpaceshipPolygon, ignoreSpaceship } from 'spaceship-survival-3/Game/spaceships';
 import { isPolygonTouchingCircle } from '../hit-tests';
 import type { ChristmasGift } from './christmas-gift-entity';
 
@@ -12,7 +12,7 @@ export function tickChristmasGift(gift: ChristmasGift, state: GameState, deltaTi
   gift.phase += deltaTime;
 
   for (const player of state.players) {
-    if (!player.alive) {
+    if (!player.alive || ignoreSpaceship(player)) {
       continue;
     }
 

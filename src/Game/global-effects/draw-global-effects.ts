@@ -22,10 +22,10 @@ const DIFFICULTY_NOTICE_FONT_SIZE = 30;
 const DIFFICULTY_NOTICE_PADDING_X = 32;
 const DIFFICULTY_NOTICE_PADDING_Y = 16;
 const DIFFICULTY_NOTICE_EDGE_MARGIN = 20;
-const DIFFICULTY_NOTICE_BACKGROUND_COLOR = 'rgba(18, 27, 45, 0.6)';
-const DIFFICULTY_NOTICE_BORDER_COLOR = 'rgba(255, 209, 102, 0.45)';
+const DIFFICULTY_NOTICE_BACKGROUND_COLOR = withAlpha('#121b2d', 0.6);
+const DIFFICULTY_NOTICE_BORDER_COLOR = withAlpha('#ffd166', 0.45);
 const DIFFICULTY_NOTICE_TEXT_COLOR = '#ffd166';
-const DIFFICULTY_NOTICE_GLOW_COLOR = 'rgba(255, 209, 102, 0.9)';
+const DIFFICULTY_NOTICE_GLOW_COLOR = withAlpha('#ffd166', 0.9);
 
 function drawDifficultyNotice(ctx: CanvasRenderingContext2D, state: DifficultyMilestoneState): void {
   const notice = state.current;

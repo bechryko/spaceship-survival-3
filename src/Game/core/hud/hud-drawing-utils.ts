@@ -1,14 +1,14 @@
-import { fillMultilineText } from 'spaceship-survival-3/Game/utils';
+import { fillMultilineText, withAlpha } from 'spaceship-survival-3/Game/utils';
 import { coreGlobalConstants } from '../core-global-constants';
 import { HUD_FONT_SIZE, HUD_TEXT_COLOR } from './hud-constants';
 
-export const HUD_SHADOW_COLOR = 'rgba(0, 0, 0, 0.35)';
+export const HUD_SHADOW_COLOR = withAlpha('#000000', 0.35);
 export const HUD_SHADOW_BLUR = 16;
 export const HUD_SHADOW_OFFSET_Y = 5;
-export const HUD_FILL_COLOR = 'rgba(14, 20, 44, 0.5)'; // keeps it readable over bright parts of the background
-export const HUD_GLASS_TOP_COLOR = 'rgba(255, 255, 255, 0.14)';
-export const HUD_GLASS_BOTTOM_COLOR = 'rgba(255, 255, 255, 0.04)';
-export const HUD_BORDER_COLOR = 'rgba(255, 255, 255, 0.2)';
+export const HUD_FILL_COLOR = withAlpha('#0e142c', 0.5); // keeps it readable over bright parts of the background
+export const HUD_GLASS_TOP_COLOR = withAlpha('#ffffff', 0.14);
+export const HUD_GLASS_BOTTOM_COLOR = withAlpha('#ffffff', 0.04);
+export const HUD_BORDER_COLOR = withAlpha('#ffffff', 0.2);
 
 export function setHUDFont(ctx: CanvasRenderingContext2D, weight: number, size: number): void {
   const font = `${weight} ${size}px ${coreGlobalConstants.hud.fontFamily}`;
@@ -26,10 +26,10 @@ const HUD_SLOT_LABEL_WEIGHT = 500;
 const HUD_SLOT_LABEL_SIZE = 8;
 const HUD_SLOT_LABEL_MARGIN = 8;
 const HUD_SLOT_LABEL_LINE_HEIGHT = 9;
-const HUD_SLOT_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.1)';
-const HUD_SLOT_BORDER_COLOR = 'rgba(207, 227, 255, 0.8)';
+const HUD_SLOT_BACKGROUND_COLOR = withAlpha('#ffffff', 0.1);
+const HUD_SLOT_BORDER_COLOR = withAlpha('#cfe3ff', 0.8);
 const HUD_SLOT_TEXT_COLOR = '#e8f1f2';
-const HUD_SLOT_LABEL_COLOR = 'rgba(232, 241, 242, 0.7)';
+const HUD_SLOT_LABEL_COLOR = withAlpha('#e8f1f2', 0.7);
 
 export function drawKeySlot(
   ctx: CanvasRenderingContext2D,
@@ -71,14 +71,14 @@ export function drawKeySlot(
 // ---------- The indicators next to the abilities: knowledge and cargo ----------
 const INDICATOR_PADDING = 9;
 const INDICATOR_BORDER_RADIUS = 10;
-const INDICATOR_BACKGROUND_COLOR = 'rgba(255, 255, 255, 0.06)';
-const INDICATOR_BORDER_COLOR = 'rgba(255, 255, 255, 0.12)';
+const INDICATOR_BACKGROUND_COLOR = withAlpha('#ffffff', 0.06);
+const INDICATOR_BORDER_COLOR = withAlpha('#ffffff', 0.12);
 export const INDICATOR_ICON_WIDTH = 22;
 const INDICATOR_ICON_TEXT_GAP = 6;
 const INDICATOR_TEXT_WEIGHT = 700;
 const INDICATOR_TEXT_SIZE = 13;
 const INDICATOR_TEXT_COLOR = '#e8f1f2';
-const INDICATOR_EMPTY_TEXT_COLOR = 'rgba(232, 241, 242, 0.45)'; // when there is nothing (0)
+const INDICATOR_EMPTY_TEXT_COLOR = withAlpha('#e8f1f2', 0.45); // when there is nothing (0)
 const INDICATOR_EMPTY_ICON_ALPHA = 0.5;
 
 const OPTIONAL_INDICATORS_BORDER_RADIUS = 16;

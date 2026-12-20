@@ -1,7 +1,8 @@
 import type { Asteroid } from '../asteroid';
+import { withAlpha } from 'spaceship-survival-3/Game/utils';
 
 const WIRE_COLOR = '#1b3a2b';
-const WIRE_HIGHLIGHT_COLOR = 'rgba(160, 220, 180, 0.35)';
+const WIRE_HIGHLIGHT_COLOR = withAlpha('#a0dcb4', 0.35);
 const WIRE_WIDTH = 0.022;
 const PIN_RADIUS = 0.028;
 
@@ -9,7 +10,7 @@ const SOCKET_COLOR = '#14221a';
 const SOCKET_LENGTH = 0.04;
 const SOCKET_WIDTH = 0.032;
 const BULB_RADIUS = 0.055;
-const BULB_UNLIT_COLOR = 'rgba(15, 18, 30, 0.85)';
+const BULB_UNLIT_COLOR = withAlpha('#0f121e', 0.85);
 const BULB_HALO_RADIUS_MULTIPLIER = 4.2;
 const BULB_BLINK_SPEED = 2.6;
 
@@ -114,7 +115,7 @@ function drawChristmasLightBulb(
   const haloRadius = BULB_RADIUS * BULB_HALO_RADIUS_MULTIPLIER;
   const halo = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, haloRadius);
   halo.addColorStop(0, color);
-  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  halo.addColorStop(1, withAlpha('#000000', 0));
   ctx.globalAlpha = 0.5 * lit;
   ctx.fillStyle = halo;
   ctx.beginPath();
@@ -137,7 +138,7 @@ function drawChristmasLightBulb(
   ctx.restore();
 
   // A small shine on it
-  ctx.fillStyle = `rgba(255, 255, 255, ${0.15 + 0.5 * lit})`;
+  ctx.fillStyle = withAlpha('#ffffff', 0.15 + 0.5 * lit);
   ctx.beginPath();
   ctx.ellipse(
     centerX - directionY * BULB_RADIUS * 0.3 - directionX * BULB_RADIUS * 0.15,

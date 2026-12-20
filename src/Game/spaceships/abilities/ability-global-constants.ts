@@ -69,5 +69,25 @@ export const abilityGlobalConstants = {
     e: {
       biomassCost: 40
     }
+  },
+  [AbilityClass.CRUISER]: {
+    q: {
+      boostDuration: 4,
+      boostedFlameMaxLength: 100,
+      boostedFlameFlicker: 20,
+      explosionSize: 120,
+      explosionColor: '#78c8ff',
+      explosionPower: 300,
+      explosionDestroyRadius: 45
+    },
+    w: {
+      teleportCooldown: 2.5,
+      plasmaDirections: 12
+    },
+    e: {
+      armorDuration: 1.5,
+      overloadDuration: 5,
+      overloadSpeedMultiplier: 0.25
+    }
   }
 } as const;

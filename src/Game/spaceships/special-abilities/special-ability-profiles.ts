@@ -40,17 +40,12 @@ import {
   VisualEffectType
 } from 'spaceship-survival-3/Game/visual-effects';
 import { Spaceship } from '../spaceship';
+import { passiveAbilityPreset } from '../spaceship-ability-presets';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
 import { SpecialAbilityProfile } from './special-abilities';
 import { specialAbilityGlobalConstants } from './special-ability-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
-
-const passiveAbility = {
-  type: SpaceshipAbilityType.EQUIPMENT,
-  cooldown: 0,
-  callback: () => {}
-};
 
 const ROCKET_SUPPORT_MARGIN_X = 0.05;
 const SHIELD_TUNNEL_X_MARGIN = 35;
@@ -287,7 +282,7 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
   },
   [SpecialAbilityId.COIL_OVERCHARGE]: {
     name: 'Coil Overcharge',
-    ...passiveAbility
+    ...passiveAbilityPreset
   },
   [SpecialAbilityId.CAPTURE_NET]: {
     name: 'Capture Net',
