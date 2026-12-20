@@ -62,5 +62,13 @@ export const entityGlobalConstants = {
     puffStartRadius: 6,
     puffEndRadius: 50,
     spaceshipNoseOffset: 28
+  },
+  captureNet: {
+    duration: 5,
+    y: 70,
+    bandHeight: 30,
+    sag: 8,
+    releaseTime: 0.4,
+    impactDuration: 0.45
   }
 } as const;

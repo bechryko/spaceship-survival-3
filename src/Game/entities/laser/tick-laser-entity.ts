@@ -18,7 +18,7 @@ interface LaserBeam {
 
 const LASER_EXPLOSION_RADIUS_MULTIPLIER = 1.1;
 const LASER_TOP_ASTEROID_INSET = 5;
-const LASER_PUSH_FORCE = 120;
+const LASER_PUSH_FORCE = 40;
 
 export function tickLaser(laser: Laser, deltaTime: number, state: GameState): void {
   if (!laser.owner.alive) {

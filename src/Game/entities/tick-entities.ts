@@ -4,6 +4,7 @@ import { EntityType } from './entity-type';
 import { tickAsteroidScanner } from './asteroid-scanner/tick-asteroid-scanner-entity';
 import { tickBioJelly } from './bio-jelly/tick-bio-jelly-entity';
 import { tickBomb } from './bomb/tick-bomb-entity';
+import { tickCaptureNet } from './capture-net/tick-capture-net-entity';
 import { tickCelluloseShield } from './cellulose-shield/tick-cellulose-shield-entity';
 import { tickChemicalCloud } from './chemical-cloud/tick-chemical-cloud-entity';
 import { tickChristmasGift } from './christmas-gift/tick-christmas-gift-entity';
@@ -73,6 +74,9 @@ export function tickEntities(state: GameState, deltaTime: number): void {
         break;
       case EntityType.CHEMICAL_CLOUD:
         tickChemicalCloud(entity, state, deltaTime);
+        break;
+      case EntityType.CAPTURE_NET:
+        tickCaptureNet(entity, state, deltaTime);
         break;
 
       // Christmas event

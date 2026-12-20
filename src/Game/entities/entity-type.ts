@@ -15,6 +15,7 @@ export enum EntityType {
   BIO_JELLY,
   OVERCHARGE,
   CHEMICAL_CLOUD,
+  CAPTURE_NET,
 
   // Christmas event
   CHRISTMAS_GIFT

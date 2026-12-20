@@ -1,6 +1,7 @@
 import type { AsteroidScanner } from './asteroid-scanner/asteroid-scanner-entity';
 import type { BioJelly } from './bio-jelly/bio-jelly-entity';
 import type { Bomb } from './bomb/bomb-entity';
+import type { CaptureNet } from './capture-net/capture-net-entity';
 import type { CelluloseShield } from './cellulose-shield/cellulose-shield-entity';
 import type { ChemicalCloud } from './chemical-cloud/chemical-cloud-entity';
 import type { ChristmasGift } from './christmas-gift/christmas-gift-entity';
@@ -33,6 +34,7 @@ export type Entity =
   | BioJelly
   | Overcharge
   | ChemicalCloud
+  | CaptureNet
 
   // Christmas event
   | ChristmasGift;

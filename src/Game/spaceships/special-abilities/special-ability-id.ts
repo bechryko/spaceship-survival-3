@@ -8,6 +8,7 @@ export enum SpecialAbilityId {
   ASTEROID_SCANNER = 'asteroidScanner',
   PARTICLE_ACCELERATOR = 'particleAccelerator',
   COIL_OVERCHARGE = 'coilOvercharge',
+  CAPTURE_NET = 'captureNet',
 
   // Christmas gift abilities
   SNOWSTORM = 'gift:snowstorm',

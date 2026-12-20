@@ -9,7 +9,9 @@ import { GameState } from 'spaceship-survival-3/Game/core';
 import {
   AsteroidScanner,
   Bomb,
+  CaptureNet,
   detonateBomb,
+  entityGlobalConstants,
   EntityType,
   MinerDrone,
   ParticleBeam,
@@ -249,6 +251,24 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
   [SpecialAbilityId.COIL_OVERCHARGE]: {
     name: 'Coil Overcharge',
     ...passiveAbility
+  },
+  [SpecialAbilityId.CAPTURE_NET]: {
+    name: 'Capture Net',
+    type: SpaceshipAbilityType.EQUIPMENT,
+    cooldown: 12,
+    activeTime: entityGlobalConstants.captureNet.duration,
+    callback: (_: Spaceship, state: GameState) => {
+      spawnEntity<CaptureNet>(
+        {
+          type: EntityType.CAPTURE_NET,
+          age: 0,
+          held: [],
+          impacts: [],
+          released: false
+        },
+        state
+      );
+    }
   },
 
   // Christmas gifts

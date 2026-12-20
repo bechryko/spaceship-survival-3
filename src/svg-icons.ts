@@ -81,6 +81,8 @@ export const svgIconShapes: Record<string, IconShape[]> = {
     )
   ],
 
+  specialAbilityCaptureNet: [path('m3 3h18 v18 h-18 zm6 0 v18m6 -18 v18m-12 -12 h18m-18 6 h18')],
+
   christmasGiftSnowstorm: [
     { kind: 'circle', cx: 21, cy: 6, r: 1 },
     { kind: 'circle', cx: 21, cy: 18, r: 1 },

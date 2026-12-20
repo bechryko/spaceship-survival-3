@@ -44,5 +44,6 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
   ],
   ['special-ability_' + SpecialAbilityId.COIL_OVERCHARGE]: [
     "Because Coil Overcharge's charging speed depends on the spaceship's speed, it is suggested to use it on ships with high engine power or a loadout that prefers moving a lot."
-  ]
+  ],
+  ['special-ability_' + SpecialAbilityId.CAPTURE_NET]: []
 };

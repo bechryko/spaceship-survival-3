@@ -111,10 +111,18 @@ const SPECIAL_ABILITY_DESCRIPTIONS: Partial<
       'Movement charges the spaceship, higher speed charges it more. An engine power 3 spaceship charges it with roughly 6 seconds of continuous movement.',
       "If the charge is full, a lightning strikes to the nearest asteroid above the spaceship, destroying it, except if it's an Iron asteroid."
     ]
+  },
+  [SpecialAbilityId.CAPTURE_NET]: {
+    activation: 'active',
+    summary: 'Captures all incoming asteroids at the top of the screen.',
+    shortDescription: `Creates a net for ${entityGlobalConstants.captureNet.duration} seconds on the top of the screen that captures all incoming asteroids. At the end of the duration, all of them are released with their previous movement speed.`,
+    longDescription: [
+      `Creates a metal net for ${entityGlobalConstants.captureNet.duration} seconds on the top of the screen that captures all incoming asteroids. At the end of the duration, all of them are released with their previous movement speed restored.`
+    ]
   }
 };
 
-const SPECIAL_ABILITY_ORDER: SpecialAbilityId[] = [
+export const SPECIAL_ABILITY_ORDER: SpecialAbilityId[] = [
   SpecialAbilityId.BOMB,
   SpecialAbilityId.SHIELD_GENERATOR,
   SpecialAbilityId.ROCKET_SUPPORT,
@@ -123,7 +131,8 @@ const SPECIAL_ABILITY_ORDER: SpecialAbilityId[] = [
   SpecialAbilityId.REBUILD,
   SpecialAbilityId.SHIELD_TUNNEL,
   SpecialAbilityId.PARTICLE_ACCELERATOR,
-  SpecialAbilityId.COIL_OVERCHARGE
+  SpecialAbilityId.COIL_OVERCHARGE,
+  SpecialAbilityId.CAPTURE_NET
 ];
 
 export const SPECIAL_ABILITY_CATALOG: readonly SpecialAbilityDefinition[] = SPECIAL_ABILITY_ORDER.map(key => {

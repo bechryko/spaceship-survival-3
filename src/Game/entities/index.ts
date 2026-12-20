@@ -8,6 +8,7 @@ export * from './tick-entities';
 export * from './asteroid-scanner/asteroid-scanner-entity.d';
 export * from './bio-jelly/bio-jelly-entity.d';
 export * from './bomb/bomb-entity.d';
+export * from './capture-net/capture-net-entity.d';
 export * from './cellulose-shield/cellulose-shield-entity.d';
 export * from './chemical-cloud/chemical-cloud-entity.d';
 export * from './christmas-gift/christmas-gift-entity.d';

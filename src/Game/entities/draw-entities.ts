@@ -4,6 +4,7 @@ import { EntityType } from './entity-type';
 import { drawAsteroidScanner } from './asteroid-scanner/draw-asteroid-scanner-entity';
 import { drawBioJelly } from './bio-jelly/draw-bio-jelly-entity';
 import { drawBomb } from './bomb/draw-bomb-entity';
+import { drawCaptureNet } from './capture-net/draw-capture-net-entity';
 import { drawCelluloseShield } from './cellulose-shield/draw-cellulose-shield-entity';
 import { drawChemicalCloud } from './chemical-cloud/draw-chemical-cloud-entity';
 import { drawChristmasGift } from './christmas-gift/draw-christmas-gift-entity';
@@ -40,6 +41,7 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
   [EntityType.SHIELD_TUNNEL]: 2,
   [EntityType.BIO_JELLY]: 2,
   [EntityType.CHEMICAL_CLOUD]: 2,
+  [EntityType.CAPTURE_NET]: 2,
   [EntityType.CHRISTMAS_GIFT]: 2,
 
   // Layer 3: Explosions
@@ -102,6 +104,9 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
           break;
         case EntityType.CHEMICAL_CLOUD:
           drawChemicalCloud(ctx, entity);
+          break;
+        case EntityType.CAPTURE_NET:
+          drawCaptureNet(ctx, entity);
           break;
 
         // Christmas event

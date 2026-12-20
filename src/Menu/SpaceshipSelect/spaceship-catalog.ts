@@ -11,6 +11,7 @@ import {
   spaceshipAbilityClassShipShapeMap,
   spaceshipGlobalConstants
 } from 'spaceship-survival-3/Game/spaceships';
+import { SPECIAL_ABILITY_ORDER } from '../SpecialAbilitySelect/special-ability-catalog';
 
 export interface SpaceshipDefinition {
   id: AbilityClass;
@@ -54,7 +55,7 @@ const SPACESHIP_DESCRIPTIONS: Record<
     difficultyLevel: number;
     passiveAbility?: SpaceshipPassiveAbilityInfo;
     abilities: SpaceshipAbilityDescription[];
-    suggestedSpecialAbilities: string[];
+    suggestedSpecialAbilities: SpecialAbilityId[];
     isHighlighted?: boolean;
   }
 > = {
@@ -162,7 +163,7 @@ const SPACESHIP_DESCRIPTIONS: Record<
         ]
       }
     ],
-    suggestedSpecialAbilities: [],
+    suggestedSpecialAbilities: [SpecialAbilityId.CAPTURE_NET],
     isHighlighted: true
   },
   [AbilityClass.BIOGENESIS]: {
@@ -248,7 +249,7 @@ export const SPACESHIP_CATALOG: readonly SpaceshipDefinition[] = Object.entries(
           longDescription: abilityDescriptions[idx].longDescription,
           cooldown: profile[key].cooldown
         })),
-        suggestedSpecialAbilities,
+        suggestedSpecialAbilities: [...suggestedSpecialAbilities].sort(orderSpecialAbilities),
         shape: spaceshipAbilityClassShipShapeMap[abilityClass],
         isHighlighted
       };
@@ -261,4 +262,10 @@ export const SPACESHIP_GRID_ROWS = 2;
 
 export function getSpaceshipDefinition(id?: string | null): SpaceshipDefinition {
   return SPACESHIP_CATALOG.find(spaceship => spaceship.id === id) ?? SPACESHIP_CATALOG[0];
+}
+
+function orderSpecialAbilities(s1: SpecialAbilityId, s2: SpecialAbilityId): number {
+  const i1 = SPECIAL_ABILITY_ORDER.indexOf(s1);
+  const i2 = SPECIAL_ABILITY_ORDER.indexOf(s2);
+  return i1 - i2;
 }

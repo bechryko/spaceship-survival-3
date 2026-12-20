@@ -10,6 +10,7 @@ export const specialAbilityIconMap: Record<SpecialAbilityId, string> = {
   [SpecialAbilityId.ASTEROID_SCANNER]: 'specialAbilityAsteroidScanner',
   [SpecialAbilityId.PARTICLE_ACCELERATOR]: 'specialAbilityParticleAccelerator',
   [SpecialAbilityId.COIL_OVERCHARGE]: 'specialAbilityCoilOvercharge',
+  [SpecialAbilityId.CAPTURE_NET]: 'specialAbilityCaptureNet',
   // Christmas gifts
   [SpecialAbilityId.SNOWSTORM]: 'christmasGiftSnowstorm',
   [SpecialAbilityId.DEFROST_ROCKET]: 'christmasGiftDefrostRocket',
