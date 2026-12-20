@@ -1,4 +1,5 @@
 export enum VisualEffectType {
   EXPLOSION,
-  SHOUT
+  SHOUT,
+  RADIO_SIGNAL
 }

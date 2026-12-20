@@ -33,6 +33,7 @@ import {
 } from 'spaceship-survival-3/Game/utils';
 import {
   createVisualEffect,
+  type RadioSignal,
   type Shout,
   visualEffectGlobalConstants,
   VisualEffectType
@@ -156,6 +157,17 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
           state
         );
       }
+
+      const owner = spaceship.alive ? spaceship : spaceship.host!;
+
+      createVisualEffect<RadioSignal>(
+        {
+          type: VisualEffectType.RADIO_SIGNAL,
+          duration: visualEffectGlobalConstants.radioSignal.duration,
+          owner
+        },
+        state
+      );
 
       for (const player of state.players) {
         if (player === spaceship || player.abilities.special !== SpecialAbilityId.ROCKET_SUPPORT) {
