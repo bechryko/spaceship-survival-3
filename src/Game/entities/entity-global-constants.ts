@@ -4,9 +4,6 @@ export const entityGlobalConstants = {
       destroyChance: 0.5
     }
   },
-  explosion: {
-    duration: 0.6
-  },
   bomb: {
     speed: 65
   },

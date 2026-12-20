@@ -10,8 +10,8 @@ import {
 } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { chance } from 'spaceship-survival-3/Game/utils';
+import { explode } from 'spaceship-survival-3/Game/visual-effects';
 import { entityGlobalConstants } from '../entity-global-constants';
-import { explode } from '../explosion/explode';
 import { findFirstContact } from '../hit-tests';
 import { RocketVariant, type Rocket } from './rocket-entity';
 

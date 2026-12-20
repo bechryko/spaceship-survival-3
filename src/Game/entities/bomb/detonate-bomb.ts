@@ -1,6 +1,6 @@
 import { createCentralPush } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
-import { explode } from '../explosion/explode';
+import { explode } from 'spaceship-survival-3/Game/visual-effects';
 import type { Bomb } from './bomb-entity';
 
 const BOMB_BLAST_RADIUS = 150;

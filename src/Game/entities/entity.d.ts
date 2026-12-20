@@ -5,7 +5,6 @@ import type { CaptureNet } from './capture-net/capture-net-entity';
 import type { CelluloseShield } from './cellulose-shield/cellulose-shield-entity';
 import type { ChemicalCloud } from './chemical-cloud/chemical-cloud-entity';
 import type { ChristmasGift } from './christmas-gift/christmas-gift-entity';
-import type { Explosion } from './explosion/explosion-entity';
 import type { Laser } from './laser/laser-entity';
 import type { MinerDrone } from './miner-drone/miner-drone-entity';
 import type { Overcharge } from './overcharge/overcharge-entity';
@@ -20,7 +19,6 @@ import type { Shockwave } from './shockwave/shockwave-entity';
 export type Entity =
   | Rocket
   | Laser
-  | Explosion
   | Bomb
   | ScienceProbe
   | Shockwave

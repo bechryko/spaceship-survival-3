@@ -1,12 +1,13 @@
-import { EntityType } from '../entity-type';
+import { VisualEffectType } from '../visual-effect-type';
 
 export interface Explosion {
-  type: EntityType.EXPLOSION;
+  type: VisualEffectType.EXPLOSION;
   active: boolean;
+  age: number;
+  duration: number;
   x: number;
   y: number;
   r: number;
-  age: number;
   sparks: Spark[];
   color?: string;
 }

@@ -8,7 +8,6 @@ import { drawCaptureNet } from './capture-net/draw-capture-net-entity';
 import { drawCelluloseShield } from './cellulose-shield/draw-cellulose-shield-entity';
 import { drawChemicalCloud } from './chemical-cloud/draw-chemical-cloud-entity';
 import { drawChristmasGift } from './christmas-gift/draw-christmas-gift-entity';
-import { drawExplosion } from './explosion/draw-explosion-entity';
 import { drawLaser } from './laser/draw-laser-entity';
 import { drawMinerDrone } from './miner-drone/draw-miner-drone-entity';
 import { drawOvercharge } from './overcharge/draw-overcharge-entity';
@@ -42,10 +41,7 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
   [EntityType.BIO_JELLY]: 2,
   [EntityType.CHEMICAL_CLOUD]: 2,
   [EntityType.CAPTURE_NET]: 2,
-  [EntityType.CHRISTMAS_GIFT]: 2,
-
-  // Layer 3: Explosions
-  [EntityType.EXPLOSION]: 3
+  [EntityType.CHRISTMAS_GIFT]: 2
 };
 const LAYER_COUNT = Math.max(...Object.values(ENTITY_LAYER_LOOKUP)) + 1;
 
@@ -62,9 +58,6 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
           break;
         case EntityType.LASER:
           drawLaser(ctx, entity);
-          break;
-        case EntityType.EXPLOSION:
-          drawExplosion(ctx, entity);
           break;
         case EntityType.BOMB:
           drawBomb(ctx, entity);

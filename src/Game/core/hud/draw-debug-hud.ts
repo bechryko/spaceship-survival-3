@@ -17,6 +17,9 @@ const FPS_LOW_COLOR = '#ff8f8f';
 const FPS_FONT_SIZE = 14;
 const FPS_LOW_THRESHOLD = 30;
 
+const DIVIDER = '';
+const INDENT = ' '.repeat(3) + '- ';
+
 export function drawFps(ctx: CanvasRenderingContext2D, counter: FpsCounter, isGameSlowed: boolean): void {
   if (counter.fps === 0) {
     return;
@@ -61,35 +64,34 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
 
   const smallStarCount = countIf(state.visual.stars, s => s.size <= backgroundGlobalConstants.stars.smallStarMaxSize);
 
-  const indent = ' '.repeat(3) + '- ';
   const level1AsteroidLines = [
     `Level 1 asteroids (${Math.round(level1AsteroidChance * 100)}% chance):`,
     ...level1.map(blueprint => {
       const sizeIncrease = calculateSizeIncrease(blueprint, state);
-      return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
+      return `${INDENT}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
     })
   ];
   const level2AsteroidLines = [
     `Level 2 asteroids (${Math.round(level2AsteroidChance * 100)}% chance):`,
     ...level2.map(blueprint => {
       const sizeIncrease = calculateSizeIncrease(blueprint, state);
-      return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
+      return `${INDENT}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
     })
   ];
   const level3AsteroidLines = [
     `Level 3 asteroids (${Math.round(level3AsteroidChance * 100)}% chance):`,
     ...(level3?.map(blueprint => {
       const sizeIncrease = calculateSizeIncrease(blueprint, state);
-      return `${indent}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
+      return `${INDENT}${blueprint.type} (${blueprint.minSize + sizeIncrease.minSizeIncrease} - ${blueprint.maxSize + sizeIncrease.maxSizeIncrease})`;
     }) ?? [])
   ];
 
-  const divider = '';
   const leftDebugStatisticsLines = [
     `Asteroids: ${state.asteroids.length} (${countIf(state.asteroids, a => a.active)} active)`,
     `Entities: ${state.entities.length} (${countIf(state.entities, e => e.active)} active)`,
+    `Visual effects: ${state.visualEffects.length} (${countIf(state.visualEffects, ve => ve.active)} active)`,
     `Stars: ${state.visual.stars.length} (${smallStarCount} small, ${state.visual.stars.length - smallStarCount} large)`,
-    divider,
+    DIVIDER,
     `Asteroid spawn timer: ${state.asteroidSpawning.timer.elapsed.toFixed(1)}s / ${state.asteroidSpawning.timer.spawnTime.toFixed(3)}s`,
     ...(level1AsteroidLines.length > 1 ? level1AsteroidLines : []),
     ...(level2AsteroidLines.length > 1 ? level2AsteroidLines : []),
@@ -105,17 +107,21 @@ function drawLeftDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState
 }
 
 function drawRightDebugStatistics(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const leftDebugStatisticsLines = [
+  const rightDebugStatisticsLines = [
     `Game mode: ${state.mode}`,
     `Game status: ${state.status}`,
     `Game speed: ${state.speed * 100}%`,
     `Ability cooldown multiplier: ${state.cooldownMultiplier}`,
-    `Next Difficulty Milestone: ${state.globalEffects.difficultyMilestone.next ?? 'reached all'}`
+    `Next Difficulty Milestone: ${state.globalEffects.difficultyMilestone.next ?? 'reached all'}`,
+    DIVIDER,
+    `Bonus score:`,
+    `${INDENT}asteroids destroyed: ${state.statistics.bonusScore.asteroidsDestroyed.toFixed(2)}`,
+    `${INDENT}cargo: ${state.statistics.bonusScore.cargo.toFixed(2)}`
   ];
 
   drawDebugStatistics(
     ctx,
-    leftDebugStatisticsLines.filter(line => line !== null),
+    rightDebugStatisticsLines.filter(line => line !== null),
     'right'
   );
 }

@@ -14,6 +14,7 @@ import { GameConfig } from './game-config';
 import { drawGlobalEffects, tickGlobalEffects } from './global-effects';
 import { activateAbility, drawSpaceships, tickSpaceships } from './spaceships';
 import { calculateScore, collectPlayerControls, countIf, forEachAbility, initCanvas } from './utils';
+import { drawVisualEffects, tickVisualEffects } from './visual-effects';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function checkGameConfigAndLoadout(gameConfig?: GameConfig, navigationState?: any): boolean {
@@ -247,6 +248,7 @@ export default function Game() {
           saveHighscores(highscores, state.mode);
         }
       }
+      tickVisualEffects(state, deltaTime);
       tickGlobalEffects(state, deltaTime);
     };
 
@@ -258,6 +260,7 @@ export default function Game() {
       drawAsteroids(ctx, state);
       drawEntities(ctx, state.entities, time);
       drawSpaceships(ctx, state.players, time);
+      drawVisualEffects(ctx, state.visualEffects);
       drawGlobalEffects(ctx, state);
       drawHUD(ctx, state, settings, isQuickPlay, settings.showFps ? fpsCounter : null);
     };

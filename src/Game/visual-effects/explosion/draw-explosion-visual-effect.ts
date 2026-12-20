@@ -1,6 +1,5 @@
 import { darken, lighten, withAlpha } from 'spaceship-survival-3/Game/utils';
-import { entityGlobalConstants } from '../entity-global-constants';
-import type { Explosion } from './explosion-entity';
+import type { Explosion } from './explosion-visual-effect';
 
 const EXPLOSION_DEFAULT_COLOR = '#ff9632';
 const EXPLOSION_DEFAULT_EDGE_COLOR = '#ff5014';
@@ -14,7 +13,7 @@ export function drawExplosion(ctx: CanvasRenderingContext2D, explosion: Explosio
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
-  const t = explosion.age / entityGlobalConstants.explosion.duration;
+  const t = explosion.age / explosion.duration;
   const ease = 1 - (1 - t) ** 3;
   const fade = 1 - t;
 

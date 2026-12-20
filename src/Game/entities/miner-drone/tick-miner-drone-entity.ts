@@ -7,8 +7,8 @@ import {
 } from 'spaceship-survival-3/Game/asteroids';
 import type { GameState } from 'spaceship-survival-3/Game/core';
 import { clamp, randomAngle } from 'spaceship-survival-3/Game/utils';
+import { explode } from 'spaceship-survival-3/Game/visual-effects';
 import { entityGlobalConstants } from '../entity-global-constants';
-import { explode } from '../explosion/explode';
 import { getDistanceToAsteroid } from '../hit-tests';
 import type { MinerDrone } from './miner-drone-entity';
 

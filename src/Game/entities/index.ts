@@ -12,7 +12,6 @@ export * from './capture-net/capture-net-entity.d';
 export * from './cellulose-shield/cellulose-shield-entity.d';
 export * from './chemical-cloud/chemical-cloud-entity.d';
 export * from './christmas-gift/christmas-gift-entity.d';
-export * from './explosion/explosion-entity.d';
 export * from './laser/laser-entity.d';
 export * from './miner-drone/miner-drone-entity.d';
 export * from './overcharge/overcharge-entity.d';
@@ -25,6 +24,5 @@ export * from './shield-tunnel/shield-tunnel-entity.d';
 export * from './shockwave/shockwave-entity.d';
 
 export * from './bomb/detonate-bomb';
-export * from './explosion/explode';
 export * from './miner-drone/find-nearest-miner-drone';
 export * from './overcharge/get-overcharge';

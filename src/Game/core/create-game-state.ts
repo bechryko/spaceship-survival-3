@@ -69,6 +69,7 @@ export function createGameState(
     highscore: playerLoadoutConfig.players === 1 ? highscores.single : highscores.multi,
     players: createSpaceships(playerLoadoutConfig, settings, cooldownMultiplier),
     entities: [],
+    visualEffects: [],
     globalEffects: createGlobalEffectsState(gameConfig, playerLoadoutConfig, settings),
     visual: initVisuals(gameConfig.background, settings, stars),
     cooldownMultiplier,

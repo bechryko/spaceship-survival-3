@@ -1,5 +1,5 @@
 import type { GameState } from '../core';
-import { explode } from '../entities';
+import { explode } from '../visual-effects';
 import { type Asteroid, AsteroidType } from './asteroid';
 import { hasIronImmunity, onIceAsteroidDestroyed, onPlatinumAsteroidDestroyed } from './level-2';
 import { onSnowballAsteroidDestroyed } from './level-3';

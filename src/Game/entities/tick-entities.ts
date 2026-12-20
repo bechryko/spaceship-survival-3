@@ -8,7 +8,6 @@ import { tickCaptureNet } from './capture-net/tick-capture-net-entity';
 import { tickCelluloseShield } from './cellulose-shield/tick-cellulose-shield-entity';
 import { tickChemicalCloud } from './chemical-cloud/tick-chemical-cloud-entity';
 import { tickChristmasGift } from './christmas-gift/tick-christmas-gift-entity';
-import { tickExplosion } from './explosion/tick-explosion-entity';
 import { tickLaser } from './laser/tick-laser-entity';
 import { tickMinerDrone } from './miner-drone/tick-miner-drone-entity';
 import { tickOvercharge } from './overcharge/tick-overcharge-entity';
@@ -32,9 +31,6 @@ export function tickEntities(state: GameState, deltaTime: number): void {
         break;
       case EntityType.LASER:
         tickLaser(entity, deltaTime, state);
-        break;
-      case EntityType.EXPLOSION:
-        tickExplosion(entity, deltaTime);
         break;
       case EntityType.BOMB:
         tickBomb(entity, state, deltaTime);

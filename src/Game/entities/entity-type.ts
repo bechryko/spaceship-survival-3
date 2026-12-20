@@ -1,7 +1,6 @@
 export enum EntityType {
   ROCKET,
   LASER,
-  EXPLOSION,
   BOMB,
   SCIENCE_PROBE,
   SHOCKWAVE,

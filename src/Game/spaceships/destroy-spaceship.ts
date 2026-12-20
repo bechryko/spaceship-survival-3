@@ -1,7 +1,7 @@
-import { GameState } from '../core';
-import { explode } from '../entities';
+import type { GameState } from '../core';
 import { forEachAbility } from '../utils';
-import { Spaceship } from './spaceship';
+import { explode } from '../visual-effects';
+import type { Spaceship } from './spaceship';
 
 const SPACESHIP_EXPLOSION_RADIUS = 150;
 
