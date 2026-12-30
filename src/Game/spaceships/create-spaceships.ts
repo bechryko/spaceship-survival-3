@@ -4,9 +4,9 @@ import type { PlayerLoadoutConfig } from '../core';
 import { GAME_WIDTH } from '../game-size';
 import { between, boundingRadius, choose } from '../utils';
 import { AbilityClass, abilityProfiles, getAvailableSpecialAbilities } from './abilities';
-import type { Spaceship, SpaceshipAbility } from './spaceship';
+import type { Spaceship, SpaceshipAbility, SpaceshipData } from './spaceship';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
-import { spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
+import { CRAFTSMEN_WING_SLOTS, spaceshipAbilityClassShipShapeMap } from './spaceship-hitbox';
 import { SpecialAbilityId, specialAbilityProfiles } from './special-abilities';
 
 const speedLevelMap: Record<number, number> = {
@@ -76,12 +76,15 @@ export function createSpaceships(
         left: false,
         right: false,
         leftKeyCode: controls.moveLeft,
-        rightKeyCode: controls.moveRight
+        rightKeyCode: controls.moveRight,
+        upKeyCode: controls.moveUp,
+        downKeyCode: controls.moveDown
       },
       color,
       shape: spaceshipAbilityClassShipShapeMap[abilityClass],
       hitboxBoundingRadius: boundingRadius(spaceshipAbilityClassShipShapeMap[abilityClass].hitbox),
-      asteroidKnowledge: abilityProfiles[abilityClass].startingKnowledge ?? 0
+      asteroidKnowledge: abilityProfiles[abilityClass].startingKnowledge ?? 0,
+      data: initSpaceshipData(abilityClass)
     });
   }
 
@@ -100,10 +103,16 @@ function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
     const availableSpecialAbilities = getAvailableSpecialAbilities(config);
 
     loadouts.push(
-      ...Array.from({ length: config.players }).map(() => ({
-        abilityClass: choose(Object.values(AbilityClass)),
-        specialAbilityId: choose(availableSpecialAbilities)
-      }))
+      ...Array.from({ length: config.players }).map(() => {
+        const abilityClass = choose(Object.values(AbilityClass));
+
+        return {
+          abilityClass,
+          specialAbilityId: abilityProfiles[abilityClass].startsWithoutSpecialAbility
+            ? null
+            : choose(availableSpecialAbilities)
+        };
+      })
     );
 
     const availableSpecialAbilities2 = availableSpecialAbilities.filter(
@@ -124,7 +133,9 @@ function getLoadouts(config: PlayerLoadoutConfig): Array<SpaceshipLoadout> {
 
   return Array.from({ length: config.players }).map((_, index) => ({
     abilityClass: config.abilityClasses[index],
-    specialAbilityId: config.specialAbilityIds[index]
+    specialAbilityId: abilityProfiles[config.abilityClasses[index]].startsWithoutSpecialAbility
+      ? null
+      : config.specialAbilityIds[index]
   }));
 }
 
@@ -136,4 +147,18 @@ function initCargo(abilityClass: AbilityClass): Spaceship['cargo'] {
     platinum: 0,
     biomass
   };
+}
+
+function initSpaceshipData(abilityClass: AbilityClass): SpaceshipData | undefined {
+  if (abilityClass === AbilityClass.CRAFTSMEN) {
+    return {
+      wings: {
+        count: CRAFTSMEN_WING_SLOTS.length,
+        scavengeProgress: 0,
+        returning: []
+      }
+    };
+  }
+
+  return undefined;
 }

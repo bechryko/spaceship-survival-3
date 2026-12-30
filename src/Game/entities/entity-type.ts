@@ -16,6 +16,7 @@ export enum EntityType {
   CHEMICAL_CLOUD,
   CAPTURE_NET,
   PLASMA_PROJECTILE,
+  EJECTED_WING,
 
   // Christmas event
   CHRISTMAS_GIFT

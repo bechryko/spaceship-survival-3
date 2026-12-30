@@ -18,7 +18,12 @@ export function collectPlayerControls(players: Spaceship[]): string[] {
   const controls: string[] = [];
 
   players.forEach(player => {
-    controls.push(player.controls.leftKeyCode, player.controls.rightKeyCode);
+    controls.push(
+      player.controls.leftKeyCode,
+      player.controls.rightKeyCode,
+      player.controls.upKeyCode,
+      player.controls.downKeyCode
+    );
 
     forEachAbility(a => {
       controls.push(player.abilities[a].key);

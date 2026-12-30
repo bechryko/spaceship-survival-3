@@ -73,5 +73,12 @@ export const entityGlobalConstants = {
     sag: 8,
     releaseTime: 0.4,
     impactDuration: 0.45
+  },
+  ejectedWing: {
+    speed: 340,
+    radius: 8,
+    spinSpeed: 5,
+    explosionRadiusMultiplier: 0.9,
+    bounceExplosionRadius: 40
   }
 } as const;

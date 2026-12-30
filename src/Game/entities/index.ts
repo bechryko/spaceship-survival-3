@@ -16,6 +16,7 @@ export * from './laser/laser-entity.d';
 export * from './miner-drone/miner-drone-entity.d';
 export * from './overcharge/overcharge-entity.d';
 export * from './particle-beam/particle-beam-entity.d';
+export * from './ejected-wing/ejected-wing-entity.d';
 export * from './plasma-jet/plasma-jet-entity.d';
 export * from './plasma-projectile/plasma-projectile-entity.d';
 export * from './platinum-piece/platinum-piece-entity.d';

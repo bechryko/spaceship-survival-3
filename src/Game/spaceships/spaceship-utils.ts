@@ -6,8 +6,10 @@ import { type ArmorBreak, createVisualEffect, visualEffectGlobalConstants, Visua
 import { AbilityClass, type AbilityProfile } from './abilities';
 import type { Spaceship, SpaceshipAbility, SpaceshipAbilityIndex } from './spaceship';
 import { SpaceshipAbilityType } from './spaceship-ability-type';
+import { getAbilityCooldown } from './spaceship-cooldowns';
 import { findEffect, removeEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
+import { type SpecialAbilityId, specialAbilityProfiles } from './special-abilities';
 
 export function isSpaceshipImmune(spaceship: Spaceship, asteroid: Asteroid, state: GameState, trigger = true): boolean {
   if (hasIronImmunity(asteroid)) {
@@ -78,6 +80,17 @@ export function getEffectiveSpaceshipKnowledge(spaceship: Spaceship, spaceships:
   return Math.max(...[...spaceshipCrews].map(s => s.asteroidKnowledge));
 }
 
+export function setSpecialAbility(spaceship: Spaceship, specialAbilityId: SpecialAbilityId): void {
+  const profile = specialAbilityProfiles[specialAbilityId];
+  const specialAbility = spaceship.abilities.r;
+
+  specialAbility.activeTimer = Number.isFinite(profile.activeTime ?? 0) ? 0 : Infinity;
+  specialAbility.cooldownTimer = 0;
+
+  spaceship.abilities.special = specialAbilityId;
+  spaceship.abilities.specialProfile = profile;
+}
+
 export function activateAbility(
   player: Spaceship,
   state: GameState,
@@ -99,7 +112,7 @@ export function activateAbility(
     abilityProfile.callback(player, state);
 
     ability.activeTimer = abilityProfile.activeTime ?? 0;
-    ability.cooldownTimer = abilityProfile.cooldown * state.cooldownMultiplier;
+    ability.cooldownTimer = getAbilityCooldown(player, ability, abilityProfile, state);
     ability.isPressed = true;
 
     if (!abilityProfile.isHoldable) {

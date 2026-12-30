@@ -33,6 +33,8 @@ export interface ControlsSettings {
 export interface PlayerControlsSettings {
   moveLeft: string;
   moveRight: string;
+  moveUp: string;
+  moveDown: string;
   ability1: string;
   ability2: string;
   ability3: string;
@@ -54,6 +56,8 @@ const defaultControls: ControlsSettings = {
   player1: {
     moveLeft: 'KeyA',
     moveRight: 'KeyD',
+    moveUp: 'KeyW',
+    moveDown: 'KeyS',
     ability1: 'KeyQ',
     ability2: 'KeyW',
     ability3: 'KeyE',
@@ -62,6 +66,8 @@ const defaultControls: ControlsSettings = {
   player2: {
     moveLeft: 'ArrowLeft',
     moveRight: 'ArrowRight',
+    moveUp: 'ArrowUp',
+    moveDown: 'ArrowDown',
     ability1: 'Numpad1',
     ability2: 'Numpad2',
     ability3: 'Numpad3',

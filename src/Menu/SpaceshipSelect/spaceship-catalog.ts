@@ -218,6 +218,42 @@ const SPACESHIP_DESCRIPTIONS: Record<
     ],
     isHighlighted: true
   },
+  [AbilityClass.CRAFTSMEN]: {
+    name: "Craftsmen's ship",
+    description:
+      'A medium-sized ship made of parts that can be taken off and put back. Its four wings are tools as much as they are armor.',
+    difficultyLevel: 2,
+    abilities: [
+      {
+        shortDescription:
+          "Throws off one of the ship's wings as a weak projectile that destroys the first asteroid it hits. The ship's hitbox gets smaller with every wing lost.",
+        longDescription: [
+          'Ejects one of the remaining wings. It flies straight up as a weak projectile and destroys the first asteroid it hits. Iron asteroids cannot be destroyed by it.',
+          'Losing a wing changes the shape of the spaceship, and its hitbox with it. The ability is disabled if the ship has no wings remaining.'
+        ]
+      },
+      {
+        shortDescription: `For ${abilityGlobalConstants[AbilityClass.CRAFTSMEN].w.duration} seconds, destroyed asteroids bring back the lost wings of the ship after a ${abilityGlobalConstants[AbilityClass.CRAFTSMEN].w.returnDelay}-second delay.`,
+        longDescription: [
+          `For ${abilityGlobalConstants[AbilityClass.CRAFTSMEN].w.duration} seconds, every destroyed asteroid helps the ship to get a lost wing back: one of size level 1 is worth a whole wing, one of size level 2 is worth half a wing, and one of size level 3 is worth a quarter of a wing.`,
+          `When the amount collected reaches a whole wing, the wing is given back after a ${abilityGlobalConstants[AbilityClass.CRAFTSMEN].w.returnDelay}-second delay. Progress towards more wings than the ship can have is lost, and so is any unfinished progress when the ability ends.`,
+          'The cooldown starts when the ability ends.'
+        ]
+      },
+      {
+        shortDescription: `Pauses the game to craft a different special ability for the spaceship. Its special abilities have ${Math.round((1 - abilityGlobalConstants[AbilityClass.CRAFTSMEN].specialAbilityCooldownMultiplier) * 100)}% shorter cooldowns.`,
+        longDescription: [
+          'The spaceship has no special ability at the start. Using this ability pauses the game and opens the crafting menu. Browse the special abilities with the movement keys, use the ability again to select the highlighted one, or press the key of the first ability to cancel.',
+          'Only a different special ability than the current one can be selected. The new special ability is ready to use immediately. If the previous one still has an active effect, like a shield, the effect stays.',
+          'In multiplayer, the other player cannot do anything while the crafting menu is open.',
+          `The cooldowns of the special abilities are ${Math.round((1 - abilityGlobalConstants[AbilityClass.CRAFTSMEN].specialAbilityCooldownMultiplier) * 100)}% shorter on this spaceship. Passive special abilities are not affected.`,
+          'The cooldown starts when a special ability is selected. Cancelling the selection costs nothing.'
+        ]
+      }
+    ],
+    suggestedSpecialAbilities: [],
+    isHighlighted: true
+  },
   [AbilityClass.CRUISER]: {
     name: 'Cruiser',
     description:

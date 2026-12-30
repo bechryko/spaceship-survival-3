@@ -13,6 +13,7 @@ import {
 } from '../utils';
 import { visualEffectGlobalConstants } from '../visual-effects';
 import { AbilityClass, abilityGlobalConstants } from './abilities';
+import { drawCraftsmenShipReturningWings } from './class-specific';
 import type { Spaceship } from './spaceship';
 import { findEffect, SpaceshipEffect, SpaceshipEffectType } from './spaceship-effects';
 import { spaceshipGlobalConstants } from './spaceship-global-constants';
@@ -44,6 +45,10 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     drawFlame(ctx, spaceship, time);
 
     const { hull, spine, cockpit, panels, lights } = spaceship.shape;
+
+    if (spaceship.abilities.profile.abilityClass === AbilityClass.CRAFTSMEN) {
+      drawCraftsmenShipReturningWings(ctx, spaceship);
+    }
 
     // Hull
     ctx.beginPath();
@@ -118,6 +123,11 @@ export function drawSpaceships(ctx: CanvasRenderingContext2D, spaceships: Spaces
     const overloadedEnginesEffect = findEffect(spaceship, SpaceshipEffectType.OVERLOADED_ENGINES);
     if (overloadedEnginesEffect) {
       drawEngineOverloadHeat(ctx, spaceship, overloadedEnginesEffect);
+    }
+
+    const scavengeEffect = findEffect(spaceship, SpaceshipEffectType.SCAVENGE);
+    if (scavengeEffect) {
+      drawScavengeGlow(ctx, spaceship, scavengeEffect);
     }
   }
 }
@@ -767,6 +777,55 @@ function drawEngineOverloadHeat(ctx: CanvasRenderingContext2D, spaceship: Spaces
   ctx.strokeStyle = withAlpha(
     OVERLOAD_OUTLINE_COLOR,
     (OVERLOAD_HEAT_OUTLINE_BASE_ALPHA + OVERLOAD_HEAT_OUTLINE_PULSE_ALPHA * pulse) * fade
+  );
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+const SCAVENGE_COLOR = '#7dffbe';
+const SCAVENGE_RAMP_TIME = 0.25;
+const SCAVENGE_PULSE_RATE = 6;
+const SCAVENGE_GLOW_RADIUS = 1.6; // in hull radii
+const SCAVENGE_GLOW_BASE_ALPHA = 0.08;
+const SCAVENGE_GLOW_PULSE_ALPHA = 0.1;
+const SCAVENGE_OUTLINE_SCALE = 1.06;
+const SCAVENGE_OUTLINE_WIDTH = 1.5;
+const SCAVENGE_OUTLINE_BASE_ALPHA = 0.35;
+const SCAVENGE_OUTLINE_PULSE_ALPHA = 0.35;
+
+/** A soft pulsing glow around the ship while it is scavenging. */
+function drawScavengeGlow(ctx: CanvasRenderingContext2D, spaceship: Spaceship, effect: SpaceshipEffect): void {
+  const fade = clamp01(effect.age / SCAVENGE_RAMP_TIME) * clamp01((effect.duration - effect.age) / SCAVENGE_RAMP_TIME);
+  const pulse = 0.5 + 0.5 * Math.sin(effect.age * SCAVENGE_PULSE_RATE);
+  const { hull } = spaceship.shape;
+  const glowRadius = boundingRadius(hull) * SCAVENGE_GLOW_RADIUS;
+
+  ctx.save();
+  ctx.translate(spaceship.x, spaceship.y);
+  ctx.globalCompositeOperation = 'lighter';
+
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, glowRadius);
+  glow.addColorStop(0, withAlpha(SCAVENGE_COLOR, 0));
+  glow.addColorStop(
+    0.6,
+    withAlpha(SCAVENGE_COLOR, (SCAVENGE_GLOW_BASE_ALPHA + SCAVENGE_GLOW_PULSE_ALPHA * pulse) * fade)
+  );
+  glow.addColorStop(1, withAlpha(SCAVENGE_COLOR, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.scale(SCAVENGE_OUTLINE_SCALE, SCAVENGE_OUTLINE_SCALE);
+  ctx.beginPath();
+  polygonPath(ctx, hull);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = SCAVENGE_OUTLINE_WIDTH;
+  ctx.strokeStyle = withAlpha(
+    SCAVENGE_COLOR,
+    (SCAVENGE_OUTLINE_BASE_ALPHA + SCAVENGE_OUTLINE_PULSE_ALPHA * pulse) * fade
   );
   ctx.stroke();
 

@@ -144,6 +144,153 @@ const BIOGENESIS_HULL_UNITS = createBiogenesisHull();
 const BIOGENESIS_SCALE = 1.05;
 
 // =====================================================================================
+// Craftsmen's ship
+// =====================================================================================
+
+const CRAFTSMEN_SCALE = 1.15;
+
+interface CraftsmenWing {
+  polygon: Polygon;
+  center: Point;
+  relativePolygon: Polygon;
+  outline: [Point, Point];
+  side: -1 | 1;
+}
+
+const CRAFTSMEN_FRONT_WING_UNITS: Polygon = [
+  [9, -6],
+  [21, 0],
+  [21, 8],
+  [9, 8]
+];
+const CRAFTSMEN_REAR_WING_UNITS: Polygon = [
+  [9, 12],
+  [25, 15],
+  [25, 24],
+  [9, 20]
+];
+
+function createCraftsmenWing(units: Polygon, side: -1 | 1): CraftsmenWing {
+  const polygon = scaleUp(
+    units.map(([x, y]): Point => [x * side, y]),
+    CRAFTSMEN_SCALE
+  );
+  const center: Point = [
+    polygon.reduce((sum, [x]) => sum + x, 0) / polygon.length,
+    polygon.reduce((sum, [, y]) => sum + y, 0) / polygon.length
+  ];
+
+  return {
+    polygon,
+    center,
+    relativePolygon: polygon.map(([x, y]) => [x - center[0], y - center[1]]),
+    outline: [polygon[1], polygon[2]],
+    side
+  };
+}
+
+/**
+ * The wings, in the order they are ejected in. A ship with `n` wings has the last `n` of these, so the wing that is
+ * ejected next is always the first one it still has, and the one that comes back first is the last one it lost.
+ */
+export const CRAFTSMEN_WING_SLOTS: readonly CraftsmenWing[] = [
+  createCraftsmenWing(CRAFTSMEN_FRONT_WING_UNITS, -1),
+  createCraftsmenWing(CRAFTSMEN_FRONT_WING_UNITS, 1),
+  createCraftsmenWing(CRAFTSMEN_REAR_WING_UNITS, -1),
+  createCraftsmenWing(CRAFTSMEN_REAR_WING_UNITS, 1)
+];
+
+const CRAFTSMEN_PANEL_INSET = 0.55;
+
+function hasCraftsmenWing(slot: number, wingCount: number): boolean {
+  return slot >= CRAFTSMEN_WING_SLOTS.length - wingCount;
+}
+
+function createCraftsmenSide(side: -1 | 1, wingCount: number): Point[] {
+  const frontSlot = side === -1 ? 0 : 1;
+  const rearSlot = side === -1 ? 2 : 3;
+  const points: Point[] = [
+    [6 * side * CRAFTSMEN_SCALE, -16 * CRAFTSMEN_SCALE],
+    [9 * side * CRAFTSMEN_SCALE, -6 * CRAFTSMEN_SCALE]
+  ];
+
+  if (hasCraftsmenWing(frontSlot, wingCount)) {
+    points.push(...CRAFTSMEN_WING_SLOTS[frontSlot].outline);
+  }
+  points.push([9 * side * CRAFTSMEN_SCALE, 8 * CRAFTSMEN_SCALE], [9 * side * CRAFTSMEN_SCALE, 12 * CRAFTSMEN_SCALE]);
+  if (hasCraftsmenWing(rearSlot, wingCount)) {
+    points.push(...CRAFTSMEN_WING_SLOTS[rearSlot].outline);
+  }
+  points.push([9 * side * CRAFTSMEN_SCALE, 20 * CRAFTSMEN_SCALE]);
+
+  return points;
+}
+
+function createCraftsmenShape(wingCount: number): SpaceshipShape {
+  const hull: Point[] = [
+    [0, -28 * CRAFTSMEN_SCALE], // nose
+    ...createCraftsmenSide(1, wingCount),
+    [6 * CRAFTSMEN_SCALE, 25 * CRAFTSMEN_SCALE], // right engine
+    [-6 * CRAFTSMEN_SCALE, 25 * CRAFTSMEN_SCALE], // left engine
+    ...createCraftsmenSide(-1, wingCount).reverse()
+  ];
+
+  const wings = CRAFTSMEN_WING_SLOTS.filter((_, slot) => hasCraftsmenWing(slot, wingCount));
+  const wingPanels = wings.map(wing =>
+    wing.polygon.map<Point>(([x, y]) => [
+      wing.center[0] + (x - wing.center[0]) * CRAFTSMEN_PANEL_INSET,
+      wing.center[1] + (y - wing.center[1]) * CRAFTSMEN_PANEL_INSET
+    ])
+  );
+
+  return {
+    hull,
+    hitbox: hull,
+    engines: scaleUp(
+      [
+        [-4.5, 25],
+        [4.5, 25]
+      ],
+      CRAFTSMEN_SCALE
+    ),
+    cockpit: { cx: 0, cy: -10 * CRAFTSMEN_SCALE, rx: 3.6 * CRAFTSMEN_SCALE, ry: 7 * CRAFTSMEN_SCALE },
+    spine: scaleUp(
+      [
+        [0, -22],
+        [0, 19]
+      ],
+      CRAFTSMEN_SCALE
+    ),
+    panels: [
+      scaleUp(
+        [
+          [-4, -1],
+          [4, -1],
+          [5, 17],
+          [-5, 17]
+        ],
+        CRAFTSMEN_SCALE
+      ),
+      ...wingPanels
+    ],
+    lights: wings.map<Point>(wing => [
+      wing.outline[0][0] - wing.side * 3,
+      (wing.outline[0][1] + wing.outline[1][1]) / 2
+    ]),
+    flameWidth: 4.2 * CRAFTSMEN_SCALE,
+    width: Math.max(...hull.map(([x]) => Math.abs(x)))
+  };
+}
+
+const craftsmenShapes = Array.from({ length: CRAFTSMEN_WING_SLOTS.length + 1 }, (_, wingCount) =>
+  createCraftsmenShape(wingCount)
+);
+
+export function getCraftsmenShape(wingCount: number): SpaceshipShape {
+  return craftsmenShapes[wingCount];
+}
+
+// =====================================================================================
 // Cruiser
 // =====================================================================================
 
@@ -431,6 +578,7 @@ export const spaceshipAbilityClassShipShapeMap: Record<AbilityClass, SpaceshipSh
     flameWidth: 8 * BIOGENESIS_SCALE,
     width: Math.max(...BIOGENESIS_HULL_UNITS.map(([x]) => x)) * BIOGENESIS_SCALE
   },
+  [AbilityClass.CRAFTSMEN]: getCraftsmenShape(CRAFTSMEN_WING_SLOTS.length),
   [AbilityClass.CRUISER]: {
     hull: scaleUp(
       [

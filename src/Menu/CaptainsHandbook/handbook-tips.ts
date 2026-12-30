@@ -19,6 +19,7 @@ export const HANDBOOK_TIPS: Record<string, string[]> = {
     `The ${abilityProfiles[AbilityClass.BIOGENESIS].q.name} can be very handy even if it doesn't destroy an asteroid: pushing them away can be as valuable, if not better.`,
     `The extra duration of ${abilityProfiles[AbilityClass.BIOGENESIS].w.name} is useful when facing multiple large asteroids, so they can be destroyed once. However, against Iron asteroids the shield shatters immediately, so be careful against them!`
   ],
+  ['spaceship_' + AbilityClass.CRAFTSMEN]: [],
   ['spaceship_' + AbilityClass.CRUISER]: [
     `Try going to the top of the screen as frequently as possible. It can either reset ${abilityProfiles[AbilityClass.CRUISER].q.name}'s cooldown or clear out the asteroids. But be careful, you don't have much time to react to new asteroids coming at the top.`,
     `Teleporting inside an asteroid destroys the ship immediately. But using ${abilityProfiles[AbilityClass.CRUISER].e.name} just before teleportation prevents that if the asteroid is not Iron.`

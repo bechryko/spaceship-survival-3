@@ -32,6 +32,7 @@ export function createGameState(
 
   return {
     status,
+    interruption: null,
     mode: gameConfig.gameMode,
     speed: 1,
     statistics: {

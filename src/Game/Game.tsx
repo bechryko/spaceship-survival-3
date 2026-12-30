@@ -12,7 +12,8 @@ import { createFpsCounter, createGameState, drawHUD, GameStatus, PlayerLoadoutCo
 import { drawEntities, tickEntities } from './entities';
 import { GameConfig } from './game-config';
 import { drawGlobalEffects, tickGlobalEffects } from './global-effects';
-import { activateAbility, drawSpaceships, tickSpaceships } from './spaceships';
+import { drawInterruption, handleInterruptionKeyDown } from './interruptions';
+import { abilityProfiles, activateAbility, drawSpaceships, tickSpaceships, type AbilityClass } from './spaceships';
 import { calculateScore, collectPlayerControls, countIf, forEachAbility, initCanvas } from './utils';
 import { drawVisualEffects, tickVisualEffects } from './visual-effects';
 
@@ -31,10 +32,13 @@ function checkGameConfigAndLoadout(gameConfig?: GameConfig, navigationState?: an
     players === 1
       ? Boolean(navigationState?.spaceshipIds?.[0])
       : Boolean(navigationState?.spaceshipIds?.[0] && navigationState?.spaceshipIds?.[1]);
+  const hasSpecialAbilityOrNeedsNone = (playerIndex: number) =>
+    Boolean(navigationState?.specialAbilityIds?.[playerIndex]) ||
+    Boolean(abilityProfiles[navigationState?.spaceshipIds?.[playerIndex] as AbilityClass]?.startsWithoutSpecialAbility);
   const doPlayersHaveSpecialAbility =
     players === 1
-      ? Boolean(navigationState?.specialAbilityIds?.[0])
-      : Boolean(navigationState?.specialAbilityIds?.[0] && navigationState?.specialAbilityIds?.[1]);
+      ? hasSpecialAbilityOrNeedsNone(0)
+      : hasSpecialAbilityOrNeedsNone(0) && hasSpecialAbilityOrNeedsNone(1);
 
   if (!gameConfig.loadoutSelection?.skipSpecialAbility) {
     if (!doPlayersHaveSpaceship || !doPlayersHaveSpecialAbility) {
@@ -137,7 +141,9 @@ export default function Game() {
         }
       }
 
-      if (state.status === GameStatus.PLAYING) {
+      if (state.status === GameStatus.INTERRUPTED) {
+        handleInterruptionKeyDown(event, state);
+      } else if (state.status === GameStatus.PLAYING) {
         state.players.forEach(player => {
           const playerControls = player.controls;
           const playerAbilities = player.abilities;
@@ -263,6 +269,7 @@ export default function Game() {
       drawVisualEffects(ctx, state.visualEffects);
       drawGlobalEffects(ctx, state);
       drawHUD(ctx, state, settings, isQuickPlay, settings.showFps ? fpsCounter : null);
+      drawInterruption(ctx, state);
     };
 
     let rafId = 0;

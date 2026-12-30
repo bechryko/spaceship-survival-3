@@ -23,6 +23,17 @@ export interface Spaceship {
   hitboxBoundingRadius: number;
   asteroidKnowledge: number;
   host?: Spaceship;
+  data?: SpaceshipData;
+}
+
+export interface SpaceshipData {
+  wings?: SpaceshipWings;
+}
+
+export interface SpaceshipWings {
+  count: number;
+  scavengeProgress: number;
+  returning: number[];
 }
 
 export type SpaceshipAbilityIndex = 'q' | 'w' | 'e';
@@ -45,4 +56,6 @@ export interface SpaceshipControls {
   right: boolean;
   leftKeyCode: string;
   rightKeyCode: string;
+  upKeyCode: string;
+  downKeyCode: string;
 }

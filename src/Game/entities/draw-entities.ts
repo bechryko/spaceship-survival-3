@@ -12,6 +12,7 @@ import { drawLaser } from './laser/draw-laser-entity';
 import { drawMinerDrone } from './miner-drone/draw-miner-drone-entity';
 import { drawOvercharge } from './overcharge/draw-overcharge-entity';
 import { drawParticleBeam } from './particle-beam/draw-particle-beam-entity';
+import { drawEjectedWing } from './ejected-wing/draw-ejected-wing-entity';
 import { drawPlasmaJet } from './plasma-jet/draw-plasma-jet';
 import { drawPlasmaProjectile } from './plasma-projectile/draw-plasma-projectile-entity';
 import { drawPlatinumPiece } from './platinum-piece/draw-platinum-piece';
@@ -30,6 +31,7 @@ const ENTITY_LAYER_LOOKUP: Record<EntityType, number> = {
   [EntityType.MINER_DRONE]: 0,
   [EntityType.PARTICLE_BEAM]: 0,
   [EntityType.PLASMA_PROJECTILE]: 0,
+  [EntityType.EJECTED_WING]: 0,
 
   // Layer 1: Large player-effects
   [EntityType.PLASMA_JET]: 1,
@@ -105,6 +107,9 @@ export function drawEntities(ctx: CanvasRenderingContext2D, entities: Entity[], 
           break;
         case EntityType.PLASMA_PROJECTILE:
           drawPlasmaProjectile(ctx, entity);
+          break;
+        case EntityType.EJECTED_WING:
+          drawEjectedWing(ctx, entity);
           break;
 
         // Christmas event

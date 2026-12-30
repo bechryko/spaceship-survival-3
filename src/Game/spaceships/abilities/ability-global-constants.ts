@@ -70,6 +70,13 @@ export const abilityGlobalConstants = {
       biomassCost: 40
     }
   },
+  [AbilityClass.CRAFTSMEN]: {
+    specialAbilityCooldownMultiplier: 0.7,
+    w: {
+      duration: 5,
+      returnDelay: 1.5
+    }
+  },
   [AbilityClass.CRUISER]: {
     q: {
       boostDuration: 4,

@@ -1,13 +1,15 @@
-import { Asteroid, AsteroidBlueprint } from '../asteroids';
-import { Star } from '../background';
-import { Entity } from '../entities';
-import { GameMode } from '../game-config';
-import { GlobalEffectsState } from '../global-effects';
-import { Spaceship } from '../spaceships';
-import { VisualEffect } from '../visual-effects/visual-effect';
+import type { Asteroid, AsteroidBlueprint } from '../asteroids';
+import type { Star } from '../background';
+import type { Entity } from '../entities';
+import type { GameMode } from '../game-config';
+import type { GlobalEffectsState } from '../global-effects';
+import type { Spaceship } from '../spaceships';
+import type { VisualEffect } from '../visual-effects';
+import type { Interruption } from './hud';
 
 export interface GameState {
   status: GameStatus;
+  interruption: Interruption | null;
   mode: GameMode;
   highscore: number;
   speed: number;
@@ -60,7 +62,8 @@ export interface GameState {
 export enum GameStatus {
   PLAYING = 'playing',
   PAUSED = 'paused',
-  OVER = 'over'
+  OVER = 'over',
+  INTERRUPTED = 'interrupted'
 }
 
 export interface AsteroidSpawnInterval {

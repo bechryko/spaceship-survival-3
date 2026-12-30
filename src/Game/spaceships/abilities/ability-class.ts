@@ -3,5 +3,6 @@ export enum AbilityClass {
   SCIENTIST = 'scientist',
   MINER = 'miner',
   BIOGENESIS = 'biogenesis',
-  CRUISER = 'cruiser'
+  CRUISER = 'cruiser',
+  CRAFTSMEN = 'craftsmen'
 }

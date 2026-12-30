@@ -2,6 +2,7 @@ import { entityGlobalConstants, getOvercharge } from 'spaceship-survival-3/Game/
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
 import {
   AbilityClass,
+  getAbilityCooldown,
   getCargoWeight,
   ignoreSpaceship,
   isAbilityBeingHeld,
@@ -236,7 +237,7 @@ function getAbilitySlots(player: Spaceship, state: GameState): Array<AbilityHudS
       key: displayKeyCode(abilities.r.key),
       label: specialAbilityProfiles[abilities.special!].name,
       remaining: abilities.r.cooldownTimer,
-      total: abilities.specialProfile.cooldown * state.cooldownMultiplier,
+      total: getAbilityCooldown(player, abilities.r, abilities.specialProfile, state),
       active: abilities.r.activeTimer,
       disabled:
         (!player.alive && abilities.specialProfile.type === SpaceshipAbilityType.EQUIPMENT) ||

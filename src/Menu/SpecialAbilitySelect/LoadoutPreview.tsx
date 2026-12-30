@@ -10,6 +10,7 @@ interface Props {
   spaceship: SpaceshipDefinition;
   selectedId: string | null;
   cooldownMultiplier?: number;
+  note?: string;
 }
 
 export default function LoadoutPreview({
@@ -18,7 +19,8 @@ export default function LoadoutPreview({
   color,
   spaceship,
   selectedId,
-  cooldownMultiplier = 1
+  cooldownMultiplier = 1,
+  note
 }: Props) {
   return (
     <div className="loadout">
@@ -51,7 +53,7 @@ export default function LoadoutPreview({
             </div>
           </>
         ) : (
-          <p className="preview-empty">Choose a special ability</p>
+          <p className="preview-empty">{note ?? 'Choose a special ability'}</p>
         )}
       </div>
     </div>

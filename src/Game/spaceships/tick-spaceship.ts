@@ -6,6 +6,7 @@ import { GAME_WIDTH } from '../game-size';
 import { between, clamp, forEachAbility } from '../utils';
 import { createVisualEffect, type Teleport, visualEffectGlobalConstants, VisualEffectType } from '../visual-effects';
 import { AbilityClass, abilityGlobalConstants } from './abilities';
+import { tickWings } from './class-specific';
 import type { Spaceship } from './spaceship';
 import { getCargoWeight } from './spaceship-cargo';
 import { findEffect, onEffectEnded, removeEffect, SpaceshipEffectType, startEffect } from './spaceship-effects';
@@ -124,6 +125,8 @@ function tickSpaceship(spaceship: Spaceship, state: GameState, deltaTime: number
         dir === 0 ? spaceshipGlobalConstants.biomassGeneration.idle : spaceshipGlobalConstants.biomassGeneration.moving;
       spaceship.cargo.biomass += biomassGeneration * deltaTime;
     }
+
+    tickWings(spaceship, deltaTime);
 
     // Effects
     if (findEffect(spaceship, SpaceshipEffectType.ENGINE_BOOST)) {

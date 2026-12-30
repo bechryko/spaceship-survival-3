@@ -1,4 +1,5 @@
 import type { GameState } from '../core';
+import { AbilityClass, creditScavenging, findEffect, SpaceshipEffectType } from '../spaceships';
 import { explode } from '../visual-effects';
 import { type Asteroid, AsteroidType } from './asteroid';
 import { hasIronImmunity, onIceAsteroidDestroyed, onPlatinumAsteroidDestroyed } from './level-2';
@@ -46,6 +47,16 @@ export function destroyAsteroid(
   const sizeMultiplier = 1 / 2 ** (asteroid.sizeLevel - 1);
   if (!ASTEROID_TYPES_NOT_COUNTING_TOWARDS_STATISTICS.includes(asteroid.type)) {
     state.statistics.asteroidsDestroyed += sizeMultiplier;
+
+    for (const player of state.players) {
+      if (
+        player.alive &&
+        player.abilities.profile.abilityClass === AbilityClass.CRAFTSMEN &&
+        findEffect(player, SpaceshipEffectType.SCAVENGE)
+      ) {
+        creditScavenging(player, sizeMultiplier);
+      }
+    }
   }
   state.statistics.bonusScore.asteroidsDestroyed += ASTEROID_SCORE_VALUE[asteroid.type] * sizeMultiplier;
 

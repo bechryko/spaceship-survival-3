@@ -7,7 +7,7 @@ import { HUD_FONT_SIZE, HUD_TEXT_COLOR } from './hud-constants';
 import { setHUDFont } from './hud-drawing-utils';
 
 const HUD_OVERLAY_COLOR = withAlpha('#121b2d', 0.5);
-const HUD_OVERLAY_STATUS_TEXT_FONT_SIZE = HUD_FONT_SIZE * 2;
+export const HUD_OVERLAY_STATUS_TEXT_FONT_SIZE = HUD_FONT_SIZE * 2;
 
 const OVERLAY_PANEL_PADDING_X = 48;
 const OVERLAY_PANEL_PADDING_Y = 32;
@@ -21,18 +21,18 @@ const OVERLAY_PANEL_BORDER_BOTTOM_COLOR = withAlpha('#ffffff', 0.1);
 
 const OVERLAY_SECTION_GAP = 30;
 const OVERLAY_DIVIDER_COLOR = withAlpha('#ffffff', 0.22);
-const OVERLAY_MUTED_TEXT_COLOR = withAlpha('#e8f1f2', 0.7);
+export const OVERLAY_MUTED_TEXT_COLOR = withAlpha('#e8f1f2', 0.7);
 const OVERLAY_SCORE_COLOR = '#cfe3ff';
 
-const OVERLAY_TITLE_HEIGHT = 44;
+export const OVERLAY_TITLE_HEIGHT = 44;
 const OVERLAY_STAT_ROW_HEIGHT = 28;
 const OVERLAY_STAT_LABEL_VALUE_MIN_GAP = 48;
 const OVERLAY_SCORE_LABEL_SIZE = 14;
 const OVERLAY_SCORE_LABEL_HEIGHT = 18;
 const OVERLAY_SCORE_VALUE_SIZE = 56;
 const OVERLAY_SCORE_LABEL_VALUE_GAP = 4;
-const OVERLAY_HINT_FONT_SIZE = 16;
-const OVERLAY_HINT_HEIGHT = 22;
+export const OVERLAY_HINT_FONT_SIZE = 16;
+export const OVERLAY_HINT_HEIGHT = 22;
 
 export function drawOverlays(
   ctx: CanvasRenderingContext2D,
@@ -40,14 +40,18 @@ export function drawOverlays(
   settings: Settings,
   isQuickPlay: boolean
 ): void {
-  if (state.status === GameStatus.PLAYING) {
+  // An interruption draws its own overlay, see the interruptions folder
+  if (state.status === GameStatus.PLAYING || state.status === GameStatus.INTERRUPTED) {
     return;
   }
 
+  drawOverlaySections(ctx, buildOverlaySections(ctx, state, settings, isQuickPlay));
+}
+
+export function drawOverlaySections(ctx: CanvasRenderingContext2D, sections: OverlaySection[]): void {
   ctx.fillStyle = HUD_OVERLAY_COLOR;
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-  const sections = buildOverlaySections(ctx, state, settings, isQuickPlay);
   const contentWidth = Math.max(OVERLAY_PANEL_MIN_CONTENT_WIDTH, ...sections.map(section => section.minWidth));
   const contentHeight =
     sections.reduce((sum, section) => sum + section.height, 0) + (sections.length - 1) * OVERLAY_SECTION_GAP;
@@ -75,7 +79,7 @@ export function drawOverlays(
   ctx.restore();
 }
 
-interface OverlaySection {
+export interface OverlaySection {
   minWidth: number;
   height: number;
   draw: (x: number, y: number, width: number) => void;
@@ -170,7 +174,7 @@ function buildOverlaySections(
   return sections;
 }
 
-function buildTextSection(
+export function buildTextSection(
   ctx: CanvasRenderingContext2D,
   text: string,
   weight: number,

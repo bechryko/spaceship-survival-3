@@ -34,6 +34,8 @@ const GENERAL_CONTROLS: readonly (readonly [GeneralControlKey, string])[] = [
 const PLAYER_CONTROLS: readonly (readonly [keyof PlayerControlsSettings, string])[] = [
   ['moveLeft', 'Move left'],
   ['moveRight', 'Move right'],
+  ['moveUp', 'Move up (in overlays)'],
+  ['moveDown', 'Move down (in overlays)'],
   ['ability1', 'Ability 1'],
   ['ability2', 'Ability 2'],
   ['ability3', 'Ability 3'],

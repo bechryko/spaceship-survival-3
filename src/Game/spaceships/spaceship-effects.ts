@@ -7,7 +7,8 @@ export enum SpaceshipEffectType {
   ENGINE_BOOST,
   ARMOR_OVERLOAD,
   OVERLOADED_ENGINES,
-  TELEPORTING
+  TELEPORTING,
+  SCAVENGE
 }
 
 export interface SpaceshipEffect {
@@ -33,6 +34,10 @@ export function removeEffect(spaceship: Spaceship, effectType: SpaceshipEffectTy
 }
 
 export function onEffectEnded(spaceship: Spaceship, effect: SpaceshipEffect): void {
+  if (effect.type === SpaceshipEffectType.SCAVENGE && spaceship.data?.wings) {
+    spaceship.data.wings.scavengeProgress = 0;
+  }
+
   if (effect.type === SpaceshipEffectType.ARMOR_OVERLOAD) {
     const { overloadDuration } = abilityGlobalConstants[AbilityClass.CRUISER].e;
 

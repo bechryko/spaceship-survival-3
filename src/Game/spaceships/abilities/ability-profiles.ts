@@ -1,5 +1,5 @@
 import { createCentralPush } from 'spaceship-survival-3/Game/asteroids';
-import type { GameState } from 'spaceship-survival-3/Game/core';
+import { type GameState, InterruptionType, startInterruption } from 'spaceship-survival-3/Game/core';
 import {
   type BioJelly,
   type CelluloseShield,
@@ -18,6 +18,7 @@ import {
 } from 'spaceship-survival-3/Game/entities';
 import { countCelluloseShields } from 'spaceship-survival-3/Game/entities/cellulose-shield/cellulose-shield-utils';
 import { explode } from 'spaceship-survival-3/Game/visual-effects';
+import { ejectWing } from '../class-specific';
 import type { Spaceship } from '../spaceship';
 import { holdableAbilityPreset } from '../spaceship-ability-presets';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
@@ -359,6 +360,38 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
       },
       isDisabled: (spaceship: Spaceship) =>
         spaceship.cargo.biomass < abilityGlobalConstants[AbilityClass.BIOGENESIS].e.biomassCost
+    }
+  },
+  [AbilityClass.CRAFTSMEN]: {
+    abilityClass: AbilityClass.CRAFTSMEN,
+    speedLevel: 4,
+    startsWithoutSpecialAbility: true,
+    specialAbilityCooldownMultiplier: abilityGlobalConstants[AbilityClass.CRAFTSMEN].specialAbilityCooldownMultiplier,
+    q: {
+      name: 'Eject Parts',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 0.5,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        ejectWing(spaceship, state);
+      },
+      isDisabled: (spaceship: Spaceship) => !spaceship.data?.wings || spaceship.data.wings.count <= 0
+    },
+    w: {
+      name: 'Scavenge',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 16,
+      activeTime: abilityGlobalConstants[AbilityClass.CRAFTSMEN].w.duration,
+      callback: (spaceship: Spaceship) => {
+        startEffect(spaceship, SpaceshipEffectType.SCAVENGE, abilityGlobalConstants[AbilityClass.CRAFTSMEN].w.duration);
+      }
+    },
+    e: {
+      name: 'Crafting',
+      type: SpaceshipAbilityType.EQUIPMENT,
+      cooldown: 20,
+      callback: (spaceship: Spaceship, state: GameState) => {
+        startInterruption(state, { type: InterruptionType.CRAFTING, player: spaceship, cursor: null });
+      }
     }
   },
   [AbilityClass.CRUISER]: {

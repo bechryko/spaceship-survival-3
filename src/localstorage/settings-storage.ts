@@ -7,11 +7,43 @@ const SETTINGS_STORAGE_KEY = createLocalstorageKey('settings');
 export function loadSettings(): Settings {
   const loaded = localStorage.getItem(SETTINGS_STORAGE_KEY);
 
-  if (!loaded || !validateJSON(loaded, settingsSchema)) {
-    saveSettings(defaultSettings);
-    return defaultSettings;
+  if (loaded) {
+    const completed = JSON.stringify(fillMissingSettings(parseJSON(loaded), defaultSettings));
+
+    if (validateJSON(completed, settingsSchema)) {
+      if (completed !== loaded) {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, completed);
+      }
+      return JSON.parse(completed);
+    }
   }
-  return JSON.parse(loaded);
+
+  saveSettings(defaultSettings);
+  return defaultSettings;
+}
+
+function parseJSON(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+function fillMissingSettings(loaded: unknown, defaults: unknown): unknown {
+  if (!isPlainObject(loaded) || !isPlainObject(defaults)) {
+    return loaded;
+  }
+
+  const completed: Record<string, unknown> = { ...loaded };
+  for (const key of Object.keys(defaults)) {
+    completed[key] = key in loaded ? fillMissingSettings(loaded[key], defaults[key]) : defaults[key];
+  }
+  return completed;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 export function saveSettings(settings: Settings): void {
@@ -34,6 +66,8 @@ const settingsSchema: Schema = {
     player1: {
       moveLeft: 'string',
       moveRight: 'string',
+      moveUp: 'string',
+      moveDown: 'string',
       ability1: 'string',
       ability2: 'string',
       ability3: 'string',
@@ -43,6 +77,8 @@ const settingsSchema: Schema = {
     player2: {
       moveLeft: 'string',
       moveRight: 'string',
+      moveUp: 'string',
+      moveDown: 'string',
       ability1: 'string',
       ability2: 'string',
       ability3: 'string',

@@ -43,6 +43,7 @@ import { Spaceship } from '../spaceship';
 import { passiveAbilityPreset } from '../spaceship-ability-presets';
 import { SpaceshipAbilityType } from '../spaceship-ability-type';
 import { SpaceshipEffectType, startEffect } from '../spaceship-effects';
+import { getAbilityCooldown } from '../spaceship-cooldowns';
 import { SpecialAbilityProfile } from './special-abilities';
 import { specialAbilityGlobalConstants } from './special-ability-global-constants';
 import { SpecialAbilityId } from './special-ability-id';
@@ -135,7 +136,7 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
     type: SpaceshipAbilityType.DEVICE,
     cooldown: specialAbilityGlobalConstants[SpecialAbilityId.ROCKET_SUPPORT].cooldown,
     callback: (spaceship: Spaceship, state: GameState) => {
-      const { delay, rocketAmount, rocketSpeed, additionalDelayPerRocket, cooldown } =
+      const { delay, rocketAmount, rocketSpeed, additionalDelayPerRocket } =
         specialAbilityGlobalConstants[SpecialAbilityId.ROCKET_SUPPORT];
 
       const y = GAME_HEIGHT + rocketSpeed * delay;
@@ -170,7 +171,12 @@ export const specialAbilityProfiles: Record<SpecialAbilityId, SpecialAbilityProf
           continue;
         }
 
-        player.abilities.r.cooldownTimer = cooldown * state.cooldownMultiplier;
+        player.abilities.r.cooldownTimer = getAbilityCooldown(
+          player,
+          player.abilities.r,
+          player.abilities.specialProfile!,
+          state
+        );
       }
     }
   },
