@@ -159,32 +159,6 @@ export const normalGameConfig: GameConfig = {
   }
 };
 
-export const asteroidDiscoveryGameConfig: GameConfig = {
-  ...normalGameConfig,
-  asteroidBlueprints: {
-    ...normalGameConfig.asteroidBlueprints,
-    level2: {
-      blueprintOptions: [
-        stargrazingAsteroidBlueprint,
-        activeAsteroidBlueprint,
-        magneticAsteroidBlueprint,
-        opalAsteroidBlueprint,
-        platinumAsteroidBlueprint
-      ],
-      sizeIncreaseStarts: normalGameConfig.asteroidBlueprints.level2.sizeIncreaseStarts
-    }
-  },
-  background: {
-    ...normalGameConfig.background,
-    baseColors: ['#080d25', '#0f092a', '#05131f', '#0f0c1a'],
-    maxBaseColorDarkenRate: 0.2,
-    feature: {
-      systemStarChance: 0.9,
-      blackHoleChance: 0.1
-    }
-  }
-};
-
 export const dangerBeltGameConfig: GameConfig = {
   gameMode: GameMode.DANGER_BELT,
   background: { ...normalGameConfig.background },

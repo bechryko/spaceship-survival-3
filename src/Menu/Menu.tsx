@@ -5,7 +5,6 @@ import { NavLink, useLocation } from 'react-router';
 import { Carousel } from 'spaceship-survival-3/components';
 import { getCurrentEvent, getEventDates, printEventDate, SS3Event } from 'spaceship-survival-3/events';
 import {
-  asteroidDiscoveryGameConfig,
   cosmicGiftsChristmasGameConfig,
   dangerBeltGameConfig,
   normalGameConfig
@@ -156,24 +155,13 @@ export default function Menu() {
                 navigationState: { gameConfig: normalGameConfig }
               },
               {
-                name: 'Asteroid Discovery',
-                imgName: 'asteroid-discovery-icon',
-                imgAlt: 'Asteroid Discovery Game Mode',
-                description: 'Discover the five new asteroid types added with update Beta 0.7!',
-                navigationTo: Page.SPACESHIP_SELECTION,
-                navigationState: { gameConfig: asteroidDiscoveryGameConfig },
-                isHighlighted: true,
-                isLimited: true
-              },
-              {
                 name: 'Danger Belt',
                 imgName: 'danger-belt-icon',
                 imgAlt: 'Danger Belt Game Mode',
                 description:
                   'Want some danger? Come to the most diverse asteroid belt in the Universe! You can find every Level 2 asteroids here! But your ship is also equipped with better devices and more trained and alert crew!',
                 navigationTo: Page.SPACESHIP_SELECTION,
-                navigationState: { gameConfig: dangerBeltGameConfig },
-                isHighlighted: true
+                navigationState: { gameConfig: dangerBeltGameConfig }
               }
             ]
           }}
@@ -205,7 +193,7 @@ export default function Menu() {
               <NavLink className="button blur-background" to={Page.QUICK_PLAY_SELECT}>
                 Quick Play
               </NavLink>
-              <NavLink className="button blur-background highlighted" to={Page.PLAY_SELECT}>
+              <NavLink className="button blur-background" to={Page.PLAY_SELECT}>
                 Play
               </NavLink>
               <NavLink className="button blur-background" to={Page.HANDBOOK}>
