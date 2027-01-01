@@ -34,7 +34,11 @@ export const abilityProfiles: Record<AbilityClass, AbilityClassProfile> = {
     q: {
       name: 'Rocket',
       type: SpaceshipAbilityType.EQUIPMENT,
-      cooldown: 5.5,
+      cooldown: 0.5,
+      charges: {
+        max: 3,
+        cooldown: 6
+      },
       callback: (spaceship: Spaceship, state: GameState) => {
         const constants = abilityGlobalConstants[AbilityClass.DESTROYER].q;
 

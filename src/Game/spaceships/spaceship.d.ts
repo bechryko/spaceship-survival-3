@@ -47,6 +47,10 @@ export interface SpaceshipAbilities extends Record<SpaceshipAbilityIndex | 'r', 
 export interface SpaceshipAbility {
   cooldownTimer: number;
   activeTimer: number;
+  charges?: {
+    amount: number;
+    timer: number;
+  };
   key: string;
   isPressed: boolean;
 }

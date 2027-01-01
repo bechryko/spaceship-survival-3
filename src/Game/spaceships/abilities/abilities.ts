@@ -17,6 +17,10 @@ export interface AbilityProfile {
   cooldown: number;
   triggeredCooldown?: number;
   isHoldable?: boolean;
+  charges?: {
+    max: number;
+    cooldown: number;
+  };
   activeTime?: number;
   callback: (spaceship: Spaceship, state: GameState) => void;
   reactivateCallback?: (spaceship: Spaceship, state: GameState) => void;
