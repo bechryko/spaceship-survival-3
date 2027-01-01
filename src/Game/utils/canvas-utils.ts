@@ -1,4 +1,4 @@
-import { Settings } from 'spaceship-survival-3/context';
+import type { Settings } from 'spaceship-survival-3/context';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 
 // Crisp rendering on HiDPI screens

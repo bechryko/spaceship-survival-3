@@ -1,5 +1,4 @@
-import type { GameState } from '../core';
-import { setHUDFont } from '../core/hud/hud-drawing-utils';
+import { type GameState, setHUDFont } from '../core';
 import { EntityType, type ScienceProbe } from '../entities';
 import { between, drawGlow, hslToHex, polygonPath, withAlpha } from '../utils';
 import { type Asteroid, AsteroidType } from './asteroid';

@@ -1,4 +1,4 @@
-import { Polygon } from '../models';
+import type { Polygon } from '../models';
 import { withAlpha } from './hex-colors';
 
 /**

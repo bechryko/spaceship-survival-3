@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../game-size';
 import type { Circle, HSLColor, Range } from '../models';
-import { Spaceship, SpaceshipAbilityIndex } from '../spaceships';
+import type { Spaceship, SpaceshipAbilityIndex } from '../spaceships';
 import { between } from './random';
 
 export function forEachAbility(callback: (ability: SpaceshipAbilityIndex) => void, includeSpecial = false): void {

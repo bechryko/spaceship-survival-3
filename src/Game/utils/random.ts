@@ -1,4 +1,4 @@
-import { Point } from '../models';
+import type { Point } from '../models';
 
 export interface BetweenConfig {
   includeMax: boolean;

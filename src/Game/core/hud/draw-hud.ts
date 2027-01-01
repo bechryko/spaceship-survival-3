@@ -1,13 +1,13 @@
-import { Settings } from 'spaceship-survival-3/context';
+import type { Settings } from 'spaceship-survival-3/context';
 import { AsteroidType } from 'spaceship-survival-3/Game/asteroids';
 import { drawOpalShine } from 'spaceship-survival-3/Game/asteroids/level-2';
 import { GAME_WIDTH } from 'spaceship-survival-3/Game/game-size';
-import { FpsCounter } from '../create-game-state';
-import { GameState, GameStatus } from '../game-state';
+import type { FpsCounter } from '../create-game-state';
+import { type GameState, GameStatus } from '../game-state';
 import { drawDebugControlKeys, drawDebugHUD, drawFps } from './draw-debug-hud';
-import { drawOverlays } from './draw-overlays';
 import { drawPlayerHud } from './draw-player-hud';
 import { drawGlassPanel } from './hud-drawing-utils';
+import { drawOverlaySections, GameOverOverlayBuilder, PausedOverlayBuilder } from './overlays';
 
 export function drawHUD(
   ctx: CanvasRenderingContext2D,
@@ -16,16 +16,25 @@ export function drawHUD(
   isQuickPlay: boolean,
   fpsCounter: FpsCounter | null
 ): void {
+  // Asteroid counter
   if (state.status !== GameStatus.OVER) {
     drawAsteroidCounter(ctx, state.statistics.asteroidsSpawned);
   }
 
+  // Player HUDs
   state.players.forEach(player => drawPlayerHud(ctx, player, state));
 
+  // Obstructive effects
   drawObstructiveEffects(ctx, state);
 
-  drawOverlays(ctx, state, settings, isQuickPlay);
+  // Overlays
+  if (state.status === GameStatus.OVER) {
+    drawOverlaySections(ctx, new GameOverOverlayBuilder(ctx, state, settings, isQuickPlay).buildOverlaySections());
+  } else if (state.status === GameStatus.PAUSED) {
+    drawOverlaySections(ctx, new PausedOverlayBuilder(ctx, state, settings, isQuickPlay).buildOverlaySections());
+  }
 
+  // Debug
   if (fpsCounter) {
     drawFps(ctx, fpsCounter, state.speed !== 1);
   }

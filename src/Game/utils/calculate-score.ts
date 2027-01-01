@@ -1,4 +1,4 @@
-import { GameState } from '../core';
+import type { GameState } from '../core';
 
 const ABILITY_USE_SCORE = -0.75;
 const GIFT_COLLECT_SCORE = 5;
